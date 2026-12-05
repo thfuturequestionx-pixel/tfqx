@@ -160,6 +160,7 @@ class EnquiryStatusUpdate(BaseModel):
 # ------------------------------------------------------- openings and applications
 
 OpeningStatus = Literal["open", "closed"]
+OpeningKind = Literal["project", "role"]  # a project opening or a role opening
 StudyYear = Literal["First year", "Second year", "Third year", "Fourth year", "Postgraduate", "Other"]
 ApplicationStatus = Literal["new", "shortlisted", "declined"]
 
@@ -186,12 +187,18 @@ class OpeningBase(BaseModel):
     duration: Line = ""  # e.g. "One academic year"
     order: int = Field(default=100, ge=0, le=10000)  # lower numbers are listed first
     status: OpeningStatus = "open"
+    # Added December 2026. Documents saved before then read with these defaults.
+    kind: OpeningKind = "project"
+    apply_url: HttpUrl | None = None  # this opening's Google Form; the site falls back to its default form
+    deadline: date | None = None  # last day to apply; hidden publicly after this day ends (UTC)
 
 
 class OpeningOut(OpeningBase):
     id: str
     created_at: datetime
     updated_at: datetime
+    deadline_passed: bool = False  # the deadline day has ended (UTC)
+    closed: bool = False  # not accepting applications: status "closed" or deadline passed
 
 
 class OpeningList(BaseModel):
