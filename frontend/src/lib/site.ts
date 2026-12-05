@@ -48,3 +48,6 @@ export const PUBLIC_ROUTES = [
   '/contact',
   ...LEGAL_LINKS.map((l) => l.href),
 ];
+
+/** The three teams. Their names are also the service / area names (decision 2 in CLAUDE.md). */
+export const TEAMS = ['Strategy', 'Data & Analytics', 'Market & Business Intelligence'] as const;

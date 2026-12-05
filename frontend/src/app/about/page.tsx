@@ -1,13 +1,19 @@
 import type { Metadata } from 'next';
 
 import TeamAvatar from '@/components/TeamAvatar';
+import { SITE_DESCRIPTION, TEAMS } from '@/lib/site';
 
 export const metadata: Metadata = {
   title: 'About',
-  description:
-    'TFQX is an independent, student-led community solving practical, real-world problems across Finance, Analytics, Strategy, and Market Intelligence.',
+  description: SITE_DESCRIPTION,
 };
 
+// From docs/website-content.md, About: "How we approach work".
+const APPROACH = ['Real problems', 'Structured analysis', 'Actionable outcomes'];
+
+// Names, titles and photos as on the current site (decision 4: keep titles until the team confirms).
+// TODO(content): a line of background / short bio for each person (content document, item 15).
+// Hidden until supplied. Final team list and titles: item 14.
 const TEAM = [
   {
     name: 'Saumya Singh',
@@ -62,27 +68,54 @@ export default function About() {
         About TFQX — <span className="text-gradient">The Future Question Xplained</span>
       </h1>
 
-      <div style={{ '--delay': '0.25s' } as React.CSSProperties} className="motion-in mt-10 space-y-6 rounded-3xl border border-[var(--border)] bg-[var(--panel)] p-8 text-base leading-relaxed text-[var(--muted)] backdrop-blur-sm sm:p-10 sm:text-lg">
-        <p style={{ '--delay': '0.42s' } as React.CSSProperties} className="motion-in">
-          TFQX is an independent, student-led community focused on exploring and solving
-          practical, real-world problems across Finance, Analytics, Strategy, and Market
-          Intelligence.
-        </p>
-        <p style={{ '--delay': '0.54s' } as React.CSSProperties} className="motion-in">
-          We bring together students with different skill sets and interests to work
-          collaboratively on questions that require research, analysis, critical thinking,
-          and strategic decision-making.
-        </p>
-        <p style={{ '--delay': '0.66s' } as React.CSSProperties} className="motion-in">
-          Through our initiatives and Open Projects, members get the opportunity to work on
-          real-world cases and projects, develop practical skills, collaborate with other
-          students, and create work that can contribute to their professional portfolios.
-        </p>
-        <p style={{ '--delay': '0.78s' } as React.CSSProperties} className="motion-in font-medium text-[var(--foreground)]">
-          Our aim is to build a community where students can learn by doing, work on
-          meaningful problems, and gain practical exposure beyond the classroom.
-        </p>
+      <div style={{ '--delay': '0.25s' } as React.CSSProperties} className="motion-in mt-10 rounded-3xl border border-[var(--border)] bg-[var(--panel)] p-8 backdrop-blur-sm sm:p-10">
+        <h2 className="text-sm font-semibold uppercase tracking-wide text-[var(--accent-start)]">Who we are</h2>
+        <p className="mt-4 text-base leading-relaxed text-[var(--foreground)] sm:text-lg">{SITE_DESCRIPTION}</p>
+        {/* TODO(content): the story of why TFQX started (content document, item 25). Hidden until supplied. */}
       </div>
+      {/* TODO(content): vision and mission (content document, About section). Hidden until supplied. */}
+    </section>
+
+    {/* How we're organised */}
+    <section aria-labelledby="organised" className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
+      <h2 id="organised" className="reveal text-2xl font-bold text-[var(--foreground)] sm:text-3xl">
+        How we&apos;re organised
+      </h2>
+      <p className="reveal mt-3 max-w-2xl text-[var(--muted)]">
+        TFQX works in three teams. Most projects use all three.
+      </p>
+      <ul className="mt-8 grid gap-6 sm:grid-cols-3">
+        {TEAMS.map((team, i) => (
+          <li
+            key={team}
+            style={{ '--d': `${i * 10}%` } as React.CSSProperties}
+            className="reveal rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-6 text-lg font-semibold text-[var(--foreground)] backdrop-blur-sm"
+          >
+            {team}
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    {/* How we approach work */}
+    <section aria-labelledby="approach" className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
+      <h2 id="approach" className="reveal text-2xl font-bold text-[var(--foreground)] sm:text-3xl">
+        How we approach work
+      </h2>
+      <ol className="mt-8 grid gap-6 sm:grid-cols-3">
+        {APPROACH.map((item, i) => (
+          <li
+            key={item}
+            style={{ '--d': `${i * 10}%` } as React.CSSProperties}
+            className="reveal flex items-center gap-4 rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-6 backdrop-blur-sm"
+          >
+            <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--accent-start)]/40 bg-[var(--accent-soft)] text-sm font-semibold text-[var(--accent-start)]">
+              {i + 1}
+            </span>
+            <span className="text-lg font-semibold text-[var(--foreground)]">{item}</span>
+          </li>
+        ))}
+      </ol>
     </section>
 
     {/* Team */}
@@ -117,6 +150,9 @@ export default function About() {
           </div>
         ))}
       </div>
+      {/* TODO(content): mentors, if confirmed, with permission to publish (content document, item 24). Hidden. */}
+      {/* TODO(content): the student network — which colleges students come from; logos only with
+          permission, otherwise a plain list (content document, item 23). Hidden. */}
     </section>
     </>
   );
