@@ -3,6 +3,7 @@ import OpeningsList from '@/components/OpeningsList';
 import PageHeader from '@/components/PageHeader';
 import StartProjectCta from '@/components/StartProjectCta';
 import { getOpenings, type Opening } from '@/lib/api';
+import { SERVICES } from '@/lib/services';
 import { SITE_DESCRIPTION } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -10,55 +11,6 @@ export const metadata: Metadata = {
   description:
     'The three TFQX services for startups: Strategy, Data & Analytics, and Market & Business Intelligence.',
 };
-
-type Service = {
-  name: string;
-  /** What the team works on (docs/website-content.md, Services) */
-  covers: string;
-  /** What the client receives. null = not supplied yet, so the line is hidden. */
-  receives: string | null;
-  icon: React.ReactNode;
-};
-
-// Wording from docs/website-content.md, Services. Names follow the teams (decision 2).
-// TODO(content): for each service, example questions we answer, a typical timeline and a
-// sample output (content document, item 10). Hidden until supplied.
-const SERVICES: Service[] = [
-  {
-    name: 'Strategy',
-    covers: 'Market entry, expansion, customer acquisition and business model review.',
-    receives: 'A strategy deck and recommendations.',
-    icon: (
-      <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
-        <circle cx="12" cy="12" r="9" />
-        <path strokeLinecap="round" strokeLinejoin="round" d="M15.5 8.5l-2 5-5 2 2-5 5-2z" />
-      </svg>
-    ),
-  },
-  {
-    name: 'Data & Analytics',
-    covers:
-      'Performance and financial analysis, dashboards and decision support, using tools such as Excel, SQL and Power BI.',
-    // TODO(content): what the client receives from Data & Analytics (item 10). Hidden until supplied.
-    receives: null,
-    icon: (
-      <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
-        <path strokeLinecap="round" d="M5 20V10M12 20V4M19 20v-7" />
-      </svg>
-    ),
-  },
-  {
-    name: 'Market & Business Intelligence',
-    covers: 'Industry trends, competitors, target markets and customer behaviour.',
-    receives: 'A market report and competitor map.',
-    icon: (
-      <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
-        <circle cx="10.5" cy="10.5" r="6.5" />
-        <path strokeLinecap="round" d="M20 20l-4.35-4.35" />
-      </svg>
-    ),
-  },
-];
 
 // TODO(content): confirm the full list of things we do not do and the disclaimer wording
 // (content document, item 9). These four come from the Services section of the document.

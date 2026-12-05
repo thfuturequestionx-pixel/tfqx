@@ -19,11 +19,13 @@ export const metadata: Metadata = {
 };
 
 /**
- * Runs before the first paint. Dark is the default (see globals.css); this only switches
- * to light when the visitor chose it earlier with the header toggle.
- * Keep the storage key in step with THEME_STORAGE_KEY in components/Header.tsx.
+ * Runs before the first paint.
+ * - Adds the `js` class, so CSS can tell JavaScript is available (used by TypeWriter).
+ * - Dark is the default (see globals.css); this only switches to light when the visitor chose
+ *   it earlier with the header toggle. Keep the storage key in step with THEME_STORAGE_KEY in
+ *   components/Header.tsx.
  */
-const themeScript = `try{if(localStorage.getItem('tfqx-theme')==='light'){document.documentElement.classList.add('light')}}catch(e){}`;
+const themeScript = `document.documentElement.classList.add('js');try{if(localStorage.getItem('tfqx-theme')==='light'){document.documentElement.classList.add('light')}}catch(e){}`;
 
 export default function RootLayout({
   children,

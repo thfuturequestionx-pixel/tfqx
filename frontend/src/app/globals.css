@@ -167,18 +167,29 @@ body {
   }
 }
 
-/* Text of the typing headline that has not been typed yet: kept in the layout, but hidden. */
-.typewriter-rest {
+/* Text of the typing headline that has not been typed yet: kept in the layout (so the
+   headline's height is reserved), but hidden. Only when JavaScript runs (the `js` class is set
+   on <html> by the inline script in app/layout.tsx): without JavaScript the full text shows. */
+.js .typewriter-rest {
   visibility: hidden;
 }
 /* Safety net: if the page's JavaScript has not started after 2.5s (slow phone or connection),
    show the headline anyway instead of leaving it blank. */
-[data-typing='pending'] .typewriter-rest {
+.js [data-typing='pending'] .typewriter-rest {
   animation: typewriter-fallback 0s linear 2.5s forwards;
 }
 @keyframes typewriter-fallback {
   to {
     visibility: visible;
+  }
+}
+/* Reduced motion: the full headline straight away, no typing and no blinking cursor. */
+@media (prefers-reduced-motion: reduce) {
+  .js .typewriter-rest {
+    visibility: visible;
+  }
+  .typewriter-cursor {
+    display: none;
   }
 }
 

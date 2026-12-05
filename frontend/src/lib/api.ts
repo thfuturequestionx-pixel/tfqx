@@ -189,6 +189,7 @@ export async function getProjects(params: {
   category?: Category;
   author_type?: AuthorType;
   q?: string;
+  featured?: boolean;
   sort?: 'recent' | 'views';
   limit?: number;
   skip?: number;

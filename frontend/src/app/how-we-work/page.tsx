@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import PageHeader from '@/components/PageHeader';
 import StartProjectCta from '@/components/StartProjectCta';
+import { STEPS } from '@/lib/services';
 import { TEAMS } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -10,10 +11,9 @@ export const metadata: Metadata = {
     'How a TFQX project runs: the four steps from understanding your needs to beginning the project, the three teams, and the kinds of deliverables we produce.',
 };
 
-// The four steps, from docs/website-content.md (Home → How we work; How We Work).
+// The four steps come from lib/services.tsx (docs/website-content.md, Home → How we work).
 // TODO(content): for each step, what happens, what we need from you and what you get
 // (content document, item 7). Hidden until supplied.
-const STEPS = ['Understand your needs', 'Define the scope', 'Agree the deliverables', 'Begin the project'];
 
 // From docs/website-content.md, How We Work → Examples of deliverables.
 const DELIVERABLES = ['A strategy deck', 'An analytical report', 'A dashboard', 'A decision framework'];
