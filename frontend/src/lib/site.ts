@@ -51,3 +51,13 @@ export const PUBLIC_ROUTES = [
 
 /** The three teams. Their names are also the service / area names (decision 2 in CLAUDE.md). */
 export const TEAMS = ['Strategy', 'Data & Analytics', 'Market & Business Intelligence'] as const;
+
+/**
+ * Links in the empty state of /openings (decision 6: no email sign-up).
+ * TODO(content): confirm both URLs. LinkedIn could be SOCIAL_LINKS.linkedin above; the contact
+ * link could be the official email (item 16) or a contact page. Each link is hidden while null.
+ */
+export const OPENINGS_EMPTY_LINKS: { linkedin: string | null; contact: string | null } = {
+  linkedin: null,
+  contact: null,
+};

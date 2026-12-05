@@ -11,6 +11,8 @@ const nextConfig: NextConfig = {
     return [
       { source: '/projects', destination: '/work', permanent: true },
       { source: '/projects/:id', destination: '/work/:id', permanent: true },
+      // Openings moved from /apply/[id] (Step 5)
+      { source: '/apply/:id', destination: '/openings/:id', permanent: true },
     ];
   },
 

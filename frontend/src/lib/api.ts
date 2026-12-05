@@ -128,6 +128,10 @@ export interface EnquiryList {
 export const STUDY_YEARS = ['First year', 'Second year', 'Third year', 'Fourth year', 'Postgraduate', 'Other'] as const;
 export type StudyYear = (typeof STUDY_YEARS)[number];
 export type OpeningStatus = 'open' | 'closed';
+
+/** A project opening or a role opening. Openings saved before December 2026 are "project". */
+export const OPENING_KINDS = ['project', 'role'] as const;
+export type OpeningKind = (typeof OPENING_KINDS)[number];
 export type ApplicationStatus = 'new' | 'shortlisted' | 'declined';
 
 export interface OpeningInput {
@@ -140,13 +144,25 @@ export interface OpeningInput {
   duration: string;
   order: number;
   status: OpeningStatus;
+  kind: OpeningKind;
+  /** This opening's application form (http/https); null = the default form in lib/apply.ts */
+  apply_url: string | null;
+  /** Last day to apply, YYYY-MM-DD; hidden from the public list once that day has ended (UTC) */
+  deadline: string | null;
 }
 
 export interface Opening extends OpeningInput {
   id: string;
   created_at: string;
   updated_at: string;
+  /** The deadline day has ended (UTC) */
+  deadline_passed: boolean;
+  /** Not accepting applications: status "closed" or deadline passed */
+  closed: boolean;
 }
+
+/** Public page for an opening. */
+export const openingHref = (id: string) => `/openings/${encodeURIComponent(id)}`;
 
 /** What the host sees: an opening plus how many applications it has. */
 export interface OpeningWithCounts extends Opening {

@@ -1,8 +1,6 @@
 import type { Metadata } from 'next';
-import OpeningsList from '@/components/OpeningsList';
 import PageHeader from '@/components/PageHeader';
 import StartProjectCta from '@/components/StartProjectCta';
-import { getOpenings, type Opening } from '@/lib/api';
 import { SERVICES } from '@/lib/services';
 import { SITE_DESCRIPTION } from '@/lib/site';
 
@@ -16,10 +14,7 @@ export const metadata: Metadata = {
 // (content document, item 9). These four come from the Services section of the document.
 const NOT_OFFERED = ['Investment advice', 'Legal advice', 'Tax advice', 'Guaranteed outcomes'];
 
-export default async function Services() {
-  // null = the API could not be reached (the rest of the page still works)
-  const openings: Opening[] | null = await getOpenings().catch(() => null);
-
+export default function Services() {
   return (
     <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
       <PageHeader
@@ -82,29 +77,6 @@ export default async function Services() {
       </section>
 
       <StartProjectCta />
-
-      {/* Open positions: for students only */}
-      <div id="openings" className="mt-24 scroll-mt-24">
-        <div className="reveal flex flex-wrap items-center gap-3">
-          <h2 className="text-2xl font-bold text-[var(--foreground)] sm:text-3xl">Open positions</h2>
-          <span className="rounded-full border border-[var(--accent-start)]/40 bg-[var(--accent-soft)] px-3 py-1 text-xs font-medium text-[var(--accent-start)]">
-            For students
-          </span>
-        </div>
-        <p className="reveal mt-3 max-w-2xl text-[var(--muted)]">
-          Roles open to students. Open one to see what it involves, then apply through our Google Form.
-        </p>
-
-        <div className="mt-8">
-          {openings === null ? (
-            <p className="rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-8 text-[var(--muted)] backdrop-blur-sm">
-              Open positions could not be loaded right now. Please try again in a moment.
-            </p>
-          ) : (
-            <OpeningsList openings={openings} />
-          )}
-        </div>
-      </div>
     </section>
   );
 }
