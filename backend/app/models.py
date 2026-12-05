@@ -3,10 +3,38 @@ from datetime import date, datetime
 from typing import Annotated, Literal
 from urllib.parse import urlparse
 
-from pydantic import AfterValidator, BaseModel, Field, StringConstraints
+from pydantic import AfterValidator, BaseModel, BeforeValidator, Field, StringConstraints
 
-Category = Literal["Finance", "Analytics", "Strategy", "Market Intelligence", "Other"]
+# Project categories. The area names follow the three teams (decision 2 in CLAUDE.md).
+CategoryName = Literal["Finance", "Strategy", "Data & Analytics", "Market & Business Intelligence", "Other"]
+
+# Names used before December 2026. Still accepted on read and on write, and normalised to the
+# new names, so the API works before and after scripts/migrate_categories.py has been run.
+LEGACY_CATEGORIES: dict[str, str] = {
+    "Analytics": "Data & Analytics",
+    "Market Intelligence": "Market & Business Intelligence",
+}
+
+
+def normalise_category(value: object) -> object:
+    return LEGACY_CATEGORIES.get(value, value) if isinstance(value, str) else value
+
+
+def category_aliases(category: str) -> list[str]:
+    """Every stored value that means `category` (the new name plus any legacy names)."""
+    return [category, *[old for old, new in LEGACY_CATEGORIES.items() if new == category]]
+
+
+Category = Annotated[CategoryName, BeforeValidator(normalise_category)]
+# Accepted as a query parameter: the new names and the legacy ones
+CategoryParam = Literal[
+    "Finance", "Strategy", "Data & Analytics", "Market & Business Intelligence", "Other",
+    "Analytics", "Market Intelligence",
+]
+
 AuthorType = Literal["host", "group", "individual"]
+# What a project document is. Documents without the field are projects.
+ProjectKind = Literal["project", "capital_forum"]
 
 
 def _check_url(value: str) -> str:
@@ -46,6 +74,8 @@ class ProjectBase(BaseModel):
     links: list[ProjectLink] = Field(default_factory=list, max_length=8)
     completed_on: date | None = None
     featured: bool = False
+    # "capital_forum" = a Capital Forum report (shown on /capital-forum, never on /work)
+    kind: ProjectKind = "project"
 
 
 class ProjectOut(ProjectBase):
@@ -58,6 +88,15 @@ class ProjectOut(ProjectBase):
 class ProjectList(BaseModel):
     items: list[ProjectOut]
     total: int
+
+
+class CategoryCount(BaseModel):
+    category: CategoryName
+    count: int
+
+
+class CategoryCountList(BaseModel):
+    items: list[CategoryCount]
 
 
 # ---------------------------------------------------------------- enquiries

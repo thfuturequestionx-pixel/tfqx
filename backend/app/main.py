@@ -31,6 +31,7 @@ async def lifespan(app: FastAPI):
     await app.state.db.projects.create_index([("views", -1), ("created_at", -1)])
     await app.state.db.projects.create_index("category")
     await app.state.db.projects.create_index("author_type")
+    await app.state.db.projects.create_index("kind")
     await app.state.db.enquiries.create_index([("created_at", -1)])
     await app.state.db.enquiries.create_index("status")
     await app.state.db.openings.create_index([("status", 1), ("order", 1), ("created_at", 1)])
