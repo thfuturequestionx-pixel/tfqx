@@ -175,55 +175,6 @@ body {
 }
 
 /* ------------------------------------------------------------------ */
-/* Moving project cards (marquee)                                      */
-/* ------------------------------------------------------------------ */
-
-.marquee {
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
-  mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
-}
-
-/* The track holds two identical sets of cards and slides one set's width to the RIGHT, then
-   restarts, so the loop never shows a gap. (Cards use margin, not gap, so both halves are
-   exactly the same width.) */
-.marquee-track {
-  display: flex;
-  width: max-content;
-  animation: marquee-right 60s linear infinite;
-}
-.marquee-card {
-  margin-right: 1.25rem;
-}
-
-/* Hovering or focusing any card pauses the whole strip so its text can be read */
-.marquee:hover .marquee-track,
-.marquee:focus-within .marquee-track {
-  animation-play-state: paused;
-}
-
-@keyframes marquee-right {
-  from {
-    transform: translateX(-50%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
-
-/* Reduced motion: no animation, the strip becomes a normal swipeable row */
-@media (prefers-reduced-motion: reduce) {
-  .marquee {
-    overflow-x: auto;
-    -webkit-mask-image: none;
-    mask-image: none;
-  }
-  .marquee-track {
-    animation: none;
-  }
-}
-
-/* ------------------------------------------------------------------ */
 /* Drift: content slides toward the lower right as it leaves the screen */
 /* ------------------------------------------------------------------ */
 

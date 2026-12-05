@@ -1,12 +1,15 @@
 'use client';
 
-import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
+import { useCallback, useEffect, useState, useSyncExternalStore, type ChangeEvent, type FormEvent } from 'react';
 import EnquiriesPanel from '@/components/EnquiriesPanel';
 import OpeningsManager from '@/components/OpeningsManager';
 import {
   ApiError,
   AUTHOR_TYPES,
   CATEGORIES,
+  PROJECT_KINDS,
+  PROJECT_KIND_LABEL,
+  workHref,
   assetUrl,
   deleteProject,
   errorMessage,
@@ -20,6 +23,7 @@ import {
   type Category,
   type Project,
   type ProjectInput,
+  type ProjectKind,
   type ProjectLink,
 } from '@/lib/api';
 
@@ -42,46 +46,71 @@ const AUTHOR_TYPE_OPTION: Record<AuthorType, string> = {
 
 /* ---------------------------------------------------------------- shell */
 
+/*
+ * The saved sign-in token lives in sessionStorage (cleared when the tab closes). This small store
+ * lets React read it with useSyncExternalStore, so nothing calls setState synchronously inside an
+ * effect. If storage is blocked, the token is kept in memory for this page instead.
+ */
+const tokenListeners = new Set<() => void>();
+let memoryToken: string | null = null;
+
+function readToken(): string | null {
+  try {
+    return sessionStorage.getItem(TOKEN_KEY);
+  } catch {
+    return memoryToken;
+  }
+}
+
+function writeToken(token: string | null) {
+  memoryToken = token;
+  try {
+    if (token) sessionStorage.setItem(TOKEN_KEY, token);
+    else sessionStorage.removeItem(TOKEN_KEY);
+  } catch {
+    // storage unavailable: memoryToken still holds it for this page
+  }
+  tokenListeners.forEach((notify) => notify());
+}
+
+function subscribeToken(notify: () => void) {
+  tokenListeners.add(notify);
+  return () => tokenListeners.delete(notify);
+}
+
 export default function HostPanel() {
-  // undefined = still checking for a saved login
-  const [token, setToken] = useState<string | null | undefined>(undefined);
+  // undefined = server render / hydration, before the browser's storage can be read
+  const token = useSyncExternalStore(subscribeToken, readToken, () => undefined);
+  // Result of checking the saved token with the API (once per token)
+  const [checked, setChecked] = useState<string | null>(null);
 
   useEffect(() => {
-    let saved: string | null = null;
-    try {
-      saved = sessionStorage.getItem(TOKEN_KEY);
-    } catch {
-      // storage unavailable: just ask for login
-    }
-    if (!saved) {
-      setToken(null);
-      return;
-    }
-    verifyToken(saved)
-      .then((ok) => setToken(ok ? saved : null))
-      .catch(() => setToken(saved)); // API unreachable: keep the token, show errors later
-  }, []);
+    if (!token || checked === token) return;
+    let cancelled = false;
+    verifyToken(token)
+      .then((ok) => {
+        if (cancelled) return;
+        if (ok) setChecked(token);
+        else writeToken(null); // expired or invalid: back to the login form
+      })
+      .catch(() => {
+        if (!cancelled) setChecked(token); // API unreachable: keep the token, show errors later
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [token, checked]);
 
   const handleLogin = useCallback((t: string) => {
-    try {
-      sessionStorage.setItem(TOKEN_KEY, t);
-    } catch {
-      // ignore
-    }
-    setToken(t);
+    setChecked(t); // just issued by the API, no need to check it again
+    writeToken(t);
   }, []);
 
-  const handleLogout = useCallback(() => {
-    try {
-      sessionStorage.removeItem(TOKEN_KEY);
-    } catch {
-      // ignore
-    }
-    setToken(null);
-  }, []);
+  const handleLogout = useCallback(() => writeToken(null), []);
 
   if (token === undefined) return null;
   if (!token) return <LoginForm onLogin={handleLogin} />;
+  if (checked !== token) return null; // still checking a saved token
   return <Dashboard token={token} onLogout={handleLogout} />;
 }
 
@@ -237,9 +266,25 @@ function ProjectsTab({ token, onLogout }: { token: string; onLogout: () => void 
     }
   }, [handleError]);
 
+  // First load. (reload() is for after changes; here the state is only set once the request is back.)
   useEffect(() => {
-    reload();
-  }, [reload]);
+    let cancelled = false;
+    getProjects({ limit: 50 })
+      .then((data) => {
+        if (cancelled) return;
+        setProjects(data.items);
+        setError('');
+      })
+      .catch((err) => {
+        if (!cancelled) handleError(err);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [handleError]);
 
   async function remove(project: Project) {
     if (!window.confirm(`Delete "${project.title}"? This cannot be undone.`)) return;
@@ -314,15 +359,21 @@ function ProjectsTab({ token, onLogout }: { token: string; onLogout: () => void 
                   <p className="truncate font-medium text-[var(--foreground)]">
                     {p.title}
                     {p.featured && <span className="ml-2 text-xs text-[var(--accent-start)]">Featured</span>}
+                    {p.kind === 'capital_forum' && (
+                      <span className="ml-2 text-xs text-[var(--accent-start)]">{PROJECT_KIND_LABEL.capital_forum}</span>
+                    )}
                   </p>
                   <p className="text-xs text-[var(--muted)]">
                     {p.category} · {p.author_name} · {p.views} {p.views === 1 ? 'view' : 'views'}
                   </p>
                 </div>
                 <div className="flex gap-2">
-                  <a href={`/projects/${p.id}`} target="_blank" rel="noopener noreferrer" className={ghostBtn}>
-                    View
-                  </a>
+                  {/* Capital Forum reports have no public page of their own yet (Step 6) */}
+                  {p.kind !== 'capital_forum' && (
+                    <a href={workHref(p.id)} target="_blank" rel="noopener noreferrer" className={ghostBtn}>
+                      View<span className="sr-only"> {p.title} (opens in a new tab)</span>
+                    </a>
+                  )}
                   <button
                     type="button"
                     className={ghostBtn}
@@ -355,6 +406,7 @@ type FormState = {
   summary: string;
   description: string;
   category: Category;
+  kind: ProjectKind;
   authorType: AuthorType;
   authorName: string;
   members: string;
@@ -370,7 +422,8 @@ function toState(p: Project | null): FormState {
     title: p?.title ?? '',
     summary: p?.summary ?? '',
     description: p?.description ?? '',
-    category: p?.category ?? 'Finance',
+    category: p?.category ?? 'Strategy',
+    kind: p?.kind ?? 'project',
     authorType: p?.author_type ?? 'host',
     authorName: p?.author_name ?? 'TFQX',
     members: p?.members.join(', ') ?? '',
@@ -456,6 +509,7 @@ function ProjectForm({
       summary: f.summary.trim(),
       description: f.description.trim(),
       category: f.category,
+      kind: f.kind,
       author_type: f.authorType,
       author_name: f.authorName.trim(),
       members: splitList(f.members),
@@ -523,6 +577,22 @@ function ProjectForm({
             maxLength={10000}
           />
           <span className={hintCls}>Optional. Line breaks are kept.</span>
+        </label>
+
+        <label className={labelCls}>
+          Type
+          <select
+            className={`${inputCls} mt-1 font-normal`}
+            value={f.kind}
+            onChange={(e) => set('kind', e.target.value as ProjectKind)}
+          >
+            {PROJECT_KINDS.map((k) => (
+              <option key={k} value={k}>
+                {PROJECT_KIND_LABEL[k]}
+              </option>
+            ))}
+          </select>
+          <span className={hintCls}>Capital Forum reports are not listed on the Work page.</span>
         </label>
 
         <label className={labelCls}>

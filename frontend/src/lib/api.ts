@@ -8,8 +8,31 @@
 const SERVER_API_URL = (process.env.API_URL ?? 'http://localhost:8000').replace(/\/$/, '');
 const apiBase = () => (typeof window === 'undefined' ? SERVER_API_URL : '');
 
-export const CATEGORIES = ['Finance', 'Analytics', 'Strategy', 'Market Intelligence', 'Other'] as const;
+/** Project categories, in display order. The area names follow the three teams (decision 2). */
+export const CATEGORIES = ['Strategy', 'Data & Analytics', 'Market & Business Intelligence', 'Finance', 'Other'] as const;
 export type Category = (typeof CATEGORIES)[number];
+
+/** Names used before December 2026. The API normalises them; links may still carry them. */
+const LEGACY_CATEGORIES: Record<string, Category> = {
+  Analytics: 'Data & Analytics',
+  'Market Intelligence': 'Market & Business Intelligence',
+};
+
+/** A category from a URL or old data, as a current category name (undefined if unknown). */
+export function toCategory(value: string | undefined | null): Category | undefined {
+  if (!value) return undefined;
+  const name = LEGACY_CATEGORIES[value] ?? value;
+  return CATEGORIES.find((c) => c === name);
+}
+
+/** "project" is shown on /work; "capital_forum" is a Capital Forum report (never on /work). */
+export const PROJECT_KINDS = ['project', 'capital_forum'] as const;
+export type ProjectKind = (typeof PROJECT_KINDS)[number];
+
+export const PROJECT_KIND_LABEL: Record<ProjectKind, string> = {
+  project: 'Project',
+  capital_forum: 'Capital Forum report',
+};
 
 export const AUTHOR_TYPES = ['host', 'group', 'individual'] as const;
 export type AuthorType = (typeof AUTHOR_TYPES)[number];
@@ -39,6 +62,7 @@ export interface ProjectInput {
   links: ProjectLink[];
   completed_on: string | null; // YYYY-MM-DD
   featured: boolean;
+  kind: ProjectKind;
 }
 
 export interface Project extends ProjectInput {
@@ -52,6 +76,14 @@ export interface ProjectList {
   items: Project[];
   total: number;
 }
+
+export interface CategoryCount {
+  category: Category;
+  count: number;
+}
+
+/** Public page for a project. Capital Forum reports get their own pages in Step 6. */
+export const workHref = (id: string) => `/work/${encodeURIComponent(id)}`;
 
 export const ENQUIRY_TYPES = ['company', 'student', 'other'] as const;
 export type EnquiryType = (typeof ENQUIRY_TYPES)[number];
@@ -188,6 +220,8 @@ export function errorMessage(err: unknown): string {
 export async function getProjects(params: {
   category?: Category;
   author_type?: AuthorType;
+  /** Without it, every kind is listed (the host dashboard relies on that). */
+  kind?: ProjectKind;
   q?: string;
   featured?: boolean;
   sort?: 'recent' | 'views';
@@ -201,6 +235,14 @@ export async function getProjects(params: {
   const res = await fetch(`${apiBase()}/api/projects?${qs}`, { cache: 'no-store' });
   if (!res.ok) throw await toApiError(res);
   return res.json();
+}
+
+/** How many projects each category has. Categories with none are left out. */
+export async function getCategoryCounts(kind?: ProjectKind): Promise<CategoryCount[]> {
+  const qs = kind ? `?kind=${kind}` : '';
+  const res = await fetch(`${apiBase()}/api/projects/categories${qs}`, { cache: 'no-store' });
+  if (!res.ok) throw await toApiError(res);
+  return (await res.json()).items;
 }
 
 export async function getProject(id: string): Promise<Project | null> {

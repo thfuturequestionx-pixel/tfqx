@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { assetUrl, type Project } from '@/lib/api';
+import { assetUrl, workHref, type Project } from '@/lib/api';
 
 export function authorLabel(project: Pick<Project, 'author_type' | 'author_name'>) {
   if (project.author_type === 'host') return 'By TFQX';
@@ -9,18 +9,16 @@ export function authorLabel(project: Pick<Project, 'author_type' | 'author_name'
 
 export default function ProjectCard({
   project,
-  rank,
   className = '',
 }: {
   project: Project;
-  rank?: number;
   className?: string;
 }) {
   const cover = assetUrl(project.cover_image);
 
   return (
     <Link
-      href={`/projects/${project.id}`}
+      href={workHref(project.id)}
       className={`group flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--panel)] backdrop-blur-sm transition-colors hover:border-[var(--accent-start)]/40 ${className}`}
     >
       <div className="relative aspect-[16/9] w-full overflow-hidden bg-gradient-to-br from-[var(--accent-start)]/30 to-[var(--accent-end)]/30">
@@ -36,11 +34,6 @@ export default function ProjectCard({
           <div className="flex h-full items-center justify-center text-sm font-medium text-[var(--foreground)]/70">
             {project.category}
           </div>
-        )}
-        {rank !== undefined && (
-          <span className="absolute right-3 top-3 rounded-full bg-[var(--background)]/90 px-2.5 py-1 text-xs font-bold text-[var(--accent-start)] backdrop-blur-sm">
-            #{rank}
-          </span>
         )}
         {project.featured && (
           <span className="absolute left-3 top-3 rounded-full bg-[var(--foreground)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide text-[var(--background)]">

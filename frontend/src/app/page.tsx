@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 /** Up to 3 featured projects. The home page must still load if the API is down, so failures give []. */
 async function getFeaturedProjects(): Promise<Project[]> {
   try {
-    return (await getProjects({ featured: true, limit: 3 })).items;
+    return (await getProjects({ kind: 'project', featured: true, limit: 3 })).items;
   } catch {
     return [];
   }
