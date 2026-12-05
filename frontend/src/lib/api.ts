@@ -63,6 +63,15 @@ export interface ProjectInput {
   completed_on: string | null; // YYYY-MM-DD
   featured: boolean;
   kind: ProjectKind;
+  // Case-study fields: optional, "" when not set
+  /** One line, shown on cards instead of the summary when set (max 160). */
+  outcome: string;
+  question: string;
+  approach: string;
+  findings: string;
+  client_quote: string;
+  /** Shown only together with client_quote. */
+  client_quote_by: string;
 }
 
 export interface Project extends ProjectInput {

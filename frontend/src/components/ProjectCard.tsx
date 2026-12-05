@@ -47,7 +47,8 @@ export default function ProjectCard({
           {project.category}
         </span>
         <h3 className="mt-2 text-lg font-semibold text-[var(--foreground)]">{project.title}</h3>
-        <p className="mt-2 line-clamp-3 text-sm text-[var(--muted)]">{project.summary}</p>
+        {/* The one-line outcome when set, otherwise the summary */}
+        <p className="mt-2 line-clamp-3 text-sm text-[var(--muted)]">{project.outcome || project.summary}</p>
 
         {project.tags.length > 0 && (
           <div className="mt-4 flex flex-wrap gap-1.5">

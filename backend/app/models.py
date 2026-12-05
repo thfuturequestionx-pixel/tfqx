@@ -77,6 +77,14 @@ class ProjectBase(BaseModel):
     # "capital_forum" = a Capital Forum report (shown on /capital-forum, never on /work)
     kind: ProjectKind = "project"
 
+    # Case-study fields (all optional; documents saved before they existed read as empty)
+    outcome: Annotated[str, StringConstraints(strip_whitespace=True, max_length=160)] = ""  # one line, on cards
+    question: Annotated[str, StringConstraints(strip_whitespace=True, max_length=3000)] = ""
+    approach: Annotated[str, StringConstraints(strip_whitespace=True, max_length=5000)] = ""
+    findings: Annotated[str, StringConstraints(strip_whitespace=True, max_length=5000)] = ""
+    client_quote: Annotated[str, StringConstraints(strip_whitespace=True, max_length=600)] = ""
+    client_quote_by: Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)] = ""  # e.g. "Name, Role, Company"
+
 
 class ProjectOut(ProjectBase):
     id: str

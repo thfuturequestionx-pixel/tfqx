@@ -415,6 +415,12 @@ type FormState = {
   completedOn: string;
   featured: boolean;
   links: ProjectLink[];
+  outcome: string;
+  question: string;
+  approach: string;
+  findings: string;
+  client_quote: string;
+  client_quote_by: string;
 };
 
 function toState(p: Project | null): FormState {
@@ -432,6 +438,12 @@ function toState(p: Project | null): FormState {
     completedOn: p?.completed_on ?? '',
     featured: p?.featured ?? false,
     links: p?.links ?? [],
+    outcome: p?.outcome ?? '',
+    question: p?.question ?? '',
+    approach: p?.approach ?? '',
+    findings: p?.findings ?? '',
+    client_quote: p?.client_quote ?? '',
+    client_quote_by: p?.client_quote_by ?? '',
   };
 }
 
@@ -520,6 +532,12 @@ function ProjectForm({
         .filter((l) => l.label || l.url),
       completed_on: f.completedOn || null,
       featured: f.featured,
+      outcome: f.outcome.trim(),
+      question: f.question.trim(),
+      approach: f.approach.trim(),
+      findings: f.findings.trim(),
+      client_quote: f.client_quote.trim(),
+      client_quote_by: f.client_quote_by.trim(),
     };
     try {
       await onSaved(await saveProject(token, input, initial?.id));
@@ -577,6 +595,91 @@ function ProjectForm({
             maxLength={10000}
           />
           <span className={hintCls}>Optional. Line breaks are kept.</span>
+        </label>
+
+        <p className="text-sm font-semibold text-[var(--foreground)] sm:col-span-2">Case study (all optional)</p>
+
+        <label className={`${labelCls} sm:col-span-2`}>
+          Outcome (one line)
+          <input
+            className={`${inputCls} mt-1 font-normal`}
+            value={f.outcome}
+            onChange={(e) => set('outcome', e.target.value)}
+            maxLength={160}
+          />
+          <span className={hintCls}>
+            Optional. Shown on project cards instead of the summary. {f.outcome.length} / 160
+          </span>
+        </label>
+
+        <label className={`${labelCls} sm:col-span-2`}>
+          The question
+          <textarea
+            className={`${inputCls} mt-1 font-normal`}
+            rows={3}
+            value={f.question}
+            onChange={(e) => set('question', e.target.value)}
+            maxLength={3000}
+          />
+          <span className={hintCls}>
+            Optional. The business question the project answered. {f.question.length} / 3000
+          </span>
+        </label>
+
+        <label className={`${labelCls} sm:col-span-2`}>
+          Our approach
+          <textarea
+            className={`${inputCls} mt-1 font-normal`}
+            rows={5}
+            value={f.approach}
+            onChange={(e) => set('approach', e.target.value)}
+            maxLength={5000}
+          />
+          <span className={hintCls}>
+            Optional. Line breaks are kept. {f.approach.length} / 5000
+          </span>
+        </label>
+
+        <label className={`${labelCls} sm:col-span-2`}>
+          Findings
+          <textarea
+            className={`${inputCls} mt-1 font-normal`}
+            rows={5}
+            value={f.findings}
+            onChange={(e) => set('findings', e.target.value)}
+            maxLength={5000}
+          />
+          <span className={hintCls}>
+            Optional. Line breaks are kept. {f.findings.length} / 5000
+          </span>
+        </label>
+
+        <label className={`${labelCls} sm:col-span-2`}>
+          Client quote
+          <textarea
+            className={`${inputCls} mt-1 font-normal`}
+            rows={3}
+            value={f.client_quote}
+            onChange={(e) => set('client_quote', e.target.value)}
+            maxLength={600}
+          />
+          <span className={hintCls}>
+            Optional. Shown only with an attribution, and only with the client&apos;s permission. {f.client_quote.length} / 600
+          </span>
+        </label>
+
+        <label className={`${labelCls} sm:col-span-2`}>
+          Quote attribution
+          <input
+            className={`${inputCls} mt-1 font-normal`}
+            value={f.client_quote_by}
+            onChange={(e) => set('client_quote_by', e.target.value)}
+            maxLength={120}
+            placeholder="Name, role, company"
+          />
+          <span className={hintCls}>
+            Needed for the quote to show. {f.client_quote_by.length} / 120
+          </span>
         </label>
 
         <label className={labelCls}>

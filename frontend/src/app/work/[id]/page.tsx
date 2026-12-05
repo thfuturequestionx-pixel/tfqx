@@ -43,6 +43,12 @@ function formatDate(iso: string) {
   });
 }
 
+const CASE_SECTIONS = [
+  { key: 'question', title: 'The question' },
+  { key: 'approach', title: 'Our approach' },
+  { key: 'findings', title: 'Findings' },
+] as const;
+
 const AUTHOR_ROLE = {
   host: 'Project by TFQX',
   group: 'Group project',
@@ -115,13 +121,33 @@ export default async function WorkProjectPage({ params }: { params: Params }) {
         )}
       </dl>
 
-      {/* TODO(content): the content document's project page has the question, our approach, what we
-          delivered, the findings and a client quote (items 5 and 22). Until those fields exist, the
-          description below carries the write-up. */}
       {project.description && (
         <div className="mt-10 whitespace-pre-line text-base leading-relaxed text-[var(--foreground)]/90 sm:text-lg">
           {project.description}
         </div>
+      )}
+
+      {/* Case study: each section only when filled, in this order (docs/website-content.md, Work).
+          TODO(content): "what we delivered" has no field yet; the description carries it for now. */}
+      {CASE_SECTIONS.filter(({ key }) => project[key]).map(({ key, title }) => (
+        <section key={key} aria-labelledby={`case-${key}`} className="mt-10">
+          <h2 id={`case-${key}`} className="text-xl font-semibold text-[var(--foreground)] sm:text-2xl">
+            {title}
+          </h2>
+          <div className="mt-3 whitespace-pre-line text-base leading-relaxed text-[var(--foreground)]/90 sm:text-lg">
+            {project[key]}
+          </div>
+        </section>
+      ))}
+
+      {/* Client quote: only with both the quote and who said it */}
+      {project.client_quote && project.client_quote_by && (
+        <figure className="mt-10 rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-6 backdrop-blur-sm sm:p-8">
+          <blockquote className="text-lg leading-relaxed text-[var(--foreground)] sm:text-xl">
+            <p>&ldquo;{project.client_quote}&rdquo;</p>
+          </blockquote>
+          <figcaption className="mt-4 text-sm font-medium text-[var(--muted)]">{project.client_quote_by}</figcaption>
+        </figure>
       )}
 
       {project.links.length > 0 && (
