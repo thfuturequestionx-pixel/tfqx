@@ -1,54 +1,12 @@
 @import "tailwindcss";
 
-/* Light theme values (also the fallback default) */
-:root {
-  --background: #ffffff;
-  --surface: rgba(76, 29, 149, 0.04);
-  --surface-strong: rgba(76, 29, 149, 0.08);
-  --foreground: #2e1065;
-  --muted: #6b21a8;
-  --border: rgba(46, 16, 101, 0.12);
-  --accent-start: #4c1d95;
-  --accent-end: #7e22ce;
-  --accent-soft: rgba(107, 33, 168, 0.1);
-  --scrim-a: rgba(255, 255, 255, 0.75);
-  --scrim-b: rgba(255, 255, 255, 0.55);
-  --scrim-c: rgba(255, 255, 255, 0.92);
-  --video-tint: rgba(76, 29, 149, 0.12);
-  --scrim-strong: rgba(255, 255, 255, 0.92);
-  --scrim-clear: rgba(255, 255, 255, 0);
-  --panel: rgba(255, 255, 255, 0.72);
-  --icon-sun-display: none;
-  --icon-moon-display: inline;
-}
-
-/* System preference: applies automatically, no JS required, zero flash */
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #000000;
-    --surface: rgba(233, 213, 255, 0.04);
-    --surface-strong: rgba(233, 213, 255, 0.08);
-    --foreground: #f3e8ff;
-    --muted: #c4b5fd;
-    --border: rgba(243, 232, 255, 0.12);
-    --accent-start: #a855f7;
-    --accent-end: #e9d5ff;
-    --accent-soft: rgba(192, 132, 252, 0.12);
-    --scrim-a: rgba(0, 0, 0, 0.75);
-    --scrim-b: rgba(0, 0, 0, 0.55);
-    --scrim-c: rgba(0, 0, 0, 0.92);
-    --video-tint: rgba(192, 132, 252, 0.12);
-    --scrim-strong: rgba(0, 0, 0, 0.92);
-    --scrim-clear: rgba(0, 0, 0, 0);
-    --panel: rgba(0, 0, 0, 0.6);
-    --icon-sun-display: inline;
-    --icon-moon-display: none;
-  }
-}
-
-/* Explicit overrides from the header toggle — these win over system
-   preference because they're declared after it, with matching specificity. */
+/* Dark theme: the default for everyone, including visitors without JavaScript.
+   The inline script in app/layout.tsx adds .light before the first paint when the
+   visitor chose light with the header toggle (saved in localStorage), so there is no
+   flash of the wrong theme. The system color-scheme setting is deliberately ignored. */
+:root,
 .dark {
+  color-scheme: dark;
   --background: #000000;
   --surface: rgba(233, 213, 255, 0.04);
   --surface-strong: rgba(233, 213, 255, 0.08);
@@ -69,7 +27,10 @@
   --icon-moon-display: none;
 }
 
+/* Light theme: only when chosen with the header toggle. Declared after :root with the
+   same specificity, so it wins. */
 .light {
+  color-scheme: light;
   --background: #ffffff;
   --surface: rgba(76, 29, 149, 0.04);
   --surface-strong: rgba(76, 29, 149, 0.08);

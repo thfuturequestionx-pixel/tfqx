@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import HostPanel from '@/components/HostPanel';
 
 export const metadata: Metadata = {
-  title: 'Host — TFQX',
+  title: 'Host',
   robots: { index: false, follow: false },
 };
 

@@ -14,7 +14,7 @@ import {
 } from '@/lib/api';
 
 export const metadata: Metadata = {
-  title: 'Projects — TFQX',
+  title: 'Projects',
   description:
     'Projects completed by TFQX and by groups and individuals from our network across Finance, Analytics, Strategy, and Market Intelligence.',
 };

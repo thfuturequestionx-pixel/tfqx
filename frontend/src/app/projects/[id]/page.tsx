@@ -18,8 +18,8 @@ type Params = Promise<{ id: string }>;
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { id } = await params;
   const project = await loadProject(id);
-  if (!project) return { title: 'Project not found — TFQX' };
-  return { title: `${project.title} — TFQX`, description: project.summary };
+  if (!project) return { title: 'Project not found' };
+  return { title: project.title, description: project.summary };
 }
 
 function formatDate(iso: string) {

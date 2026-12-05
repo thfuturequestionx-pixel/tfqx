@@ -4,7 +4,7 @@ import OpeningsList from '@/components/OpeningsList';
 import { getOpenings, type Opening } from '@/lib/api';
 
 export const metadata: Metadata = {
-  title: 'Services — TFQX',
+  title: 'Services',
   description:
     'How TFQX works with companies and with students: real-world projects in Finance, Analytics, Strategy, and Market Intelligence.',
 };

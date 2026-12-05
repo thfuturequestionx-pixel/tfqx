@@ -19,8 +19,8 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
   const { id } = await params;
   const { opening } = await load(id);
   return opening
-    ? { title: `${opening.title}: apply — TFQX`, description: opening.summary }
-    : { title: 'Open position — TFQX' };
+    ? { title: `${opening.title}: apply`, description: opening.summary }
+    : { title: 'Open position' };
 }
 
 export default async function ApplyPage({ params }: { params: Params }) {

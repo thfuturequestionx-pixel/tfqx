@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import TeamAvatar from '@/components/TeamAvatar';
 
 export const metadata: Metadata = {
-  title: 'About — TFQX',
+  title: 'About',
   description:
     'TFQX is an independent, student-led community solving practical, real-world problems across Finance, Analytics, Strategy, and Market Intelligence.',
 };

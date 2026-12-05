@@ -3,7 +3,7 @@ import ContactForm from '@/components/ContactForm';
 import type { EnquiryType } from '@/lib/api';
 
 export const metadata: Metadata = {
-  title: 'Contact — TFQX',
+  title: 'Contact',
   description: 'Get in touch with TFQX: companies with a question, students who want to join, or anything else.',
 };
 
