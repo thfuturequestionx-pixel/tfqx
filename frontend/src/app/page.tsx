@@ -108,25 +108,11 @@ export default async function Home() {
           </ul>
         </section>
 
-        {/* Who it is for */}
-        <section aria-labelledby="who-for" className={sectionCls}>
-          <h2 id="who-for" className={`drift ${h2Cls}`}>
-            Who it is for
-          </h2>
-          <div className="mt-10 grid gap-6 md:grid-cols-2">
-            {/* TODO(content): the kind of startups we help (content document, Home → "Who it is for").
-                The document leaves this empty and no item in the needs list covers it yet. Hidden until supplied. */}
-            <div className="drift flex flex-col items-start rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-6 backdrop-blur-sm">
-              <h3 className="text-lg font-semibold text-[var(--foreground)]">Students who want to join</h3>
-              <p className="mt-2 text-sm text-[var(--muted)]">
-                Real cases, practical skills, working with other students and work for a portfolio.
-              </p>
-              <Link href="/join" className={`mt-5 ${moreLinkCls}`}>
-                How to join TFQX →
-              </Link>
-            </div>
-          </div>
-        </section>
+        {/* TODO(content): "Who it is for" (content document, Home): the kind of startups we help on one
+            side, and a note for students who want to join on the other. Hidden as a whole until the
+            startup half is written; no item in the needs list covers it yet. The student half can reuse
+            the Join Us wording: "Real cases, practical skills, working with other students and work for
+            a portfolio." with a link to /join. */}
 
         {/* How it works */}
         <section aria-labelledby="how-it-works" className={sectionCls}>
