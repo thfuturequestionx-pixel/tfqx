@@ -5,7 +5,7 @@ Monorepo. `frontend/` is Next.js 16, React 19, Tailwind 4, TypeScript. `backend/
 ## Commands
 - Frontend: `cd frontend && npm install`, then `npm run dev`, `npm run lint`, `npm run build`. Set `API_URL=http://localhost:8000`.
 - Backend: `cd backend && docker compose up --build` (API on :8000, docs at /docs). Needs backend/.env. Never commit .env files.
-- `npm run lint` has 7 known errors (react-hooks rules in TypeWriter, Header, HostPanel, EnquiriesPanel, OpeningsManager). Don't add new ones, and fix them in any file you touch.
+- `npm run lint` has 4 known errors (react-hooks set-state-in-effect: HostPanel ×2, EnquiriesPanel, OpeningsManager). Don't add new ones, and fix them in any file you touch.
 
 ## Redesign brief
 Source of truth: docs/website-content.md (the approved content document).

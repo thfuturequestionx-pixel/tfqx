@@ -2,11 +2,21 @@
 
 import { useEffect, useRef } from 'react';
 
+type VideoSource = { src: string; type: string };
+
 type BackgroundVideoProps = {
-  src?: string;
+  /** In order of preference; the browser plays the first type it supports. */
+  sources?: VideoSource[];
   poster?: string;
   className?: string;
 };
+
+// Same footage, re-encoded without audio: WebM/VP9 (~0.8 MB) first, H.264 MP4 with faststart
+// (~1.1 MB) as the fallback. The original was 7.3 MB.
+const DEFAULT_SOURCES: VideoSource[] = [
+  { src: '/videos/city-bg.webm', type: 'video/webm' },
+  { src: '/videos/city-bg.mp4', type: 'video/mp4' },
+];
 
 /** The video only loads and plays on screens at least this wide, and never under reduced motion. */
 const PLAY_QUERY = '(min-width: 640px) and (prefers-reduced-motion: no-preference)';
@@ -14,14 +24,14 @@ const PLAY_QUERY = '(min-width: 640px) and (prefers-reduced-motion: no-preferenc
 /**
  * Decorative looping background video (muted, no sound track needed).
  *
- * The server renders the <video> with only a poster and no source, so phones, visitors who
- * prefer reduced motion and visitors without JavaScript just see the poster image and never
- * download the video. On wider screens with motion allowed, the source is attached after the
- * page loads and the video plays; if the setting changes (e.g. the window is resized or
- * reduced motion is switched on), it pauses again.
+ * The server renders the <video> with only a poster and no <source> elements, so phones,
+ * visitors who prefer reduced motion and visitors without JavaScript just see the poster image
+ * and never download the video. On wider screens with motion allowed, <source> elements are
+ * added after the page loads (the browser picks a format it supports) and the video plays. If
+ * the setting changes (the window is resized, or reduced motion is switched on), it pauses.
  */
 export default function BackgroundVideo({
-  src = '/videos/city-bg.mp4',
+  sources = DEFAULT_SOURCES,
   poster = '/videos/city-bg-poster.webp',
   className = '',
 }: BackgroundVideoProps) {
@@ -34,7 +44,15 @@ export default function BackgroundVideo({
 
     const sync = () => {
       if (query.matches) {
-        if (!video.getAttribute('src')) video.src = src;
+        if (!video.querySelector('source')) {
+          for (const { src, type } of sources) {
+            const el = document.createElement('source');
+            el.src = src;
+            el.type = type;
+            video.appendChild(el);
+          }
+          video.load();
+        }
         video.play().catch(() => {
           // Autoplay blocked (e.g. power saving): the poster stays, which is fine.
         });
@@ -46,7 +64,7 @@ export default function BackgroundVideo({
     sync();
     query.addEventListener('change', sync);
     return () => query.removeEventListener('change', sync);
-  }, [src]);
+  }, [sources]);
 
   return (
     <div

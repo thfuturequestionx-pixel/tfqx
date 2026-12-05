@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 
 import TeamAvatar from '@/components/TeamAvatar';
+import { TEAM } from '@/lib/team';
 import { SITE_DESCRIPTION, TEAMS } from '@/lib/site';
+import { LinkedInIcon } from '@/components/SocialIcons';
 
 export const metadata: Metadata = {
   title: 'About',
@@ -11,51 +13,7 @@ export const metadata: Metadata = {
 // From docs/website-content.md, About: "How we approach work".
 const APPROACH = ['Real problems', 'Structured analysis', 'Actionable outcomes'];
 
-// Names, titles and photos as on the current site (decision 4: keep titles until the team confirms).
-// TODO(content): a line of background / short bio for each person (content document, item 15).
-// Hidden until supplied. Final team list and titles: item 14.
-const TEAM = [
-  {
-    name: 'Saumya Singh',
-    image: '/team/saumya-singh.jpg',
-    position: '50% 0%',
-    zoom: 1.9,
-    origin: '50% 24%',
-    role: 'Business Development Head',
-    linkedin: 'https://www.linkedin.com/in/-saumyasingh-',
-  },
-  {
-    name: 'Dwarika Verma',
-    image: '/team/dwarika-verma.jpg',
-    position: '50% 0%',
-    role: 'Founding Member',
-    linkedin: 'https://www.linkedin.com/in/dwarika-verma1706',
-  },
-  {
-    name: 'Kartikey Kumar',
-    image: '/team/kartikey-kumar.jpg',
-    position: '50% 0%',
-    zoom: 1.2,
-    origin: '50% 100%',
-    role: 'Founding Member',
-    linkedin: 'https://www.linkedin.com/in/ikartikyy',
-  },
-  {
-    name: 'Radhika Rao',
-    image: '/team/radhika-rao.jpg',
-    position: '50% 0%',
-    role: 'Corporate Relations Head',
-    linkedin: 'https://www.linkedin.com/in/radhika-rao-44ab0a304',
-  },
-];
 
-function LinkedInIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="h-4 w-4" fill="currentColor" aria-hidden="true">
-      <path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 110-4.12 2.06 2.06 0 010 4.12zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z" />
-    </svg>
-  );
-}
 
 export default function About() {
   return (

@@ -1,12 +1,14 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import TypeWriter from '@/components/TypeWriter';
 import BackgroundVideo from '@/components/BackgroundVideo';
 import ProjectCard from '@/components/ProjectCard';
 import StartProjectCta from '@/components/StartProjectCta';
+import TeamAvatar from '@/components/TeamAvatar';
+import { LinkedInIcon } from '@/components/SocialIcons';
 import { getProjects, type Project } from '@/lib/api';
 import { SERVICES, STEPS } from '@/lib/services';
 import { START_PROJECT_HREF } from '@/lib/site';
+import { TEAM } from '@/lib/team';
 
 // No title: the home page uses the site default "TFQX | Student-led Strategy & Analytics Lab".
 export const metadata: Metadata = {
@@ -45,14 +47,11 @@ export default async function Home() {
           <p className="rounded-full border border-[var(--accent-start)]/40 bg-[var(--accent-soft)] px-3 py-1 text-xs font-medium text-[var(--accent-start)]">
             Student-led Strategy &amp; Analytics Lab
           </p>
-          <h1 className="mt-6 max-w-4xl text-4xl font-bold tracking-tight text-[var(--foreground)] sm:text-5xl lg:text-6xl">
-            <TypeWriter
-              speed={55}
-              segments={[
-                { text: 'One Question. Three Teams. One Project. ' },
-                { text: 'One Final Answer.', className: 'text-gradient' },
-              ]}
-            />
+          <h1
+            style={{ '--delay': '0.1s' } as React.CSSProperties}
+            className="motion-in mt-6 max-w-4xl text-4xl font-bold tracking-tight text-[var(--foreground)] sm:text-5xl lg:text-6xl"
+          >
+            One Question. Three Teams. One Project. <span className="text-gradient">One Final Answer.</span>
           </h1>
           <p className="mt-6 max-w-xl text-base text-[var(--muted)] sm:text-lg">
             We help startups answer real business questions through strategy, data and market
@@ -107,6 +106,26 @@ export default async function Home() {
               </li>
             ))}
           </ul>
+        </section>
+
+        {/* Who it is for */}
+        <section aria-labelledby="who-for" className={sectionCls}>
+          <h2 id="who-for" className={`drift ${h2Cls}`}>
+            Who it is for
+          </h2>
+          <div className="mt-10 grid gap-6 md:grid-cols-2">
+            {/* TODO(content): the kind of startups we help (content document, Home → "Who it is for").
+                The document leaves this empty and no item in the needs list covers it yet. Hidden until supplied. */}
+            <div className="drift flex flex-col items-start rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-6 backdrop-blur-sm">
+              <h3 className="text-lg font-semibold text-[var(--foreground)]">Students who want to join</h3>
+              <p className="mt-2 text-sm text-[var(--muted)]">
+                Real cases, practical skills, working with other students and work for a portfolio.
+              </p>
+              <Link href="/join" className={`mt-5 ${moreLinkCls}`}>
+                How to join TFQX →
+              </Link>
+            </div>
+          </div>
         </section>
 
         {/* How it works */}
@@ -183,8 +202,50 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* TODO(content): "Who it is for", "Team" and "Common questions" from the content document's Home
-            section are not part of Step 3 (common questions: item 30). */}
+        {/* Team */}
+        <section aria-labelledby="team" className={sectionCls}>
+          <div className="drift flex flex-wrap items-end justify-between gap-3">
+            <h2 id="team" className={h2Cls}>
+              Team
+            </h2>
+            <Link href="/about" className={moreLinkCls}>
+              More about TFQX →
+            </Link>
+          </div>
+          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {TEAM.map((member) => (
+              <li
+                key={member.name}
+                className="drift flex items-center gap-4 rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-4 backdrop-blur-sm"
+              >
+                <TeamAvatar
+                  size="sm"
+                  name={member.name}
+                  image={member.image}
+                  position={member.position}
+                  zoom={member.zoom}
+                  origin={member.origin}
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold text-[var(--foreground)]">{member.name}</p>
+                  <p className="text-sm text-[var(--muted)]">{member.role}</p>
+                </div>
+                <a
+                  href={member.linkedin}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`${member.name} on LinkedIn (opens in a new tab)`}
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border)] text-[var(--accent-start)] transition-colors hover:border-[var(--accent-start)]/40"
+                >
+                  <LinkedInIcon />
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* TODO(content): common questions — cost, who works on the project, confidentiality, timeline,
+            what you receive (content document, Home; item 30). Hidden until supplied. */}
 
         {/* Closing call to action */}
         <div className={`${sectionCls} [&>section]:mt-0`}>

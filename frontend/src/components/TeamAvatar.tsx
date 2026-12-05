@@ -13,6 +13,8 @@ type TeamAvatarProps = {
   zoom?: number;
   /** CSS transform-origin for the zoom: the point that stays put, e.g. '50% 6%'. */
   origin?: string;
+  /** md (default) for /about cards, sm for compact lists. */
+  size?: 'sm' | 'md';
 };
 
 function initials(name: string) {
@@ -27,19 +29,21 @@ export default function TeamAvatar({
   position = '50% 0%',
   zoom = 1,
   origin = '50% 0%',
+  size = 'md',
 }: TeamAvatarProps) {
+  const box = size === 'sm' ? 'h-14 w-14' : 'h-24 w-24';
   const [failed, setFailed] = useState(false);
 
   if (failed) {
     return (
-      <div className="flex h-24 w-24 items-center justify-center rounded-full bg-gradient-to-br from-[var(--accent-start)] to-[var(--accent-end)] text-2xl font-bold text-[var(--background)]">
+      <div className={`flex ${box} items-center justify-center rounded-full bg-gradient-to-br from-[var(--accent-start)] to-[var(--accent-end)] ${size === 'sm' ? 'text-base' : 'text-2xl'} font-bold text-[var(--background)]`}>
         {initials(name)}
       </div>
     );
   }
 
   return (
-    <div className="h-24 w-24 overflow-hidden rounded-full border border-[var(--border)]">
+    <div className={`${box} shrink-0 overflow-hidden rounded-full border border-[var(--border)]`}>
       <Image
         src={image}
         alt={name}
