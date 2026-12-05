@@ -31,7 +31,7 @@ The menu reads: Services, How We Work, Work, Capital Forum, About, Join Us, Open
 
 - Top section: the tagline, the positioning sentence and two buttons (Start a project, See our work).
 - Numbers: a short row of figures such as students, colleges, reports published and projects. Only numbers we can back up.
-- What we do: three cards for Strategy & Growth, Market Intelligence, and Data & Financial Analytics, one line each, linking to Services.
+- What we do: three cards for Strategy, Data & Analytics, and Market & Business Intelligence, one line each, linking to Services.
 - One Question. Three Teams.: a short explanation of how a project runs with the three teams.
 - Featured work: Capital Forum reports and the first startup case study.
 - Capital Forum: two lines on what it is, the latest report and a link to the page.
@@ -44,9 +44,9 @@ The menu reads: Services, How We Work, Work, Capital Forum, About, Join Us, Open
 ## Services
 
 - A short introduction to what we do for startups.
-- Strategy & Growth: market entry, expansion, customer acquisition and business model review. We deliver a strategy deck and recommendations.
-- Market Intelligence: industry trends, competitors, target markets and customer behaviour. We deliver a market report and competitor map.
-- Data & Financial Analytics: performance and financial analysis, dashboards and decision support, using tools such as Excel, SQL and Power BI.
+- Strategy: market entry, expansion, customer acquisition and business model review. We deliver a strategy deck and recommendations.
+- Market & Business Intelligence: industry trends, competitors, target markets and customer behaviour. We deliver a market report and competitor map.
+- Data & Analytics: performance and financial analysis, dashboards and decision support, using tools such as Excel, SQL and Power BI.
 - For each service: example questions we answer, what you receive and a typical timeline.
 - A note that most projects use all three teams.
 - What we do not do: no investment, legal or tax advice, and no guaranteed outcomes.
@@ -62,7 +62,7 @@ The menu reads: Services, How We Work, Work, Capital Forum, About, Join Us, Open
 
 ## Work
 
-- A list of projects that can be filtered by category (Strategy, Market Intelligence, Data & Analytics, Finance) and by type (startup project or TFQX research).
+- A list of projects that can be filtered by category (Strategy, Data & Analytics, Market & Business Intelligence, Finance) and by type (startup project or TFQX research).
 - Each project card shows an image, title, category and a one-line outcome.
 - Each project has its own page with the question, our approach, what we delivered, the findings and a quote from the client if we have one.
 - There should be a few projects live at launch so the page is not empty.
@@ -74,7 +74,7 @@ The menu reads: Services, How We Work, Work, Capital Forum, About, Join Us, Open
 - Report library: each report with the firm covered, a short summary, author, date and PDF. It starts with the a16z report and the corrected YourNest report.
 - How we research: sources are labelled, third-party estimates and TFQX analysis are marked, and corrections are published.
 - Contributors credited by name.
-- A link to the LinkedIn page and an email sign-up for new reports.
+- A link to the LinkedIn page.
 - A disclaimer that the reports are educational research and not investment advice.
 
 ## About
@@ -99,17 +99,17 @@ The menu reads: Services, How We Work, Work, Capital Forum, About, Join Us, Open
 - Two groups of listings: project openings and role openings.
 - Each listing shows the title, what it involves, the skills needed, the time commitment, the team size (for projects), the deadline and an Apply button that opens the Google Form.
 - A status on each listing (Open, Closing soon). Listings that pass their deadline are hidden.
-- If nothing is open, a message saying so and an email box to be told when something opens.
+- If nothing is open, a short message saying so, with a link to the LinkedIn page and a general contact link.
 - A few common questions: who can apply, how selection works, how much time it takes.
-- New listings are added by editing one entry in a data file, so the page layout does not need to change.
+- New listings are added in the /host dashboard, so the page layout does not need to change.
 
 ## Start a Project
 
-- A short form: name, work email, company, stage, website or LinkedIn, the business question, the area (strategy, market intelligence, data and finance, or not sure), timeline and budget (optional).
+- A short form: name, work email, company, stage, website or LinkedIn, the business question, the area (Strategy, Data & Analytics, Market & Business Intelligence, or not sure), timeline and budget (optional).
 - What happens next: when we reply, the next step and a line on confidentiality.
 - Direct contact: one email, LinkedIn and Instagram.
 - A pointer for students to the Join Us page.
-- A confirmation message and an automatic reply email.
+- A confirmation message.
 
 ## Privacy, Terms and Disclaimer
 
@@ -117,13 +117,22 @@ Three short pages: what the forms collect and where it is stored, the terms for 
 
 # 4. General points
 
-- The site works well on phones. Keep the dark theme with the light option, and remove the "V1.0" label from the header.
+- The site works well on phones. Dark theme by default for every first-time visitor, with the light option (the choice is remembered), and remove the "V1.0" label from the header.
 - Use one email address on every page and link LinkedIn and Instagram. The Instagram bio link currently points to a different LinkedIn page and should be fixed.
 - Each page gets its own title and description for search, and the site moves to its own domain.
 - Form messages go to an inbox that someone checks, with spam protection.
 - The typing animation on the homepage heading should be readable by screen readers, and page content should show even if scripts do not load.
 
-# 5. What we need from the TFQX team
+# 5. Decisions (5 December 2026)
+
+- Openings stay in the database and are managed in the /host dashboard.
+- The area names are the team names everywhere: Strategy, Data & Analytics, and Market & Business Intelligence. The Work filters also include Finance.
+- Dark theme by default, light as an option.
+- Team titles stay as they are on the current website until the team confirms them (item 14).
+- There is no email service yet, so there is no email sign-up and no automatic reply email.
+- No domain yet: the site address comes from the NEXT_PUBLIC_SITE_URL setting.
+
+# 6. What we need from the TFQX team
 
 Please fill in an owner for each item. We will leave a section out rather than write content we cannot support.
 

@@ -16,6 +16,16 @@ Source of truth: docs/website-content.md (the approved content document).
 - Always write the name as "TFQX".
 - Student applications stay on the Google Form (lib/apply.ts, later a per-opening apply_url). Leave the unused built-in applications backend alone.
 
+## Decisions (5 December 2026)
+1. Openings stay in MongoDB, managed in the /host dashboard (no data file).
+2. Area names are the team names everywhere: "Strategy", "Data & Analytics", "Market & Business Intelligence". Work filters also include "Finance". The existing project categories "Analytics" and "Market Intelligence" are renamed in Step 4 with a dry-run migration script.
+3. Theme: dark by default for first-time visitors whatever their system setting; the toggle works and the saved choice is remembered; no flash of the wrong theme on load.
+4. Team titles: keep what is in the code ("Founding Member" etc.) until the team confirms.
+5. /apply/[id] moves to /openings/[id] in Step 5, with a permanent redirect.
+6. No email service: no email sign-up, no auto-reply. The empty Openings state shows a short message plus a LinkedIn link and a general contact link.
+7. The contact form keeps the enquiry `type` values (company / student / other) for backward compatibility and defaults to company (Step 7).
+8. No domain yet: NEXT_PUBLIC_SITE_URL (fallback http://localhost:3000) drives metadataBase and the sitemap.
+
 ## Rules
 - Work on the branch the session starts on. Never push to main. One commit per step.
 - Never invent content: case studies, numbers, testimonials, client names, emails, phone numbers, team titles. Where content is missing, leave a `TODO(content): ...` comment and either hide the block or show a neutral empty state. No lorem ipsum, no fake data.
