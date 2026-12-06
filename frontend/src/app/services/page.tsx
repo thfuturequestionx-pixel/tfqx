@@ -1,139 +1,83 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
-import OpeningsList from '@/components/OpeningsList';
-import { getOpenings, type Opening } from '@/lib/api';
+import PageHeader from '@/components/PageHeader';
+import StartProjectCta from '@/components/StartProjectCta';
+import { SERVICES } from '@/lib/services';
+import { SITE_DESCRIPTION } from '@/lib/site';
 
 export const metadata: Metadata = {
-  title: 'Services — TFQX',
+  alternates: { canonical: '/services' },
+  title: 'Services',
   description:
-    'How TFQX works with companies and with students: real-world projects in Finance, Analytics, Strategy, and Market Intelligence.',
+    'The three TFQX services for startups: Strategy, Data & Analytics, and Market & Business Intelligence.',
 };
 
-const AUDIENCES = [
-  {
-    title: 'For companies',
-    intro:
-      'Bring us a real question. A team of motivated students works on it with research, analysis and structured thinking.',
-    points: [
-      'Research and analysis across Finance, Analytics, Strategy and Market Intelligence',
-      'Your question run as an Open Project, worked on collaboratively',
-      'Fresh perspectives from students with different skill sets',
-      'A chance to meet emerging talent through their work',
-    ],
-    cta: 'Talk to us',
-    href: '/contact?for=company',
-    icon: (
-      <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.75">
-        <path strokeLinecap="round" strokeLinejoin="round" d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-4h6v4M9 10h.01M12 10h.01M15 10h.01M9 13h.01M12 13h.01M15 13h.01" />
-      </svg>
-    ),
-  },
-  {
-    title: 'For students',
-    intro:
-      'Learn by doing. Join Open Projects and work on meaningful, real-world problems with other students.',
-    points: [
-      'Work on real-world cases and projects',
-      'Build practical skills beyond the classroom',
-      'Collaborate with students from different backgrounds',
-      'Create work that strengthens your professional portfolio',
-    ],
-    cta: 'See open positions',
-    href: '#openings',
-    icon: (
-      <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.75">
-        <path strokeLinecap="round" strokeLinejoin="round" d="M2 9l10-5 10 5-10 5L2 9zM6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5M22 9v6" />
-      </svg>
-    ),
-  },
-];
+// TODO(content): confirm the full list of things we do not do and the disclaimer wording
+// (content document, item 9). These four come from the Services section of the document.
+const NOT_OFFERED = ['Investment advice', 'Legal advice', 'Tax advice', 'Guaranteed outcomes'];
 
-export default async function Services() {
-  // null = the API could not be reached (the rest of the page still works)
-  const openings: Opening[] | null = await getOpenings().catch(() => null);
-
+export default function Services() {
   return (
     <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-      <span className="motion-in inline-block rounded-full border border-[var(--accent-start)]/40 bg-[var(--accent-soft)] px-3 py-1 text-xs font-medium text-[var(--accent-start)]">
-        Services
-      </span>
-      <h1
-        style={{ '--delay': '0.1s' } as React.CSSProperties}
-        className="motion-in mt-6 max-w-3xl text-3xl font-bold tracking-tight text-[var(--foreground)] sm:text-4xl lg:text-5xl"
-      >
-        Real problems, <span className="text-gradient">worked on together</span>
-      </h1>
-      <p
-        style={{ '--delay': '0.2s' } as React.CSSProperties}
-        className="motion-in mt-4 max-w-2xl text-base text-[var(--muted)] sm:text-lg"
-      >
-        TFQX connects practical questions with students who want to solve them. Here is how we work
-        with each side.
-      </p>
+      <PageHeader
+        badge="Services"
+        title={
+          <>
+            What we do for <span className="text-gradient">startups</span>
+          </>
+        }
+        intro={SITE_DESCRIPTION}
+      />
 
-      <div className="mt-12 grid gap-6 md:grid-cols-2">
-        {AUDIENCES.map((audience, i) => (
-          <div
-            key={audience.title}
-            style={{ '--d': `${i * 12}%` } as React.CSSProperties}
-            className="reveal flex flex-col rounded-3xl border border-[var(--border)] bg-[var(--panel)] p-8 backdrop-blur-sm transition duration-300 hover:-translate-y-1 hover:border-[var(--accent-start)]/40 hover:shadow-lg sm:p-10"
+      <h2 className="sr-only">Our three services</h2>
+      <ul className="mt-12 grid gap-6 lg:grid-cols-3">
+        {SERVICES.map((service, i) => (
+          <li
+            key={service.name}
+            style={{ '--d': `${i * 10}%` } as React.CSSProperties}
+            className="reveal flex flex-col rounded-3xl border border-[var(--border)] bg-[var(--panel)] p-8 backdrop-blur-sm transition duration-300 hover:-translate-y-1 hover:border-[var(--accent-start)]/40 hover:shadow-lg"
           >
             <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[var(--accent-start)]/40 bg-[var(--accent-soft)] text-[var(--accent-start)]">
-              {audience.icon}
+              {service.icon}
             </div>
-            <h2 className="mt-6 text-2xl font-bold text-[var(--foreground)]">{audience.title}</h2>
-            <p className="mt-3 text-[var(--muted)]">{audience.intro}</p>
-
-            <ul className="mt-6 space-y-3">
-              {audience.points.map((point) => (
-                <li key={point} className="flex gap-3 text-sm text-[var(--foreground)] sm:text-base">
-                  <svg
-                    viewBox="0 0 24 24"
-                    className="mt-1 h-4 w-4 shrink-0 text-[var(--accent-start)]"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.5"
-                    aria-hidden="true"
-                  >
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M5 12.5l4.5 4.5L19 7.5" />
-                  </svg>
-                  <span>{point}</span>
-                </li>
-              ))}
-            </ul>
-
-            <Link
-              href={audience.href}
-              className="mt-8 inline-flex w-fit rounded-full bg-gradient-to-r from-[var(--accent-start)] to-[var(--accent-end)] px-6 py-3 text-sm font-semibold text-[var(--background)] transition-opacity hover:opacity-90"
-            >
-              {audience.cta}
-            </Link>
-          </div>
+            <h3 className="mt-6 text-xl font-bold text-[var(--foreground)] sm:text-2xl">{service.name}</h3>
+            <p className="mt-3 text-[var(--muted)]">{service.covers}</p>
+            {service.receives && (
+              <div className="mt-6 border-t border-[var(--border)] pt-5">
+                <h4 className="text-sm font-semibold text-[var(--foreground)]">What you receive</h4>
+                <p className="mt-1 text-sm text-[var(--muted)] sm:text-base">{service.receives}</p>
+              </div>
+            )}
+          </li>
         ))}
-      </div>
+      </ul>
 
-      {/* Open positions: for students only */}
-      <div id="openings" className="mt-24 scroll-mt-24">
-        <div className="reveal flex flex-wrap items-center gap-3">
-          <h2 className="text-2xl font-bold text-[var(--foreground)] sm:text-3xl">Open positions</h2>
-          <span className="rounded-full border border-[var(--accent-start)]/40 bg-[var(--accent-soft)] px-3 py-1 text-xs font-medium text-[var(--accent-start)]">
-            For students
-          </span>
-        </div>
-        <p className="reveal mt-3 max-w-2xl text-[var(--muted)]">
-          Roles open to students. Open one to see what it involves, then apply through our Google Form.
-        </p>
+      <p className="reveal mt-8 max-w-2xl text-base text-[var(--foreground)] sm:text-lg">
+        Most projects use all three teams.
+      </p>
 
-        <div className="mt-8">
-          {openings === null ? (
-            <p className="rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-8 text-[var(--muted)] backdrop-blur-sm">
-              Open positions could not be loaded right now. Please try again in a moment.
-            </p>
-          ) : (
-            <OpeningsList openings={openings} />
-          )}
-        </div>
-      </div>
+      <section aria-labelledby="not-offered" className="mt-20">
+        <h2 id="not-offered" className="reveal text-2xl font-bold text-[var(--foreground)] sm:text-3xl">
+          What we do not do
+        </h2>
+        <ul className="reveal mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {NOT_OFFERED.map((item) => (
+            <li
+              key={item}
+              className="flex items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--panel)] px-5 py-4 text-sm text-[var(--foreground)] backdrop-blur-sm sm:text-base"
+            >
+              <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-[var(--accent-start)]" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
+                <path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" />
+              </svg>
+              <span>
+                <span className="sr-only">No </span>
+                {item}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <StartProjectCta />
     </section>
   );
 }

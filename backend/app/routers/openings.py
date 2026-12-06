@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 
 from bson import ObjectId
 from bson.errors import InvalidId
@@ -33,10 +33,45 @@ def _oid(opening_id: str) -> ObjectId:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Opening not found")
 
 
+# Deadlines count through the end of their day in India time (Asia/Kolkata). India has no daylight
+# saving, so a fixed UTC+05:30 offset is exact and needs no time-zone database in the container.
+IST = timezone(timedelta(hours=5, minutes=30), "IST")
+CLOSING_SOON_DAYS = 7
+
+
+def _today() -> str:
+    """Today's date in India as YYYY-MM-DD."""
+    return datetime.now(IST).date().isoformat()
+
+
+def _deadline_passed(deadline: date | str | None) -> bool:
+    if not deadline:
+        return False
+    return str(deadline) < _today()  # ISO dates compare correctly as strings
+
+
+def _closing_soon(deadline: date | str | None) -> bool:
+    """The deadline is today or within the next 7 days (India time)."""
+    if not deadline:
+        return False
+    days_left = (date.fromisoformat(str(deadline)) - date.fromisoformat(_today())).days
+    return 0 <= days_left <= CLOSING_SOON_DAYS
+
+
 def _to_out(doc: dict) -> OpeningOut:
     doc = dict(doc)
     doc["id"] = str(doc.pop("_id"))
+    passed = _deadline_passed(doc.get("deadline"))
+    doc["deadline_passed"] = passed
+    doc["closed"] = doc.get("status") != "open" or passed
+    doc["closing_soon"] = not doc["closed"] and _closing_soon(doc.get("deadline"))
     return OpeningOut(**doc)
+
+
+def _store(payload: OpeningBase) -> dict:
+    # mode="json": the deadline is stored as a "YYYY-MM-DD" string (MongoDB has no date-only type),
+    # which also keeps the public filter a simple string comparison
+    return payload.model_dump(mode="json")
 
 
 _ORDER = [("order", 1), ("created_at", 1)]  # the host's order first, then oldest first
@@ -47,8 +82,11 @@ _ORDER = [("order", 1), ("created_at", 1)]  # the host's order first, then oldes
 
 @router.get("", response_model=OpeningList)
 async def list_open_positions(db=Depends(get_db)):
-    """Only positions that are currently open."""
-    docs = await db.openings.find({"status": "open"}).sort(_ORDER).limit(100).to_list(length=100)
+    """Only positions that are open now: status "open" and no deadline, or a deadline today or later
+    (India time).
+    Openings saved before `deadline` existed have none, so they stay listed."""
+    query = {"status": "open", "$or": [{"deadline": None}, {"deadline": {"$gte": _today()}}]}
+    docs = await db.openings.find(query).sort(_ORDER).limit(100).to_list(length=100)
     return OpeningList(items=[_to_out(d) for d in docs])
 
 
@@ -70,7 +108,7 @@ async def list_all_openings(db=Depends(get_db), _: str = Depends(require_host)):
 @router.post("", response_model=OpeningOut, status_code=status.HTTP_201_CREATED)
 async def create_opening(payload: OpeningBase, db=Depends(get_db), _: str = Depends(require_host)):
     now = datetime.now(timezone.utc)
-    doc = payload.model_dump() | {"created_at": now, "updated_at": now}
+    doc = _store(payload) | {"created_at": now, "updated_at": now}
     result = await db.openings.insert_one(doc)
     doc["_id"] = result.inserted_id
     return _to_out(doc)
@@ -84,7 +122,7 @@ async def update_opening(
     existing = await db.openings.find_one({"_id": oid})
     if not existing:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Opening not found")
-    data = payload.model_dump() | {"updated_at": datetime.now(timezone.utc)}
+    data = _store(payload) | {"updated_at": datetime.now(timezone.utc)}
     await db.openings.update_one({"_id": oid}, {"$set": data})
     return _to_out(existing | data)
 
@@ -104,7 +142,8 @@ async def delete_opening(opening_id: str, db=Depends(get_db), _: str = Depends(r
 
 @router.get("/{opening_id}", response_model=OpeningOut)
 async def get_opening(opening_id: str, db=Depends(get_db)):
-    """Also returns closed openings, so a shared link can say "applications are closed"."""
+    """Also returns closed openings (and ones past their deadline), with `closed` set, so a shared
+    link can say "applications are closed"."""
     doc = await db.openings.find_one({"_id": _oid(opening_id)})
     if not doc:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Opening not found")

@@ -3,7 +3,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getOpening, type Opening } from '@/lib/api';
-import { APPLY_URL } from '@/lib/apply';
+import OpeningFacts from '@/components/OpeningFacts';
+import { applyUrlFor } from '@/lib/apply';
 
 type Params = Promise<{ id: string }>;
 
@@ -18,18 +19,24 @@ const load = cache(async (id: string): Promise<{ opening: Opening | null; failed
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { id } = await params;
   const { opening } = await load(id);
-  return opening
-    ? { title: `${opening.title}: apply — TFQX`, description: opening.summary }
-    : { title: 'Open position — TFQX' };
+  if (!opening) return { title: 'Opening' };
+  return {
+    title: opening.closed ? `${opening.title} (applications closed)` : `${opening.title}: apply`,
+    description: opening.summary,
+    alternates: { canonical: `/openings/${opening.id}` },
+    openGraph: { title: opening.title, description: opening.summary },
+    // Closed openings stay reachable for shared links, but search engines need not list them
+    robots: opening.closed ? { index: false, follow: true } : undefined,
+  };
 }
 
-export default async function ApplyPage({ params }: { params: Params }) {
+export default async function OpeningPage({ params }: { params: Params }) {
   const { id } = await params;
   const { opening, failed } = await load(id);
 
   const back = (
-    <Link href="/services#openings" className="text-sm font-medium text-[var(--accent-start)] hover:opacity-80">
-      ← All open positions
+    <Link href="/openings" className="text-sm font-medium text-[var(--accent-start)] hover:opacity-80">
+      ← All openings
     </Link>
   );
 
@@ -37,6 +44,7 @@ export default async function ApplyPage({ params }: { params: Params }) {
     return (
       <section className="mx-auto max-w-3xl px-4 py-20 sm:px-6 lg:px-8">
         {back}
+        <h1 className="sr-only">Opening</h1>
         <p className="mt-8 rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-8 text-[var(--muted)] backdrop-blur-sm">
           This position could not be loaded right now. Please try again in a moment.
         </p>
@@ -45,8 +53,8 @@ export default async function ApplyPage({ params }: { params: Params }) {
   }
   if (!opening) notFound();
 
-  const facts = [opening.eligibility, opening.commitment, opening.duration].filter(Boolean);
-  const isOpen = opening.status === 'open';
+  // closed = status "closed" or the deadline has passed (worked out by the API)
+  const isOpen = !opening.closed;
 
   return (
     <article className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8 lg:py-24">
@@ -70,18 +78,11 @@ export default async function ApplyPage({ params }: { params: Params }) {
         {opening.summary}
       </p>
 
-      {facts.length > 0 && (
-        <ul
-          style={{ '--delay': '0.26s' } as React.CSSProperties}
-          className="motion-in mt-6 flex flex-wrap gap-2 text-sm"
-        >
-          {facts.map((fact) => (
-            <li key={fact} className="rounded-full border border-[var(--border)] bg-[var(--panel)] px-3 py-1 text-[var(--foreground)] backdrop-blur-sm">
-              {fact}
-            </li>
-          ))}
-        </ul>
-      )}
+      <OpeningFacts
+        opening={opening}
+        details={[opening.eligibility, opening.commitment, opening.duration]}
+        className="motion-in mt-6"
+      />
 
       {opening.description && (
         <div className="mt-10">
@@ -96,26 +97,33 @@ export default async function ApplyPage({ params }: { params: Params }) {
         <h2 className="mb-4 text-2xl font-bold text-[var(--foreground)]">Apply</h2>
         {isOpen ? (
           <div className="rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-8 backdrop-blur-sm">
-            <p className="text-[var(--foreground)]">
-              Applications for all positions use one Google Form. It opens in a new tab.
-            </p>
-            <p className="mt-2 text-[var(--muted)]">
-              Mention that you are applying for <span className="font-medium text-[var(--foreground)]">{opening.title}</span>.
-            </p>
+            {opening.apply_url ? (
+              <p className="text-[var(--foreground)]">The application form opens in a new tab.</p>
+            ) : (
+              <>
+                <p className="text-[var(--foreground)]">
+                  Applications use one shared Google Form. It opens in a new tab.
+                </p>
+                <p className="mt-2 text-[var(--muted)]">
+                  Mention that you are applying for{' '}
+                  <span className="font-medium text-[var(--foreground)]">{opening.title}</span>.
+                </p>
+              </>
+            )}
             <a
-              href={APPLY_URL}
+              href={applyUrlFor(opening)}
               target="_blank"
               rel="noopener noreferrer"
               className="mt-6 inline-flex rounded-full bg-gradient-to-r from-[var(--accent-start)] to-[var(--accent-end)] px-6 py-3 text-sm font-semibold text-[var(--background)] transition-opacity hover:opacity-90"
             >
-              Open the application form →
+              Open the application form<span className="sr-only"> (opens in a new tab)</span> →
             </a>
           </div>
         ) : (
           <div className="rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-8 backdrop-blur-sm">
-            <p className="font-medium text-[var(--foreground)]">Applications for this position are closed.</p>
+            <p className="font-medium text-[var(--foreground)]">Applications closed</p>
             <p className="mt-2 text-[var(--muted)]">
-              <Link href="/services#openings" className="font-medium text-[var(--accent-start)] hover:underline">
+              <Link href="/openings" className="font-medium text-[var(--accent-start)] hover:underline">
                 See what is open now
               </Link>
               , or{' '}

@@ -6,8 +6,11 @@ import {
   deleteOpening,
   errorMessage,
   getOpeningsToManage,
+  openingHref,
   saveOpening,
+  OPENING_KINDS,
   type OpeningInput,
+  type OpeningKind,
   type OpeningStatus,
   type OpeningWithCounts,
 } from '@/lib/api';
@@ -31,9 +34,16 @@ const toInput = (o: OpeningWithCounts): OpeningInput => ({
   duration: o.duration,
   order: o.order,
   status: o.status,
+  kind: o.kind,
+  apply_url: o.apply_url,
+  deadline: o.deadline,
+  skills: o.skills,
+  team_size: o.team_size,
 });
 
-/** Add, edit, open/close and delete the positions listed on the Services page. */
+const KIND_LABEL: Record<OpeningKind, string> = { project: 'Project opening', role: 'Role' };
+
+/** Add, edit, open/close and delete the openings listed on the /openings page. */
 export default function OpeningsManager({ token, onUnauthorized }: { token: string; onUnauthorized: () => void }) {
   const [items, setItems] = useState<OpeningWithCounts[]>([]);
   const [loading, setLoading] = useState(true);
@@ -61,9 +71,25 @@ export default function OpeningsManager({ token, onUnauthorized }: { token: stri
     }
   }, [token, fail]);
 
+  // First load. (load() is for after changes; here the state is only set once the request is back.)
   useEffect(() => {
-    load();
-  }, [load]);
+    let cancelled = false;
+    getOpeningsToManage(token)
+      .then((data) => {
+        if (cancelled) return;
+        setItems(data);
+        setError('');
+      })
+      .catch((err) => {
+        if (!cancelled) fail(err);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [token, fail]);
 
   async function toggleStatus(o: OpeningWithCounts) {
     const status: OpeningStatus = o.status === 'open' ? 'closed' : 'open';
@@ -93,8 +119,9 @@ export default function OpeningsManager({ token, onUnauthorized }: { token: stri
     <section aria-label="Openings" className="space-y-8">
       <div className="space-y-2">
         <p className="text-sm text-[var(--muted)]">
-          These appear under &ldquo;Open positions&rdquo; on the Services page. Only open ones are shown to visitors.
-          Everyone applies through the Google Form set in <code>lib/apply.ts</code>.
+          These appear on the Openings page, under &ldquo;Project openings&rdquo; or &ldquo;Roles&rdquo;. Visitors only
+          see open ones whose deadline has not passed. Each opening can have its own application form; without one,
+          the default Google Form in <code>lib/apply.ts</code> is used.
         </p>
         {!showForm && (
           <button
@@ -146,7 +173,7 @@ export default function OpeningsManager({ token, onUnauthorized }: { token: stri
         <p className="text-sm text-[var(--muted)]">Loading…</p>
       ) : items.length === 0 ? (
         <p className="rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-6 text-sm text-[var(--muted)] backdrop-blur-sm">
-          No openings yet. Add one and it will appear on the Services page.
+          No openings yet. Add one and it will appear on the Openings page.
         </p>
       ) : (
         <ul className="divide-y divide-[var(--border)] rounded-2xl border border-[var(--border)] bg-[var(--panel)] backdrop-blur-sm">
@@ -157,21 +184,36 @@ export default function OpeningsManager({ token, onUnauthorized }: { token: stri
                   {o.title}
                   <span
                     className={`ml-2 rounded-full px-2 py-0.5 text-xs ${
-                      o.status === 'open'
+                      !o.closed
                         ? 'bg-[var(--accent-soft)] text-[var(--accent-start)]'
                         : 'border border-[var(--border)] text-[var(--muted)]'
                     }`}
                   >
-                    {o.status === 'open' ? 'Open' : 'Closed'}
+                    {o.status !== 'open'
+                      ? 'Closed'
+                      : o.deadline_passed
+                        ? 'Closed: deadline passed'
+                        : o.closing_soon
+                          ? 'Open: closing soon'
+                          : 'Open'}
                   </span>
                 </p>
                 <p className="text-xs text-[var(--muted)]">
-                  {[o.group, o.eligibility, o.commitment, o.duration].filter(Boolean).join(' · ') || 'No details yet'}
+                  {[
+                    KIND_LABEL[o.kind],
+                    o.group,
+                    o.deadline && `Deadline ${o.deadline}`,
+                    o.apply_url ? 'Own form' : 'Default form',
+                    o.commitment,
+                    o.duration,
+                  ]
+                    .filter(Boolean)
+                    .join(' · ')}
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <a href={`/apply/${o.id}`} target="_blank" rel="noopener noreferrer" className={ghostBtn}>
-                  View
+                <a href={openingHref(o.id)} target="_blank" rel="noopener noreferrer" className={ghostBtn}>
+                  View<span className="sr-only"> {o.title} (opens in a new tab)</span>
                 </a>
                 <button
                   type="button"
@@ -227,6 +269,11 @@ function OpeningForm({
     duration: initial?.duration ?? '',
     order: String(initial?.order ?? 100),
     status: (initial?.status ?? 'open') as OpeningStatus,
+    kind: (initial?.kind ?? 'project') as OpeningKind,
+    applyUrl: initial?.apply_url ?? '',
+    deadline: initial?.deadline ?? '',
+    skills: (initial?.skills ?? []).join(', '),
+    teamSize: initial?.team_size ?? '',
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -247,6 +294,14 @@ function OpeningForm({
       duration: f.duration.trim(),
       order: Number.isFinite(Number(f.order)) ? Math.round(Number(f.order)) : 100,
       status: f.status,
+      kind: f.kind,
+      apply_url: f.applyUrl.trim() || null,
+      deadline: f.deadline || null,
+      skills: f.skills
+        .split(',')
+        .map((x) => x.trim())
+        .filter(Boolean),
+      team_size: f.teamSize.trim(),
     };
     try {
       await onSaved(await saveOpening(token, input, initial?.id));
@@ -266,7 +321,41 @@ function OpeningForm({
 
       <div className="grid gap-5 sm:grid-cols-2">
         <label className={labelCls}>
-          Role title
+          Type
+          <select className={inputCls} value={f.kind} onChange={(e) => set('kind', e.target.value as OpeningKind)}>
+            {OPENING_KINDS.map((k) => (
+              <option key={k} value={k}>
+                {KIND_LABEL[k]}
+              </option>
+            ))}
+          </select>
+          <span className={hintCls}>Listed under &ldquo;Project openings&rdquo; or &ldquo;Roles&rdquo;.</span>
+        </label>
+
+        <label className={labelCls}>
+          Deadline
+          <input type="date" className={inputCls} value={f.deadline} onChange={(e) => set('deadline', e.target.value)} />
+          <span className={hintCls}>
+            Optional. Counts through the end of this day in India time; hidden from visitors after that.
+            &ldquo;Closing soon&rdquo; shows in the last 7 days.
+          </span>
+        </label>
+
+        <label className={`${labelCls} sm:col-span-2`}>
+          Application form link
+          <input
+            type="url"
+            className={inputCls}
+            value={f.applyUrl}
+            onChange={(e) => set('applyUrl', e.target.value)}
+            placeholder="https://forms.gle/…"
+            maxLength={300}
+          />
+          <span className={hintCls}>Optional. Must start with http:// or https://. Empty = the default Google Form.</span>
+        </label>
+
+        <label className={labelCls}>
+          Title
           <input
             className={inputCls}
             value={f.title}
@@ -352,6 +441,28 @@ function OpeningForm({
         </label>
 
         <label className={labelCls}>
+          Skills needed
+          <input
+            className={inputCls}
+            value={f.skills}
+            onChange={(e) => set('skills', e.target.value)}
+            placeholder="e.g. Excel, Research, Writing"
+          />
+          <span className={hintCls}>Optional. Separate with commas; up to 10, each 40 characters or fewer.</span>
+        </label>
+        <label className={labelCls}>
+          Team size
+          <input
+            className={inputCls}
+            value={f.teamSize}
+            onChange={(e) => set('teamSize', e.target.value)}
+            placeholder="e.g. 4 to 5 students"
+            maxLength={40}
+          />
+          <span className={hintCls}>Optional. Mostly for project openings.</span>
+        </label>
+
+        <label className={labelCls}>
           Position in the list
           <input
             type="number"
@@ -367,7 +478,7 @@ function OpeningForm({
         <label className={labelCls}>
           Status
           <select className={inputCls} value={f.status} onChange={(e) => set('status', e.target.value as OpeningStatus)}>
-            <option value="open">Open: shown on the Services page</option>
+            <option value="open">Open: shown on the Openings page</option>
             <option value="closed">Closed: hidden from the list</option>
           </select>
         </label>

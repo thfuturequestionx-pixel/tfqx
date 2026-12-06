@@ -2,7 +2,7 @@
 #
 #   cd backend
 #   cp .env.example .env        # then fill in the values
-#   docker compose up --build   # API on http://localhost:8000 (docs at /docs)
+#   docker compose up --build   # API on http://localhost:8000 (docs at /docs when DOCS_ENABLED=true)
 #
 # Data lives in two named volumes (mongo_data, api_uploads) and survives restarts.
 # `docker compose down` keeps it; `docker compose down -v` DELETES it.
@@ -49,6 +49,7 @@ services:
       JWT_EXPIRE_MINUTES: ${JWT_EXPIRE_MINUTES:-480}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
       MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-15}
+      DOCS_ENABLED: ${DOCS_ENABLED:-false}
     ports:
       - "8000:8000"
     volumes:

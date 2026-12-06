@@ -17,7 +17,10 @@ async def cleanup_orphans(db, settings: Settings, urls: set[str], exclude_id: Ob
     """Delete uploaded files that no other project still references."""
     for url in urls:
         still_used = await db.projects.count_documents(
-            {"_id": {"$ne": exclude_id}, "$or": [{"cover_image": url}, {"links.url": url}]}
+            {
+                "_id": {"$ne": exclude_id},
+                "$or": [{"cover_image": url}, {"links.url": url}, {"report_file": url}],
+            }
         )
         if not still_used:
             delete_upload(settings, url)

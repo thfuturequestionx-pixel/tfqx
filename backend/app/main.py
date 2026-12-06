@@ -31,6 +31,7 @@ async def lifespan(app: FastAPI):
     await app.state.db.projects.create_index([("views", -1), ("created_at", -1)])
     await app.state.db.projects.create_index("category")
     await app.state.db.projects.create_index("author_type")
+    await app.state.db.projects.create_index("kind")
     await app.state.db.enquiries.create_index([("created_at", -1)])
     await app.state.db.enquiries.create_index("status")
     await app.state.db.openings.create_index([("status", 1), ("order", 1), ("created_at", 1)])
@@ -42,7 +43,14 @@ async def lifespan(app: FastAPI):
     await client.close()
 
 
-app = FastAPI(title="TFQX API", lifespan=lifespan)
+app = FastAPI(
+    title="TFQX API",
+    lifespan=lifespan,
+    # DOCS_ENABLED=false (the default): /docs, /redoc and /openapi.json are not served at all
+    docs_url="/docs" if settings.docs_enabled else None,
+    redoc_url="/redoc" if settings.docs_enabled else None,
+    openapi_url="/openapi.json" if settings.docs_enabled else None,
+)
 
 app.add_middleware(
     CORSMiddleware,

@@ -1,0 +1,179 @@
+Draft for review, 2 December 2026
+
+This document lists the pages of the new TFQX website and what goes on each one. The site is aimed mainly at startups and companies, with TFQX presented as a student-led Strategy & Analytics Lab. Capital Forum gets its own page and is featured on the homepage. The last section lists what we need from the TFQX team to finish the content.
+
+# 1. Positioning
+
+TFQX is a student-led Strategy & Analytics Lab. We help startups answer real business questions through strategy, data and market intelligence, delivered by student teams, with structured analysis and evidence-backed recommendations.
+
+The line at the top of the homepage is the one already used on LinkedIn: "One Question. Three Teams. One Project. One Final Answer." The sentence above goes directly under it. The name is written "TFQX" everywhere.
+
+# 2. Pages
+
+| Page | Address | What it is for |
+|---|---|---|
+| Home | / | Explains what TFQX does and sends startups to start a project |
+| Services | /services | The three services for startups |
+| How We Work | /how-we-work | The process, project terms and common questions |
+| Work | /work | Projects and case studies (replaces /projects) |
+| Capital Forum | /capital-forum | The finance and investment research initiative and its reports |
+| About | /about | Story, mission and team |
+| Join Us | /join | Why and how to take part, for students |
+| Openings | /openings | Current project openings and roles, with a link to apply |
+| Start a Project | /contact | A short form for startups |
+| Privacy, Terms, Disclaimer | /privacy, /terms, /disclaimer | Short legal pages |
+
+The menu reads: Services, How We Work, Work, Capital Forum, About, Join Us, Openings, plus a "Start a project" button. The footer repeats the links and adds LinkedIn, Instagram, one email address and the research disclaimer.
+
+# 3. What goes on each page
+
+## Home
+
+- Top section: the tagline, the positioning sentence and two buttons (Start a project, See our work).
+- Numbers: a short row of figures such as students, colleges, reports published and projects. Only numbers we can back up.
+- What we do: three cards for Strategy, Data & Analytics, and Market & Business Intelligence, one line each, linking to Services.
+- One Question. Three Teams.: a short explanation of how a project runs with the three teams.
+- Featured work: Capital Forum reports and the first startup case study.
+- Capital Forum: two lines on what it is, the latest report and a link to the page.
+- How we work: the four steps (understand your needs, define the scope, agree the deliverables, begin the project).
+- Who it is for: the kind of startups we help on one side, and a note for students who want to join on the other.
+- Team: photos, names and roles.
+- Common questions: cost, who works on the project, confidentiality, timeline, what you receive.
+- Closing section: "Have a business question? Let's work on it." with a Start a project button.
+
+## Services
+
+- A short introduction to what we do for startups.
+- Strategy: market entry, expansion, customer acquisition and business model review. We deliver a strategy deck and recommendations.
+- Market & Business Intelligence: industry trends, competitors, target markets and customer behaviour. We deliver a market report and competitor map.
+- Data & Analytics: performance and financial analysis, dashboards and decision support, using tools such as Excel, SQL and Power BI.
+- For each service: example questions we answer, what you receive and a typical timeline.
+- A note that most projects use all three teams.
+- What we do not do: no investment, legal or tax advice, and no guaranteed outcomes.
+- A Start a project button.
+
+## How We Work
+
+- The four steps, each with what happens, what we need from you and what you get.
+- The Three Teams: who is on a project team and how the work is checked before it is delivered.
+- Project terms: duration, team size, deliverables, cost, confidentiality, who owns the output and how often we update you.
+- Examples of deliverables: a strategy deck, an analytical report, a dashboard and a decision framework.
+- Common questions.
+
+## Work
+
+- A list of projects that can be filtered by category (Strategy, Data & Analytics, Market & Business Intelligence, Finance) and by type (startup project or TFQX research).
+- Each project card shows an image, title, category and a one-line outcome.
+- Each project has its own page with the question, our approach, what we delivered, the findings and a quote from the client if we have one.
+- There should be a few projects live at launch so the page is not empty.
+
+## Capital Forum
+
+- What it is: TFQX's initiative for finance, investment and corporate strategy research.
+- The Unseen Capital: the venture capital research series, with the latest report, its summary, author, date and a PDF download.
+- Report library: each report with the firm covered, a short summary, author, date and PDF. It starts with the a16z report and the corrected YourNest report.
+- How we research: sources are labelled, third-party estimates and TFQX analysis are marked, and corrections are published.
+- Contributors credited by name.
+- A link to the LinkedIn page.
+- A disclaimer that the reports are educational research and not investment advice.
+
+## About
+
+- Who we are: the positioning sentence and the story of why TFQX started.
+- Vision and mission.
+- How we approach work: real problems, structured analysis, actionable outcomes.
+- Team: photo, name, role, a line of background and a LinkedIn link for each person.
+- Mentors, if they are confirmed.
+- The student network: which colleges students come from, with logos only if we have permission.
+
+## Join Us
+
+- Why join: real cases, practical skills, working with other students and work for a portfolio.
+- How it works: apply, selection, placed in a team, work on a project.
+- A button to the Openings page to see what is open right now.
+- Who can apply and common questions.
+
+## Openings
+
+- A short introduction saying who can apply.
+- Two groups of listings: project openings and role openings.
+- Each listing shows the title, what it involves, the skills needed, the time commitment, the team size (for projects), the deadline and an Apply button that opens the Google Form.
+- A status on each listing (Open, Closing soon). Listings that pass their deadline are hidden.
+- If nothing is open, a short message saying so, with a link to the LinkedIn page and a general contact link.
+- A few common questions: who can apply, how selection works, how much time it takes.
+- New listings are added in the /host dashboard, so the page layout does not need to change.
+
+## Start a Project
+
+- A short form: name, work email, company, stage, website or LinkedIn, the business question, the area (Strategy, Data & Analytics, Market & Business Intelligence, or not sure), timeline and budget (optional).
+- What happens next: when we reply, the next step and a line on confidentiality.
+- Direct contact: one email, LinkedIn and Instagram.
+- A pointer for students to the Join Us page.
+- A confirmation message.
+
+## Privacy, Terms and Disclaimer
+
+Three short pages: what the forms collect and where it is stored, the terms for using the site and reports, and the research disclaimer.
+
+# 4. General points
+
+- The site works well on phones. Dark theme by default for every first-time visitor, with the light option (the choice is remembered), and remove the "V1.0" label from the header.
+- Use one email address on every page and link LinkedIn and Instagram. The Instagram bio link currently points to a different LinkedIn page and should be fixed.
+- Each page gets its own title and description for search, and the site moves to its own domain.
+- Form messages go to an inbox that someone checks, with spam protection.
+- The typing animation on the homepage heading should be readable by screen readers, and page content should show even if scripts do not load.
+
+# 5. Decisions (5 December 2026)
+
+- Openings stay in the database and are managed in the /host dashboard.
+- The area names are the team names everywhere: Strategy, Data & Analytics, and Market & Business Intelligence. The Work filters also include Finance.
+- Dark theme by default, light as an option.
+- Team titles stay as they are on the current website until the team confirms them (item 14).
+- There is no email service yet, so there is no email sign-up and no automatic reply email.
+- No domain yet: the site address comes from the NEXT_PUBLIC_SITE_URL setting.
+
+# 6. What we need from the TFQX team
+
+Please fill in an owner for each item. We will leave a section out rather than write content we cannot support.
+
+### Needed before launch
+
+| # | What we need | Used on | Owner |
+|---|---|---|---|
+| 1 | Confirm the three teams are Strategy, Data & Analytics, and Market & Business Intelligence | Home, How We Work | |
+| 2 | Approve the positioning sentence and tagline | All pages | |
+| 3 | Logo files, brand colours and fonts | Design | |
+| 4 | How TFQX describes itself publicly (for example student collective or registered entity), so the terms and claims are accurate | About, legal pages | |
+| 5 | One case study or pilot for a startup: the question, approach, outputs, result, permission to publish, and the client name or an anonymised description | Home, Work, Services | |
+| 6 | Verified numbers with proof: community size, colleges, projects completed, reports published | Home, About | |
+| 7 | Engagement details: free or paid, duration, team size, deliverables, how often we update | How We Work, Services | |
+| 8 | Confidentiality and ownership: whether an NDA is offered and who owns the output | How We Work | |
+| 9 | List of things we do not do, and disclaimer wording | Services, legal pages | |
+| 10 | For each service: example questions, deliverables, typical timeline and a sample output | Services | |
+| 11 | Capital Forum reports as PDFs, each with title, author, date, short summary and cover image | Capital Forum, Home | |
+| 12 | Capital Forum description and scope (reports only, or sessions and events too), and who to credit | Capital Forum | |
+| 13 | Research method, sourcing and corrections wording, and the research disclaimer | Capital Forum, legal pages | |
+| 14 | Final core team list and titles (the website shows four people; the deck says Co-Founder where the website says Founding Member) | About, Home | |
+| 15 | Photo, short bio and LinkedIn link for each team member | About | |
+| 16 | One official email address (the last slide of the deck has a typo in it) and whether to publish a phone number | Contact, footer | |
+| 17 | How quickly we reply, and who checks the form inbox | Contact | |
+| 18 | Confirm the social media links | Header, footer | |
+| 19 | Domain name and DNS access, or a decision to buy one | Launch | |
+| 20 | Access to the Vercel project and the code repository | Build | |
+
+### Good to have
+
+| # | What we need | Used on | Owner |
+|---|---|---|---|
+| 21 | Two or more further projects with charts or screenshots (TFQX's own research counts) | Work | |
+| 22 | One or two testimonials, with permission to publish | Home, Work | |
+| 23 | Permission to show college logos, or agree to a plain list of colleges | About | |
+| 24 | Mentor names, photos and permission to publish | About | |
+| 25 | A short text on why TFQX started | About | |
+| 26 | Each current opening: title, whether it is a project or a role, description, skills needed, time commitment, deadline and its Google Form link | Openings | |
+| 27 | Whether to use one Google Form per opening or one form with a "which opening" question | Openings | |
+| 28 | Who checks the form responses, and who can apply (years, colleges) | Openings, Join Us | |
+| 29 | How selection works, in a couple of lines | Openings, Join Us | |
+| 30 | The questions founders and students ask most often | Common questions | |
+| 31 | Where form messages should go, and any analytics preference | Forms | |
+| 32 | Who approves content changes after launch | Upkeep | |
