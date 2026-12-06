@@ -5,24 +5,36 @@ TFQX (The Future Question Xplained) is a student-led Strategy & Analytics Lab. W
 
 `frontend/` is the Next.js site; `backend/` is the FastAPI API with MongoDB. Both must run (and be deployed) together: the site proxies `/api/*` and `/files/*` to the API.
 
+You need Docker with Docker Compose v2 (`docker compose`), and Node.js 20.9 or later with npm. Each block below starts from the repository root, and each needs its own terminal: `docker compose up` and `npm run dev` keep running until you stop them with Ctrl+C.
+
 Backend (API on http://localhost:8000; docs at /docs when `DOCS_ENABLED=true`):
 
 ```bash
 cd backend
-cp .env.example .env   # fill in MONGO_PASSWORD, HOST_PASSWORD, JWT_SECRET (see the comments)
+cp .env.example .env
 docker compose up --build
 ```
 
-Frontend (site on http://localhost:3000):
+Before the first `docker compose up`, edit `backend/.env` and replace the three `change-me…` values: `MONGO_PASSWORD`, `HOST_PASSWORD` (at least 8 characters) and `JWT_SECRET` (at least 32 characters). The placeholders are long enough to pass the checks, so the API would start with them; don't leave them in. To make a random value, run `python3 -c "import secrets; print(secrets.token_urlsafe(48))"`.
+
+Frontend (site on http://localhost:3000), in a second terminal:
 
 ```bash
 cd frontend
-cp .env.example .env.local   # API_URL and NEXT_PUBLIC_SITE_URL
+cp .env.example .env.local
 npm install
-npm run dev                  # or: npm run build && npm start
+npm run dev
 ```
 
-`npm run lint` should pass with no errors. The admin dashboard is at `/host`.
+The defaults in `.env.local` (`API_URL=http://localhost:8000`, `NEXT_PUBLIC_SITE_URL=http://localhost:3000`) work as they are for local use. For a production build, run `npm run build` and then `npm start` instead of `npm run dev`. If you change either value, restart `npm run dev` (or rebuild): they are read at startup and build time.
+
+`npm run lint` should pass with no errors.
+
+The admin dashboard is at http://localhost:3000/host. Sign in with `HOST_USERNAME` (default `host`) and `HOST_PASSWORD` from `backend/.env`. A new database is empty: Work, Openings and Capital Forum show empty states until you add projects, openings and reports in the dashboard.
+
+To stop the backend, press Ctrl+C, or run `docker compose down` in `backend/`. The database and uploads are kept in Docker volumes; `docker compose down -v` deletes them.
+
+MongoDB sets its password only when its volume is first created. If you change `MONGO_PASSWORD` later, the API can no longer log in to the database. Either change it back, or reset the local database with `docker compose down -v`, which deletes all local data.
 
 ## Environment variables
 
@@ -38,10 +50,14 @@ Uploaded files (project images, report PDFs) are stored on disk under `UPLOAD_DI
 
 Older data may use the area names "Analytics" and "Market Intelligence". The API reads them as "Data & Analytics" and "Market & Business Intelligence" either way; this script renames them in the database (projects and openings). It is a dry run unless `--apply` is given. Take a database backup first.
 
+Run these in `backend/`, with the stack running. First the dry run:
+
 ```bash
 cd backend
 docker compose exec -T api python - < scripts/migrate_categories.py
 ```
+
+Then, after checking the counts, still in `backend/`:
 
 ```bash
 docker compose exec -T api python - --apply < scripts/migrate_categories.py
