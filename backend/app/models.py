@@ -128,6 +128,35 @@ def _check_email(value: str) -> str:
 
 Email = Annotated[str, StringConstraints(strip_whitespace=True, max_length=254), AfterValidator(_check_email)]
 
+# "Start a project" fields (docs/website-content.md, Start a Project). Added December 2026; all
+# optional, and enquiries stored before then read with the defaults.
+EnquiryArea = Literal["Strategy", "Data & Analytics", "Market & Business Intelligence", "Not sure"]
+ShortText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=100)]
+
+_BARE_DOMAIN_RE = re.compile(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+(?::\d{1,5})?(?:[/?#]\S*)?", re.I)
+
+
+def _empty_to_none(value: object) -> object:
+    return None if isinstance(value, str) and not value.strip() else value
+
+
+def _check_company_url(value: str) -> str:
+    """A full http(s) URL, or a bare domain such as example.com (stored as https://example.com)."""
+    value = value.strip()
+    if "://" not in value:
+        if not _BARE_DOMAIN_RE.fullmatch(value):
+            raise ValueError("enter a web address such as example.com or https://www.linkedin.com/company/...")
+        value = f"https://{value}"
+    parsed = urlparse(value)
+    if parsed.scheme not in {"http", "https"} or not parsed.netloc or "." not in parsed.netloc or " " in value:
+        raise ValueError("enter a web address such as example.com or https://www.linkedin.com/company/...")
+    return value
+
+
+CompanyUrl = Annotated[
+    str, StringConstraints(strip_whitespace=True, max_length=200), AfterValidator(_check_company_url)
+]
+
 
 class EnquiryCreate(BaseModel):
     type: EnquiryType
@@ -136,6 +165,12 @@ class EnquiryCreate(BaseModel):
     # Company name, or college / university for students (optional)
     organization: Annotated[str, StringConstraints(strip_whitespace=True, max_length=150)] = ""
     message: Annotated[str, StringConstraints(strip_whitespace=True, min_length=10, max_length=3000)]
+    # Start a project (optional; "" or missing = not given). Not named `website`: that is the honeypot.
+    stage: ShortText = ""
+    area: Annotated[EnquiryArea | None, BeforeValidator(_empty_to_none)] = None
+    timeline: ShortText = ""
+    budget: ShortText = ""
+    company_url: Annotated[CompanyUrl | None, BeforeValidator(_empty_to_none)] = None  # website or LinkedIn
     # Honeypot: hidden on the page, so only bots fill it in. Never stored.
     website: str = Field(default="", max_length=200)
 
@@ -147,6 +182,11 @@ class EnquiryOut(BaseModel):
     email: str
     organization: str = ""
     message: str
+    stage: str = ""
+    area: str | None = None
+    timeline: str = ""
+    budget: str = ""
+    company_url: str | None = None
     status: EnquiryStatus
     created_at: datetime
 
