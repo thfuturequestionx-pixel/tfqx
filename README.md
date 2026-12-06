@@ -5,7 +5,7 @@ TFQX (The Future Question Xplained) is a student-led Strategy & Analytics Lab. W
 
 `frontend/` is the Next.js site; `backend/` is the FastAPI API with MongoDB. Both must run (and be deployed) together: the site proxies `/api/*` and `/files/*` to the API.
 
-Backend (API on http://localhost:8000):
+Backend (API on http://localhost:8000; docs at /docs when `DOCS_ENABLED=true`):
 
 ```bash
 cd backend
@@ -28,7 +28,8 @@ npm run dev                  # or: npm run build && npm start
 
 Every variable is listed, with comments, in `backend/.env.example` and `frontend/.env.example`.
 
-- Backend: `MONGO_USER`, `MONGO_PASSWORD` (docker compose), or `MONGODB_URI` without compose; `MONGODB_DB`, `HOST_USERNAME`, `HOST_PASSWORD`, `JWT_SECRET`, `JWT_EXPIRE_MINUTES`, `CORS_ORIGINS`, `MAX_UPLOAD_MB`, `UPLOAD_DIR`, `PORT`.
+- Backend: `MONGO_USER`, `MONGO_PASSWORD` (docker compose), or `MONGODB_URI` without compose; `MONGODB_DB`, `HOST_USERNAME`, `HOST_PASSWORD`, `JWT_SECRET`, `JWT_EXPIRE_MINUTES`, `CORS_ORIGINS`, `MAX_UPLOAD_MB`, `DOCS_ENABLED`, `UPLOAD_DIR`, `PORT`.
+- `DOCS_ENABLED`: `true` serves the interactive API docs at `/docs` and `/redoc` and the schema at `/openapi.json`. The default is `false`, which serves none of them. `backend/.env.example` sets it to `true` for local work; leave it unset or `false` in production, because the docs list every endpoint, host-only ones included.
 - Frontend: `API_URL` (address of the API, used at build time for the proxy) and `NEXT_PUBLIC_SITE_URL` (the site's public address, for metadata and the sitemap).
 
 Uploaded files (project images, report PDFs) are stored on disk under `UPLOAD_DIR`, so the API needs a persistent disk or volume.

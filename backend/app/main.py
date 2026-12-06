@@ -43,7 +43,14 @@ async def lifespan(app: FastAPI):
     await client.close()
 
 
-app = FastAPI(title="TFQX API", lifespan=lifespan)
+app = FastAPI(
+    title="TFQX API",
+    lifespan=lifespan,
+    # DOCS_ENABLED=false (the default): /docs, /redoc and /openapi.json are not served at all
+    docs_url="/docs" if settings.docs_enabled else None,
+    redoc_url="/redoc" if settings.docs_enabled else None,
+    openapi_url="/openapi.json" if settings.docs_enabled else None,
+)
 
 app.add_middleware(
     CORSMiddleware,
