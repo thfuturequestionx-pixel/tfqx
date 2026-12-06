@@ -176,10 +176,16 @@ HttpUrl = Annotated[str, StringConstraints(strip_whitespace=True, max_length=300
 Line = Annotated[str, StringConstraints(strip_whitespace=True, max_length=80)]
 
 
+Skill = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
+
+
 class OpeningBase(BaseModel):
     title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=100)]
-    # Team or vertical the role belongs to (optional): shown as a label and used for filtering
-    group: Annotated[str, StringConstraints(strip_whitespace=True, max_length=60)] = ""
+    # Team or vertical the role belongs to (optional): shown as a label. Legacy team names
+    # ("Analytics", "Market Intelligence") are read and saved as the new ones, like project categories.
+    group: Annotated[
+        str, BeforeValidator(normalise_category), StringConstraints(strip_whitespace=True, max_length=60)
+    ] = ""
     summary: Annotated[str, StringConstraints(strip_whitespace=True, min_length=10, max_length=300)]
     description: Annotated[str, StringConstraints(strip_whitespace=True, max_length=5000)] = ""
     eligibility: Line = ""  # e.g. "First year students"
@@ -190,15 +196,18 @@ class OpeningBase(BaseModel):
     # Added December 2026. Documents saved before then read with these defaults.
     kind: OpeningKind = "project"
     apply_url: HttpUrl | None = None  # this opening's Google Form; the site falls back to its default form
-    deadline: date | None = None  # last day to apply; hidden publicly after this day ends (UTC)
+    deadline: date | None = None  # last day to apply; hidden publicly after this day ends (India time)
+    skills: list[Skill] = Field(default_factory=list, max_length=10)  # skills needed (optional)
+    team_size: Annotated[str, StringConstraints(strip_whitespace=True, max_length=40)] = ""  # e.g. "4 to 5 students"
 
 
 class OpeningOut(OpeningBase):
     id: str
     created_at: datetime
     updated_at: datetime
-    deadline_passed: bool = False  # the deadline day has ended (UTC)
+    deadline_passed: bool = False  # the deadline day has ended (India time)
     closed: bool = False  # not accepting applications: status "closed" or deadline passed
+    closing_soon: bool = False  # open, and the deadline is 7 days away or less (calculated, not stored)
 
 
 class OpeningList(BaseModel):

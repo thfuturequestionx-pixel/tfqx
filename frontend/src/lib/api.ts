@@ -147,18 +147,24 @@ export interface OpeningInput {
   kind: OpeningKind;
   /** This opening's application form (http/https); null = the default form in lib/apply.ts */
   apply_url: string | null;
-  /** Last day to apply, YYYY-MM-DD; hidden from the public list once that day has ended (UTC) */
+  /** Last day to apply, YYYY-MM-DD; hidden from the public list once that day has ended (India time) */
   deadline: string | null;
+  /** Skills needed, short strings (optional) */
+  skills: string[];
+  /** e.g. "4 to 5 students" (optional, "" when not set) */
+  team_size: string;
 }
 
 export interface Opening extends OpeningInput {
   id: string;
   created_at: string;
   updated_at: string;
-  /** The deadline day has ended (UTC) */
+  /** The deadline day has ended (India time) */
   deadline_passed: boolean;
   /** Not accepting applications: status "closed" or deadline passed */
   closed: boolean;
+  /** Open, and the deadline is 7 days away or less (India time). Calculated by the API. */
+  closing_soon: boolean;
 }
 
 /** Public page for an opening. */

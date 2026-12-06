@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import PageHeader from '@/components/PageHeader';
 import { getOpenings, openingHref, type Opening, type OpeningKind } from '@/lib/api';
-import { applyUrlFor, formatDeadline } from '@/lib/apply';
+import OpeningFacts from '@/components/OpeningFacts';
+import { applyUrlFor } from '@/lib/apply';
 import { OPENINGS_EMPTY_LINKS } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -19,8 +20,6 @@ const panelCls = 'rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-
 const linkCls = 'font-medium text-[var(--accent-start)] hover:underline';
 
 function OpeningCard({ opening, index }: { opening: Opening; index: number }) {
-  // TODO(content): skills needed and team size (content document, Openings; item 26) have no fields yet.
-  const facts = [opening.commitment, opening.duration].filter(Boolean);
   return (
     <li
       style={{ '--d': `${(index % 2) * 10}%` } as React.CSSProperties}
@@ -36,20 +35,7 @@ function OpeningCard({ opening, index }: { opening: Opening; index: number }) {
       </h3>
       <p className="mt-2 text-sm text-[var(--muted)] sm:text-base">{opening.summary}</p>
 
-      {(facts.length > 0 || opening.deadline) && (
-        <ul className="mt-5 flex flex-wrap gap-2 text-sm">
-          {facts.map((fact) => (
-            <li key={fact} className="rounded-full border border-[var(--border)] px-3 py-1 text-[var(--foreground)]">
-              {fact}
-            </li>
-          ))}
-          {opening.deadline && (
-            <li className="rounded-full border border-[var(--accent-start)]/40 bg-[var(--accent-soft)] px-3 py-1 text-[var(--foreground)]">
-              Apply by {formatDeadline(opening.deadline)}
-            </li>
-          )}
-        </ul>
-      )}
+      <OpeningFacts opening={opening} details={[opening.commitment, opening.duration]} className="mt-5" />
 
       <div className="mt-6 flex flex-wrap items-center gap-4 pt-1">
         <a

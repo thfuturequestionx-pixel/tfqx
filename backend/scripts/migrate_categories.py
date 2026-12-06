@@ -1,7 +1,9 @@
-"""One-off migration: rename the legacy project categories to the team names.
+"""One-off migration: rename the legacy area names to the team names.
 
     "Analytics"           -> "Data & Analytics"
     "Market Intelligence" -> "Market & Business Intelligence"
+
+Covers projects.category and openings.group (the opening's team label).
 
 DRY RUN BY DEFAULT: without --apply it only prints how many documents would change per
 category and writes nothing. It never runs automatically.
@@ -10,8 +12,8 @@ category and writes nothing. It never runs automatically.
    e.g. mongodump --uri "$MONGODB_URI" --db "$MONGODB_DB" --out backup-YYYYMMDD
    (or an on-demand snapshot in MongoDB Atlas)
 
-The API accepts and normalises the legacy names on read and write, so the site works whether or
-not this has been run; running it just cleans up the stored data.
+The API accepts and normalises the legacy names on read and write (both fields), so the site works
+whether or not this has been run; running it just cleans up the stored data.
 
 Connection: reads MONGODB_URI and MONGODB_DB (default "tfqx") from the environment, the same
 variables the API uses. With docker compose (the API container already has them):
@@ -29,6 +31,9 @@ import sys
 from urllib.parse import urlsplit
 
 from pymongo import MongoClient
+
+# (collection, field) pairs that hold an area name
+TARGETS = [("projects", "category"), ("openings", "group")]
 
 RENAMES = {
     "Analytics": "Data & Analytics",
@@ -54,20 +59,22 @@ def main() -> int:
     db_name = os.environ.get("MONGODB_DB", "tfqx")
 
     client = MongoClient(uri, serverSelectionTimeoutMS=5000)
-    projects = client[db_name].projects
+    db = client[db_name]
     mode = "APPLY" if args.apply else "DRY RUN (nothing will be written; use --apply to write)"
     print(f"Database: {describe(uri)} / {db_name}")
     print(f"Mode: {mode}")
 
     total = 0
-    for old, new in RENAMES.items():
-        count = projects.count_documents({"category": old})
-        total += count
-        if args.apply and count:
-            result = projects.update_many({"category": old}, {"$set": {"category": new}})
-            print(f'  "{old}" -> "{new}": {result.modified_count} updated')
-        else:
-            print(f'  "{old}" -> "{new}": {count} would change')
+    for collection, field in TARGETS:
+        print(f"{collection}.{field}:")
+        for old, new in RENAMES.items():
+            count = db[collection].count_documents({field: old})
+            total += count
+            if args.apply:
+                updated = db[collection].update_many({field: old}, {"$set": {field: new}}).modified_count if count else 0
+                print(f'  "{old}" -> "{new}": {updated} updated')
+            else:
+                print(f'  "{old}" -> "{new}": {count} would change')
 
     print(f"Total: {total} document(s) {'updated' if args.apply else 'would change'}.")
     client.close()

@@ -37,6 +37,8 @@ const toInput = (o: OpeningWithCounts): OpeningInput => ({
   kind: o.kind,
   apply_url: o.apply_url,
   deadline: o.deadline,
+  skills: o.skills,
+  team_size: o.team_size,
 });
 
 const KIND_LABEL: Record<OpeningKind, string> = { project: 'Project opening', role: 'Role' };
@@ -187,7 +189,13 @@ export default function OpeningsManager({ token, onUnauthorized }: { token: stri
                         : 'border border-[var(--border)] text-[var(--muted)]'
                     }`}
                   >
-                    {o.status !== 'open' ? 'Closed' : o.deadline_passed ? 'Closed: deadline passed' : 'Open'}
+                    {o.status !== 'open'
+                      ? 'Closed'
+                      : o.deadline_passed
+                        ? 'Closed: deadline passed'
+                        : o.closing_soon
+                          ? 'Open: closing soon'
+                          : 'Open'}
                   </span>
                 </p>
                 <p className="text-xs text-[var(--muted)]">
@@ -264,6 +272,8 @@ function OpeningForm({
     kind: (initial?.kind ?? 'project') as OpeningKind,
     applyUrl: initial?.apply_url ?? '',
     deadline: initial?.deadline ?? '',
+    skills: (initial?.skills ?? []).join(', '),
+    teamSize: initial?.team_size ?? '',
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -287,6 +297,11 @@ function OpeningForm({
       kind: f.kind,
       apply_url: f.applyUrl.trim() || null,
       deadline: f.deadline || null,
+      skills: f.skills
+        .split(',')
+        .map((x) => x.trim())
+        .filter(Boolean),
+      team_size: f.teamSize.trim(),
     };
     try {
       await onSaved(await saveOpening(token, input, initial?.id));
@@ -320,7 +335,10 @@ function OpeningForm({
         <label className={labelCls}>
           Deadline
           <input type="date" className={inputCls} value={f.deadline} onChange={(e) => set('deadline', e.target.value)} />
-          <span className={hintCls}>Optional. Hidden from visitors after this day ends (UTC).</span>
+          <span className={hintCls}>
+            Optional. Counts through the end of this day in India time; hidden from visitors after that.
+            &ldquo;Closing soon&rdquo; shows in the last 7 days.
+          </span>
         </label>
 
         <label className={`${labelCls} sm:col-span-2`}>
@@ -420,6 +438,28 @@ function OpeningForm({
             placeholder="e.g. One academic year"
             maxLength={80}
           />
+        </label>
+
+        <label className={labelCls}>
+          Skills needed
+          <input
+            className={inputCls}
+            value={f.skills}
+            onChange={(e) => set('skills', e.target.value)}
+            placeholder="e.g. Excel, Research, Writing"
+          />
+          <span className={hintCls}>Optional. Separate with commas; up to 10, each 40 characters or fewer.</span>
+        </label>
+        <label className={labelCls}>
+          Team size
+          <input
+            className={inputCls}
+            value={f.teamSize}
+            onChange={(e) => set('teamSize', e.target.value)}
+            placeholder="e.g. 4 to 5 students"
+            maxLength={40}
+          />
+          <span className={hintCls}>Optional. Mostly for project openings.</span>
         </label>
 
         <label className={labelCls}>

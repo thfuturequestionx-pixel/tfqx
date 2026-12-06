@@ -3,7 +3,8 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getOpening, type Opening } from '@/lib/api';
-import { applyUrlFor, formatDeadline } from '@/lib/apply';
+import OpeningFacts from '@/components/OpeningFacts';
+import { applyUrlFor } from '@/lib/apply';
 
 type Params = Promise<{ id: string }>;
 
@@ -52,7 +53,6 @@ export default async function OpeningPage({ params }: { params: Params }) {
   }
   if (!opening) notFound();
 
-  const facts = [opening.eligibility, opening.commitment, opening.duration].filter(Boolean);
   // closed = status "closed" or the deadline has passed (worked out by the API)
   const isOpen = !opening.closed;
 
@@ -78,23 +78,11 @@ export default async function OpeningPage({ params }: { params: Params }) {
         {opening.summary}
       </p>
 
-      {(facts.length > 0 || opening.deadline) && (
-        <ul
-          style={{ '--delay': '0.26s' } as React.CSSProperties}
-          className="motion-in mt-6 flex flex-wrap gap-2 text-sm"
-        >
-          {facts.map((fact) => (
-            <li key={fact} className="rounded-full border border-[var(--border)] bg-[var(--panel)] px-3 py-1 text-[var(--foreground)] backdrop-blur-sm">
-              {fact}
-            </li>
-          ))}
-          {opening.deadline && (
-            <li className="rounded-full border border-[var(--accent-start)]/40 bg-[var(--accent-soft)] px-3 py-1 text-[var(--foreground)]">
-              {opening.deadline_passed ? 'Deadline was' : 'Apply by'} {formatDeadline(opening.deadline)}
-            </li>
-          )}
-        </ul>
-      )}
+      <OpeningFacts
+        opening={opening}
+        details={[opening.eligibility, opening.commitment, opening.duration]}
+        className="motion-in mt-6"
+      />
 
       {opening.description && (
         <div className="mt-10">
