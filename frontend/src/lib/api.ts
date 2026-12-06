@@ -103,12 +103,23 @@ export const ENQUIRY_TYPES = ['company', 'student', 'other'] as const;
 export type EnquiryType = (typeof ENQUIRY_TYPES)[number];
 export type EnquiryStatus = 'new' | 'handled';
 
+/** "Start a project" areas: the three teams, or not sure (docs/website-content.md). */
+export const ENQUIRY_AREAS = ['Strategy', 'Data & Analytics', 'Market & Business Intelligence', 'Not sure'] as const;
+export type EnquiryArea = (typeof ENQUIRY_AREAS)[number];
+
 export interface EnquiryInput {
   type: EnquiryType;
   name: string;
   email: string;
   organization: string;
   message: string;
+  // Start a project (optional; leave out or send "" / null when not given)
+  stage?: string;
+  area?: EnquiryArea | null;
+  timeline?: string;
+  budget?: string;
+  /** Website or LinkedIn: a full http(s) URL or a bare domain (the API adds https://) */
+  company_url?: string | null;
   /** Honeypot: always empty for real people */
   website: string;
 }
@@ -120,6 +131,12 @@ export interface Enquiry {
   email: string;
   organization: string;
   message: string;
+  // Empty / null on enquiries sent before December 2026, and on student / other enquiries
+  stage: string;
+  area: EnquiryArea | null;
+  timeline: string;
+  budget: string;
+  company_url: string | null;
   status: EnquiryStatus;
   created_at: string;
 }
@@ -219,16 +236,26 @@ export function assetUrl(path: string | null | undefined): string | null {
 
 export class ApiError extends Error {
   status: number;
-  constructor(status: number, message: string) {
+  /** Validation errors by field name (422 responses), e.g. { company_url: "enter a web address…" } */
+  fields: Record<string, string>;
+  constructor(status: number, message: string, fields: Record<string, string> = {}) {
     super(message);
     this.status = status;
+    this.fields = fields;
   }
 }
 
 async function toApiError(res: Response): Promise<ApiError> {
   let message = `Request failed (${res.status})`;
+  const fields: Record<string, string> = {};
   try {
     const body = await res.json();
+    if (Array.isArray(body.detail)) {
+      for (const d of body.detail) {
+        const field = Array.isArray(d.loc) && d.loc[0] === 'body' ? d.loc[1] : undefined;
+        if (typeof field === 'string' && !(field in fields)) fields[field] = String(d.msg).replace(/^Value error, /, '');
+      }
+    }
     if (typeof body.detail === 'string') {
       message = body.detail;
     } else if (Array.isArray(body.detail) && body.detail.length > 0) {
@@ -241,7 +268,7 @@ async function toApiError(res: Response): Promise<ApiError> {
   } catch {
     // response had no JSON body
   }
-  return new ApiError(res.status, message);
+  return new ApiError(res.status, message, fields);
 }
 
 /** Human-readable text for anything thrown by the helpers below. */

@@ -7,6 +7,7 @@
 :root,
 .dark {
   color-scheme: dark;
+  --danger: #f87171; /* error text: red-400, 7:1 on black */
   --background: #000000;
   --surface: rgba(233, 213, 255, 0.04);
   --surface-strong: rgba(233, 213, 255, 0.08);
@@ -31,6 +32,7 @@
    same specificity, so it wins. */
 .light {
   color-scheme: light;
+  --danger: #b91c1c; /* error text: red-700, 6.4:1 on white */
   --background: #ffffff;
   --surface: rgba(76, 29, 149, 0.04);
   --surface-strong: rgba(76, 29, 149, 0.08);

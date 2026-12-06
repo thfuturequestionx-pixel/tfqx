@@ -15,7 +15,7 @@ export default function Privacy() {
   return (
     <LegalPage
       title="Privacy"
-      lastUpdated="5 December 2026"
+      lastUpdated="6 December 2026"
       intro="This page explains what information the TFQX website collects, why, and where it is kept."
     >
       <LegalSection title="Messages you send us">
@@ -24,7 +24,11 @@ export default function Privacy() {
           <li>whether you are writing as a company, a student or something else</li>
           <li>your name and email address</li>
           <li>your company, college or organisation, if you give one</li>
-          <li>your message</li>
+          <li>
+            when you start a project: your company&apos;s website or LinkedIn page, its stage, the area, the
+            timeline and the budget, if you give them
+          </li>
+          <li>your message or business question</li>
           <li>the date and time it was sent</li>
         </ul>
         <p>
