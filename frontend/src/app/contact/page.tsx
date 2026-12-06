@@ -7,6 +7,8 @@ import type { EnquiryType } from '@/lib/api';
 import { CONTACT_EMAIL, SOCIAL_LINKS } from '@/lib/site';
 
 export const metadata: Metadata = {
+  // Filtered views (?category=, ?for=) share this canonical address
+  alternates: { canonical: '/contact' },
   title: 'Start a project',
   description: 'A short form for startups: tell TFQX about your business question.',
 };

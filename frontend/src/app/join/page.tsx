@@ -4,6 +4,7 @@ import PageHeader from '@/components/PageHeader';
 import { APPLY_URL } from '@/lib/apply';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/join' },
   title: 'Join Us',
   description:
     'For students: why to join TFQX and how it works. Apply, get selected, join a team and work on a real project.',

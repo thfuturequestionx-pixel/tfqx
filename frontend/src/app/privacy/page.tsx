@@ -7,6 +7,7 @@ import type { Metadata } from 'next';
 import LegalPage, { LegalSection } from '@/components/LegalPage';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/privacy' },
   title: 'Privacy',
   description: 'What the TFQX website collects, why, where it is kept and how long.',
 };

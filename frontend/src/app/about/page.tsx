@@ -6,6 +6,7 @@ import { SITE_DESCRIPTION, TEAMS } from '@/lib/site';
 import { LinkedInIcon } from '@/components/SocialIcons';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/about' },
   title: 'About',
   description: SITE_DESCRIPTION,
 };

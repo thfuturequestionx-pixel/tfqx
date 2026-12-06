@@ -14,6 +14,8 @@ import {
 } from '@/lib/api';
 
 export const metadata: Metadata = {
+  // Filtered views (?category=, ?for=) share this canonical address
+  alternates: { canonical: '/work' },
   title: 'Work',
   description:
     'Projects and case studies across Strategy, Data & Analytics, Market & Business Intelligence and Finance.',

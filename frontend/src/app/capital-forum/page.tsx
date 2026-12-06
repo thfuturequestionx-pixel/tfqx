@@ -6,6 +6,7 @@ import { getProjects, type ProjectList } from '@/lib/api';
 import { SOCIAL_LINKS } from '@/lib/site';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/capital-forum' },
   title: 'Capital Forum',
   description:
     "Capital Forum is TFQX's initiative for finance, investment and corporate strategy research, including The Unseen Capital, its venture capital research series.",

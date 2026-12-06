@@ -6,6 +6,7 @@ import type { Metadata } from 'next';
 import LegalPage, { LegalSection } from '@/components/LegalPage';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/disclaimer' },
   title: 'Disclaimer',
   description:
     'TFQX is an informal, student-led group. Its reports are educational research, not investment advice.',

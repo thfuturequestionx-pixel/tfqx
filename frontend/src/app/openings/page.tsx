@@ -7,6 +7,7 @@ import { applyUrlFor } from '@/lib/apply';
 import { OPENINGS_EMPTY_LINKS } from '@/lib/site';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/openings' },
   title: 'Openings',
   description: 'Current TFQX project openings and roles for students, with a link to apply.',
 };

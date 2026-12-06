@@ -6,6 +6,7 @@ import { STEPS } from '@/lib/services';
 import { TEAMS } from '@/lib/site';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/how-we-work' },
   title: 'How We Work',
   description:
     'How a TFQX project runs: the four steps from understanding your needs to beginning the project, the three teams, and the kinds of deliverables we produce.',

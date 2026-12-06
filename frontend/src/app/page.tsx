@@ -13,6 +13,7 @@ import { TEAM } from '@/lib/team';
 
 // No title: the home page uses the site default "TFQX | Student-led Strategy & Analytics Lab".
 export const metadata: Metadata = {
+  alternates: { canonical: '/' },
   description:
     'One Question. Three Teams. One Project. One Final Answer. TFQX is a student-led Strategy & Analytics Lab that helps startups answer real business questions through strategy, data and market intelligence.',
 };

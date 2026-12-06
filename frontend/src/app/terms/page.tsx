@@ -6,6 +6,7 @@ import Link from 'next/link';
 import LegalPage, { LegalSection } from '@/components/LegalPage';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/terms' },
   title: 'Terms',
   description: 'The terms for using the TFQX website and its reports.',
 };

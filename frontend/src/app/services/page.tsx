@@ -5,6 +5,7 @@ import { SERVICES } from '@/lib/services';
 import { SITE_DESCRIPTION } from '@/lib/site';
 
 export const metadata: Metadata = {
+  alternates: { canonical: '/services' },
   title: 'Services',
   description:
     'The three TFQX services for startups: Strategy, Data & Analytics, and Market & Business Intelligence.',
