@@ -85,6 +85,10 @@ class ProjectBase(BaseModel):
     client_quote: Annotated[str, StringConstraints(strip_whitespace=True, max_length=600)] = ""
     client_quote_by: Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)] = ""  # e.g. "Name, Role, Company"
 
+    # Capital Forum reports: the report itself, as a file uploaded through /api/uploads (/files/...)
+    # or an http(s) URL. Optional; documents saved before it existed read as None.
+    report_file: Url | None = None
+
 
 class ProjectOut(ProjectBase):
     id: str

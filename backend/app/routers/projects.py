@@ -60,7 +60,7 @@ def _to_out(doc: dict) -> ProjectOut:
     return ProjectOut(**doc)
 
 def _file_refs(data: dict) -> set[str]:
-    refs = {data.get("cover_image")} | {link["url"] for link in data.get("links", [])}
+    refs = {data.get("cover_image"), data.get("report_file")} | {link["url"] for link in data.get("links", [])}
     return {r for r in refs if r and r.startswith("/files/")}
 
 def _kind_filter(kind: ProjectKind) -> dict:
@@ -75,7 +75,7 @@ async def list_projects(
     kind: ProjectKind | None = None,
     q: str | None = Query(None, max_length=100),
     featured: bool | None = None,
-    sort: Literal["recent", "views"] = "recent",
+    sort: Literal["recent", "views", "published"] = "recent",
     limit: int = Query(12, ge=1, le=50),
     skip: int = Query(0, ge=0),
     db=Depends(get_db),
@@ -96,11 +96,12 @@ async def list_projects(
         query["$or"] = [{"title": rx}, {"summary": rx}, {"tags": rx}, {"author_name": rx}, {"members": rx}]
 
     # "recent": featured first, then newest. "views": most viewed first, ties newest first.
-    order = (
-        [("views", -1), ("created_at", -1)]
-        if sort == "views"
-        else [("featured", -1), ("created_at", -1)]
-    )
+    # "published": newest completed_on first (Capital Forum uses it as the publish date); items
+    # without a date come last, newest added first.
+    order = {
+        "views": [("views", -1), ("created_at", -1)],
+        "published": [("completed_on", -1), ("created_at", -1)],
+    }.get(sort, [("featured", -1), ("created_at", -1)])
     total = await db.projects.count_documents(query)
     cursor = db.projects.find(query).sort(order).skip(skip).limit(limit)
     docs = await cursor.to_list(length=limit)
