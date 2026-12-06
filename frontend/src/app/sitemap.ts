@@ -1,17 +1,18 @@
 import type { MetadataRoute } from 'next';
-import { getOpenings, getProjects, openingHref, workHref } from '@/lib/api';
+import { getOpenings, getProjects, openingHref, reportHref, workHref, type ProjectKind } from '@/lib/api';
 import { PUBLIC_ROUTES, SITE_URL } from '@/lib/site';
 
 const MAX_PAGES = 20; // 20 × 50 = up to 1,000 project pages
 
-/** Every published project page on /work. Any API failure gives [] (static pages only). */
-async function projectEntries(): Promise<MetadataRoute.Sitemap> {
+/** Every page of one kind: projects on /work, reports on /capital-forum. Any API failure gives []. */
+async function projectEntries(kind: ProjectKind): Promise<MetadataRoute.Sitemap> {
+  const href = kind === 'capital_forum' ? reportHref : workHref;
   try {
     const entries: MetadataRoute.Sitemap = [];
     for (let page = 0; page < MAX_PAGES; page++) {
-      const { items, total } = await getProjects({ kind: 'project', limit: 50, skip: page * 50 });
+      const { items, total } = await getProjects({ kind, limit: 50, skip: page * 50 });
       for (const p of items) {
-        entries.push({ url: `${SITE_URL}${workHref(p.id)}`, lastModified: p.updated_at, changeFrequency: 'monthly', priority: 0.6 });
+        entries.push({ url: `${SITE_URL}${href(p.id)}`, lastModified: p.updated_at, changeFrequency: 'monthly', priority: 0.6 });
       }
       if (entries.length >= total || items.length === 0) break;
     }
@@ -35,13 +36,17 @@ async function openingEntries(): Promise<MetadataRoute.Sitemap> {
   }
 }
 
-/** Public routes from the site plan (docs/website-content.md, section 2), plus project and opening pages. */
+/** Public routes from the site plan (docs/website-content.md, section 2), plus project, report and opening pages. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticEntries: MetadataRoute.Sitemap = PUBLIC_ROUTES.map((path) => ({
     url: `${SITE_URL}${path === '/' ? '' : path}`,
     changeFrequency: 'weekly',
     priority: path === '/' ? 1 : 0.7,
   }));
-  const [projects, openings] = await Promise.all([projectEntries(), openingEntries()]);
-  return [...staticEntries, ...projects, ...openings];
+  const [projects, reports, openings] = await Promise.all([
+    projectEntries('project'),
+    projectEntries('capital_forum'),
+    openingEntries(),
+  ]);
+  return [...staticEntries, ...projects, ...reports, ...openings];
 }

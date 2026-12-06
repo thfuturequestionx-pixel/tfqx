@@ -72,6 +72,8 @@ export interface ProjectInput {
   client_quote: string;
   /** Shown only together with client_quote. */
   client_quote_by: string;
+  /** Capital Forum reports: the PDF, as an uploaded /files/... path or an http(s) URL */
+  report_file: string | null;
 }
 
 export interface Project extends ProjectInput {
@@ -93,6 +95,9 @@ export interface CategoryCount {
 
 /** Public page for a project. Capital Forum reports get their own pages in Step 6. */
 export const workHref = (id: string) => `/work/${encodeURIComponent(id)}`;
+
+/** Public page for a Capital Forum report (kind "capital_forum"). */
+export const reportHref = (id: string) => `/capital-forum/${encodeURIComponent(id)}`;
 
 export const ENQUIRY_TYPES = ['company', 'student', 'other'] as const;
 export type EnquiryType = (typeof ENQUIRY_TYPES)[number];
@@ -255,7 +260,8 @@ export async function getProjects(params: {
   kind?: ProjectKind;
   q?: string;
   featured?: boolean;
-  sort?: 'recent' | 'views';
+  /** "published": newest completed_on first (Capital Forum's publish date) */
+  sort?: 'recent' | 'views' | 'published';
   limit?: number;
   skip?: number;
 }): Promise<ProjectList> {

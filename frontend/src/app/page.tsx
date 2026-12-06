@@ -5,7 +5,8 @@ import ProjectCard from '@/components/ProjectCard';
 import StartProjectCta from '@/components/StartProjectCta';
 import TeamAvatar from '@/components/TeamAvatar';
 import { LinkedInIcon } from '@/components/SocialIcons';
-import { getProjects, type Project } from '@/lib/api';
+import { getProjects, reportHref, type Project } from '@/lib/api';
+import { formatDate } from '@/lib/format';
 import { SERVICES, STEPS } from '@/lib/services';
 import { START_PROJECT_HREF } from '@/lib/site';
 import { TEAM } from '@/lib/team';
@@ -17,6 +18,15 @@ export const metadata: Metadata = {
 };
 
 /** Up to 3 featured projects. The home page must still load if the API is down, so failures give []. */
+/** The newest Capital Forum report, or null if there is none (or the API is down). */
+async function getLatestReport(): Promise<Project | null> {
+  try {
+    return (await getProjects({ kind: 'capital_forum', sort: 'published', limit: 1 })).items[0] ?? null;
+  } catch {
+    return null;
+  }
+}
+
 async function getFeaturedProjects(): Promise<Project[]> {
   try {
     return (await getProjects({ kind: 'project', featured: true, limit: 3 })).items;
@@ -33,7 +43,7 @@ const moreLinkCls =
   'rounded-full bg-[var(--background)]/80 px-3 py-1 text-sm font-medium text-[var(--accent-start)] backdrop-blur-sm hover:opacity-80';
 
 export default async function Home() {
-  const featured = await getFeaturedProjects();
+  const [featured, latestReport] = await Promise.all([getFeaturedProjects(), getLatestReport()]);
 
   return (
     <>
@@ -176,8 +186,25 @@ export default async function Home() {
               TFQX&apos;s initiative for finance, investment and corporate strategy research, including The
               Unseen Capital, our venture capital research series.
             </p>
-            {/* TODO(content): the latest report — title, author, date, summary (content document, item 11).
-                Hidden until supplied. */}
+            {/* Latest report: hidden when there is none */}
+            {latestReport && (
+              <div className="mt-6 max-w-2xl rounded-2xl border border-[var(--accent-start)]/40 bg-[var(--background)]/40 p-5">
+                <p className="text-xs font-medium uppercase tracking-wide text-[var(--accent-start)]">
+                  Latest report
+                  {latestReport.completed_on && (
+                    <>
+                      {' · '}
+                      <time dateTime={latestReport.completed_on}>{formatDate(latestReport.completed_on)}</time>
+                    </>
+                  )}
+                </p>
+                <h3 className="mt-2 text-lg font-semibold text-[var(--foreground)]">{latestReport.title}</h3>
+                <p className="mt-2 text-sm text-[var(--muted)]">{latestReport.summary}</p>
+                <Link href={reportHref(latestReport.id)} className={`mt-4 inline-flex ${moreLinkCls}`}>
+                  Read the report<span className="sr-only">: {latestReport.title}</span> →
+                </Link>
+              </div>
+            )}
             <p className="mt-4 text-xs text-[var(--muted)]">Reports are educational research and not investment advice.</p>
             <Link
               href="/capital-forum"

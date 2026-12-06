@@ -9,6 +9,7 @@ import {
   CATEGORIES,
   PROJECT_KINDS,
   PROJECT_KIND_LABEL,
+  reportHref,
   workHref,
   assetUrl,
   deleteProject,
@@ -368,12 +369,14 @@ function ProjectsTab({ token, onLogout }: { token: string; onLogout: () => void 
                   </p>
                 </div>
                 <div className="flex gap-2">
-                  {/* Capital Forum reports have no public page of their own yet (Step 6) */}
-                  {p.kind !== 'capital_forum' && (
-                    <a href={workHref(p.id)} target="_blank" rel="noopener noreferrer" className={ghostBtn}>
-                      View<span className="sr-only"> {p.title} (opens in a new tab)</span>
-                    </a>
-                  )}
+                  <a
+                    href={p.kind === 'capital_forum' ? reportHref(p.id) : workHref(p.id)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={ghostBtn}
+                  >
+                    View<span className="sr-only"> {p.title} (opens in a new tab)</span>
+                  </a>
                   <button
                     type="button"
                     className={ghostBtn}
@@ -412,6 +415,7 @@ type FormState = {
   members: string;
   tags: string;
   coverImage: string;
+  reportFile: string;
   completedOn: string;
   featured: boolean;
   links: ProjectLink[];
@@ -435,6 +439,7 @@ function toState(p: Project | null): FormState {
     members: p?.members.join(', ') ?? '',
     tags: p?.tags.join(', ') ?? '',
     coverImage: p?.cover_image ?? '',
+    reportFile: p?.report_file ?? '',
     completedOn: p?.completed_on ?? '',
     featured: p?.featured ?? false,
     links: p?.links ?? [],
@@ -467,7 +472,7 @@ function ProjectForm({
   onUnauthorized: () => void;
 }) {
   const [f, setF] = useState<FormState>(() => toState(initial));
-  const [busy, setBusy] = useState<'save' | 'cover' | 'file' | null>(null);
+  const [busy, setBusy] = useState<'save' | 'cover' | 'file' | 'report' | null>(null);
   const [error, setError] = useState('');
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
@@ -476,6 +481,21 @@ function ProjectForm({
   function fail(err: unknown) {
     if (err instanceof ApiError && err.status === 401) return onUnauthorized();
     setError(errorMessage(err));
+  }
+
+  async function onReportFile(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setBusy('report');
+    setError('');
+    try {
+      set('reportFile', (await uploadFile(token, file)).url);
+    } catch (err) {
+      fail(err);
+    } finally {
+      setBusy(null);
+    }
   }
 
   async function onCoverFile(e: ChangeEvent<HTMLInputElement>) {
@@ -527,6 +547,7 @@ function ProjectForm({
       members: splitList(f.members),
       tags: splitList(f.tags),
       cover_image: f.coverImage.trim() || null,
+      report_file: f.reportFile.trim() || null,
       links: f.links
         .map((l) => ({ label: l.label.trim(), url: l.url.trim() }))
         .filter((l) => l.label || l.url),
@@ -597,90 +618,96 @@ function ProjectForm({
           <span className={hintCls}>Optional. Line breaks are kept.</span>
         </label>
 
-        <p className="text-sm font-semibold text-[var(--foreground)] sm:col-span-2">Case study (all optional)</p>
+        {/* Case-study fields don't apply to Capital Forum reports, so they are hidden for them
+            (any values already saved are kept). */}
+        {f.kind !== 'capital_forum' && (
+          <>
+            <p className="text-sm font-semibold text-[var(--foreground)] sm:col-span-2">Case study (all optional)</p>
 
-        <label className={`${labelCls} sm:col-span-2`}>
-          Outcome (one line)
-          <input
-            className={`${inputCls} mt-1 font-normal`}
-            value={f.outcome}
-            onChange={(e) => set('outcome', e.target.value)}
-            maxLength={160}
-          />
-          <span className={hintCls}>
-            Optional. Shown on project cards instead of the summary. {f.outcome.length} / 160
-          </span>
-        </label>
+            <label className={`${labelCls} sm:col-span-2`}>
+              Outcome (one line)
+              <input
+                className={`${inputCls} mt-1 font-normal`}
+                value={f.outcome}
+                onChange={(e) => set('outcome', e.target.value)}
+                maxLength={160}
+              />
+              <span className={hintCls}>
+                Optional. Shown on project cards instead of the summary. {f.outcome.length} / 160
+              </span>
+            </label>
 
-        <label className={`${labelCls} sm:col-span-2`}>
-          The question
-          <textarea
-            className={`${inputCls} mt-1 font-normal`}
-            rows={3}
-            value={f.question}
-            onChange={(e) => set('question', e.target.value)}
-            maxLength={3000}
-          />
-          <span className={hintCls}>
-            Optional. The business question the project answered. {f.question.length} / 3000
-          </span>
-        </label>
+            <label className={`${labelCls} sm:col-span-2`}>
+              The question
+              <textarea
+                className={`${inputCls} mt-1 font-normal`}
+                rows={3}
+                value={f.question}
+                onChange={(e) => set('question', e.target.value)}
+                maxLength={3000}
+              />
+              <span className={hintCls}>
+                Optional. The business question the project answered. {f.question.length} / 3000
+              </span>
+            </label>
 
-        <label className={`${labelCls} sm:col-span-2`}>
-          Our approach
-          <textarea
-            className={`${inputCls} mt-1 font-normal`}
-            rows={5}
-            value={f.approach}
-            onChange={(e) => set('approach', e.target.value)}
-            maxLength={5000}
-          />
-          <span className={hintCls}>
-            Optional. Line breaks are kept. {f.approach.length} / 5000
-          </span>
-        </label>
+            <label className={`${labelCls} sm:col-span-2`}>
+              Our approach
+              <textarea
+                className={`${inputCls} mt-1 font-normal`}
+                rows={5}
+                value={f.approach}
+                onChange={(e) => set('approach', e.target.value)}
+                maxLength={5000}
+              />
+              <span className={hintCls}>
+                Optional. Line breaks are kept. {f.approach.length} / 5000
+              </span>
+            </label>
 
-        <label className={`${labelCls} sm:col-span-2`}>
-          Findings
-          <textarea
-            className={`${inputCls} mt-1 font-normal`}
-            rows={5}
-            value={f.findings}
-            onChange={(e) => set('findings', e.target.value)}
-            maxLength={5000}
-          />
-          <span className={hintCls}>
-            Optional. Line breaks are kept. {f.findings.length} / 5000
-          </span>
-        </label>
+            <label className={`${labelCls} sm:col-span-2`}>
+              Findings
+              <textarea
+                className={`${inputCls} mt-1 font-normal`}
+                rows={5}
+                value={f.findings}
+                onChange={(e) => set('findings', e.target.value)}
+                maxLength={5000}
+              />
+              <span className={hintCls}>
+                Optional. Line breaks are kept. {f.findings.length} / 5000
+              </span>
+            </label>
 
-        <label className={`${labelCls} sm:col-span-2`}>
-          Client quote
-          <textarea
-            className={`${inputCls} mt-1 font-normal`}
-            rows={3}
-            value={f.client_quote}
-            onChange={(e) => set('client_quote', e.target.value)}
-            maxLength={600}
-          />
-          <span className={hintCls}>
-            Optional. Shown only with an attribution, and only with the client&apos;s permission. {f.client_quote.length} / 600
-          </span>
-        </label>
+            <label className={`${labelCls} sm:col-span-2`}>
+              Client quote
+              <textarea
+                className={`${inputCls} mt-1 font-normal`}
+                rows={3}
+                value={f.client_quote}
+                onChange={(e) => set('client_quote', e.target.value)}
+                maxLength={600}
+              />
+              <span className={hintCls}>
+                Optional. Shown only with an attribution, and only with the client&apos;s permission. {f.client_quote.length} / 600
+              </span>
+            </label>
 
-        <label className={`${labelCls} sm:col-span-2`}>
-          Quote attribution
-          <input
-            className={`${inputCls} mt-1 font-normal`}
-            value={f.client_quote_by}
-            onChange={(e) => set('client_quote_by', e.target.value)}
-            maxLength={120}
-            placeholder="Name, role, company"
-          />
-          <span className={hintCls}>
-            Needed for the quote to show. {f.client_quote_by.length} / 120
-          </span>
-        </label>
+            <label className={`${labelCls} sm:col-span-2`}>
+              Quote attribution
+              <input
+                className={`${inputCls} mt-1 font-normal`}
+                value={f.client_quote_by}
+                onChange={(e) => set('client_quote_by', e.target.value)}
+                maxLength={120}
+                placeholder="Name, role, company"
+              />
+              <span className={hintCls}>
+                Needed for the quote to show. {f.client_quote_by.length} / 120
+              </span>
+            </label>
+          </>
+        )}
 
         <label className={labelCls}>
           Type
@@ -804,6 +831,56 @@ function ProjectForm({
         </div>
         <p className={hintCls}>JPG, PNG or WebP, up to 15 MB. A 16:9 image works best.</p>
       </div>
+
+      {/* Report PDF: Capital Forum reports only */}
+      {f.kind === 'capital_forum' && (
+        <div className="space-y-3">
+          <p className={labelCls}>Report PDF</p>
+          {f.reportFile && (
+            <p className="text-sm">
+              <a
+                href={assetUrl(f.reportFile) ?? f.reportFile}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-medium text-[var(--accent-start)] hover:underline"
+              >
+                Open the current PDF<span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            </p>
+          )}
+          <div className="flex flex-wrap items-center gap-3">
+            <label className={`${ghostBtn} cursor-pointer`}>
+              {busy === 'report' ? 'Uploading…' : f.reportFile ? 'Replace PDF' : 'Upload PDF'}
+              <input
+                type="file"
+                accept="application/pdf"
+                className="sr-only"
+                onChange={onReportFile}
+                disabled={busy !== null}
+              />
+            </label>
+            {f.reportFile && (
+              <button type="button" className={ghostBtn} onClick={() => set('reportFile', '')}>
+                Remove
+              </button>
+            )}
+          </div>
+          <label className={`${labelCls} max-w-xl`}>
+            Or a link to the PDF
+            <input
+              className={`${inputCls} mt-1 font-normal`}
+              value={f.reportFile}
+              onChange={(e) => set('reportFile', e.target.value)}
+              placeholder="https://… or an uploaded /files/… path"
+              maxLength={500}
+            />
+          </label>
+          <p className={hintCls}>
+            PDF, up to 15 MB. Shown as &ldquo;Download the report (PDF)&rdquo; on the report&apos;s page. The &ldquo;Completed on&rdquo;
+            date is used as the publish date.
+          </p>
+        </div>
+      )}
 
       {/* Links and files */}
       <div className="space-y-3">
