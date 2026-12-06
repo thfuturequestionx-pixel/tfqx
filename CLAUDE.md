@@ -31,6 +31,6 @@ Source of truth: docs/website-content.md (the approved content document).
 - Never invent content: case studies, numbers, testimonials, client names, emails, phone numbers, team titles. Where content is missing, leave a `TODO(content): ...` comment and either hide the block or show a neutral empty state. No lorem ipsum, no fake data.
 - Keep the current look: theme variables in globals.css and existing components and classes.
 - Backend changes must work with existing MongoDB documents. Any data migration is a one-off script in backend/scripts/ that defaults to dry-run and never runs automatically.
-- Accessibility: one readable h1 (TypeWriter must expose the full text to screen readers), respect prefers-reduced-motion, content visible without JS (reveal and drift classes), labelled form fields, keep the honeypot field named `website`.
+- Accessibility: one readable h1, respect prefers-reduced-motion, content visible without JS (reveal and drift classes), labelled form fields, keep the honeypot field named `website`.
 - Do not change auth, JWT or rate-limit logic without asking.
 - Before finishing a step run `npm run build` and lint (no new errors). For backend changes, run the API and call the changed endpoints.
