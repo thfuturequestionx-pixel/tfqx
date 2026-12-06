@@ -7,13 +7,16 @@ import ViewTracker from '@/components/ViewTracker';
 import { assetUrl, getProject, reportHref, type Project } from '@/lib/api';
 import { formatDate } from '@/lib/format';
 
-/** null = not found, or not a Capital Forum report (projects live under /work). */
-const loadReport = cache(async (id: string): Promise<Project | null> => {
+/**
+ * report null = not found, or not a Capital Forum report (projects live under /work).
+ * failed = the API could not be reached: say so instead of answering "not found".
+ */
+const loadReport = cache(async (id: string): Promise<{ report: Project | null; failed: boolean }> => {
   try {
     const report = await getProject(id);
-    return report && report.kind === 'capital_forum' ? report : null;
+    return { report: report && report.kind === 'capital_forum' ? report : null, failed: false };
   } catch {
-    return null;
+    return { report: null, failed: true };
   }
 });
 
@@ -21,8 +24,8 @@ type Params = Promise<{ id: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { id } = await params;
-  const report = await loadReport(id);
-  if (!report) return { title: 'Report not found' };
+  const { report, failed } = await loadReport(id);
+  if (!report) return { title: failed ? 'Capital Forum report' : 'Report not found' };
   const cover = assetUrl(report.cover_image);
   return {
     title: report.title,
@@ -39,7 +42,20 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 
 export default async function ReportPage({ params }: { params: Params }) {
   const { id } = await params;
-  const report = await loadReport(id);
+  const { report, failed } = await loadReport(id);
+  if (failed) {
+    return (
+      <section className="mx-auto max-w-3xl px-4 py-20 sm:px-6 lg:px-8">
+        <Link href="/capital-forum" className="text-sm font-medium text-[var(--accent-start)] hover:opacity-80">
+          ← All Capital Forum reports
+        </Link>
+        <h1 className="sr-only">Capital Forum report</h1>
+        <p className="mt-8 rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-8 text-[var(--muted)] backdrop-blur-sm">
+          This report could not be loaded right now. Please try again in a moment.
+        </p>
+      </section>
+    );
+  }
   if (!report) notFound();
 
   const pdf = assetUrl(report.report_file);

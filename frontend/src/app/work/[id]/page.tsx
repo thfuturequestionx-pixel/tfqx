@@ -6,13 +6,16 @@ import StartProjectCta from '@/components/StartProjectCta';
 import ViewTracker from '@/components/ViewTracker';
 import { assetUrl, getProject, type Project } from '@/lib/api';
 
-/** null = not found, or not shown on /work (Capital Forum reports get their own pages). */
-const loadProject = cache(async (id: string): Promise<Project | null> => {
+/**
+ * project null = not found, or not shown on /work (Capital Forum reports have their own pages).
+ * failed = the API could not be reached: say so instead of answering "not found".
+ */
+const loadProject = cache(async (id: string): Promise<{ project: Project | null; failed: boolean }> => {
   try {
     const project = await getProject(id);
-    return project && project.kind !== 'capital_forum' ? project : null;
+    return { project: project && project.kind !== 'capital_forum' ? project : null, failed: false };
   } catch {
-    return null;
+    return { project: null, failed: true };
   }
 });
 
@@ -20,8 +23,8 @@ type Params = Promise<{ id: string }>;
 
 export async function generateMetadata({ params }: { params: Params }): Promise<Metadata> {
   const { id } = await params;
-  const project = await loadProject(id);
-  if (!project) return { title: 'Project not found' };
+  const { project, failed } = await loadProject(id);
+  if (!project) return { title: failed ? 'Project' : 'Project not found' };
   const cover = assetUrl(project.cover_image);
   // Relative image paths (/files/...) are made absolute with metadataBase (NEXT_PUBLIC_SITE_URL)
   const images = cover ? [{ url: cover, alt: project.title }] : undefined;
@@ -57,7 +60,20 @@ const AUTHOR_ROLE = {
 
 export default async function WorkProjectPage({ params }: { params: Params }) {
   const { id } = await params;
-  const project = await loadProject(id);
+  const { project, failed } = await loadProject(id);
+  if (failed) {
+    return (
+      <section className="mx-auto max-w-3xl px-4 py-20 sm:px-6 lg:px-8">
+        <Link href="/work" className="text-sm font-medium text-[var(--accent-start)] hover:opacity-80">
+          ← All work
+        </Link>
+        <h1 className="sr-only">Project</h1>
+        <p className="mt-8 rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-8 text-[var(--muted)] backdrop-blur-sm">
+          This project could not be loaded right now. Please try again in a moment.
+        </p>
+      </section>
+    );
+  }
   if (!project) notFound();
 
   const cover = assetUrl(project.cover_image);
