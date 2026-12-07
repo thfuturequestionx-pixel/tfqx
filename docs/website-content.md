@@ -117,7 +117,7 @@ Three short pages: what the forms collect and where it is stored, the terms for 
 
 # 4. General points
 
-- The site works well on phones. Dark theme by default for every first-time visitor, with the light option (the choice is remembered), and remove the "V1.0" label from the header.
+- The site works well on phones. The look is a static pink/magenta diagonal gradient like the LinkedIn banner: dark by default for every first-time visitor, with a pale pink and lilac light option (the choice is remembered). Remove the "V1.0" label from the header.
 - Use one email address on every page and link LinkedIn and Instagram. The Instagram bio link currently points to a different LinkedIn page and should be fixed.
 - Each page gets its own title and description for search, and the site moves to its own domain.
 - Form messages go to an inbox that someone checks, with spam protection.
@@ -127,7 +127,7 @@ Three short pages: what the forms collect and where it is stored, the terms for 
 
 - Openings stay in the database and are managed in the /host dashboard.
 - The area names are the team names everywhere: Strategy, Data & Analytics, and Market & Business Intelligence. The Work filters also include Finance.
-- Dark theme by default, light as an option.
+- Dark theme by default, light as an option. Updated 7 December 2026: the background is a pink/magenta gradient (dark by default, pale pink light option), replacing the background video.
 - Team titles stay as they are on the current website until the team confirms them (item 14).
 - There is no email service yet, so there is no email sign-up and no automatic reply email.
 - No domain yet: the site address comes from the NEXT_PUBLIC_SITE_URL setting.

@@ -1,6 +1,5 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import BackgroundVideo from '@/components/BackgroundVideo';
 import ProjectCard from '@/components/ProjectCard';
 import StartProjectCta from '@/components/StartProjectCta';
 import TeamAvatar from '@/components/TeamAvatar';
@@ -38,8 +37,8 @@ async function getFeaturedProjects(): Promise<Project[]> {
 
 const sectionCls = 'mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8';
 const h2Cls = 'text-2xl font-bold text-[var(--foreground)] sm:text-3xl';
-// The background video is not darkened on the right, so these right-aligned links get their own
-// translucent backdrop to keep their contrast over it.
+// Right-aligned links can sit over the brightest part of the gradient, so they get their own
+// translucent backdrop.
 const moreLinkCls =
   'rounded-full bg-[var(--background)]/80 px-3 py-1 text-sm font-medium text-[var(--accent-start)] backdrop-blur-sm hover:opacity-80';
 
@@ -48,9 +47,6 @@ export default async function Home() {
 
   return (
     <>
-      {/* Background video: home page only (poster only on phones and under reduced motion) */}
-      <BackgroundVideo />
-
       {/* Hero: tagline, then the positioning ("Student-led Strategy & Analytics Lab" + its explanation) */}
       <section className="mx-auto max-w-7xl px-4 pb-24 pt-24 sm:px-6 lg:px-8 lg:pt-32">
         {/* Drifts down and to the right as it leaves the screen (see .drift in globals.css) */}

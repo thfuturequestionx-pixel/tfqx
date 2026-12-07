@@ -14,7 +14,7 @@ function LogoMark() {
     // The source image has its own black background, so it's given a fixed
     // rounded badge rather than relying on the page's theme colors — this
     // keeps the white ring visible whether the page is in light or dark mode.
-    <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-black">
+    <span className="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[var(--logo-badge)]">
       <Image src="/logo.jpeg" alt="" width={144} height={141} className="h-8 w-8 object-contain" priority />
     </span>
   );
@@ -87,7 +87,7 @@ export default function Header() {
   const startActive = pathname === '/contact';
 
   return (
-    <header className="w-full border-b border-[var(--border)] bg-[var(--background)]/90 backdrop-blur max-lg:sticky max-lg:top-0 max-lg:z-40">
+    <header className="w-full border-b border-[var(--border)] bg-[var(--header)] backdrop-blur max-lg:sticky max-lg:top-0 max-lg:z-40">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         {/* Logo + wordmark */}
         <Link href="/" className="flex shrink-0 items-center gap-3" aria-label="TFQX home">

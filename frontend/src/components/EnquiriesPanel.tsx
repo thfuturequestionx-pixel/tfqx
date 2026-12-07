@@ -138,7 +138,7 @@ export default function EnquiriesPanel({
       </div>
 
       {error && (
-        <p role="alert" className="text-sm text-red-500">
+        <p role="alert" className="text-sm text-[var(--danger)]">
           {error}
         </p>
       )}
@@ -226,7 +226,7 @@ export default function EnquiriesPanel({
                   <button type="button" className={ghostBtn} onClick={() => toggle(e)}>
                     {e.status === 'new' ? 'Mark as handled' : 'Mark as new'}
                   </button>
-                  <button type="button" className={`${ghostBtn} text-red-500`} onClick={() => remove(e)}>
+                  <button type="button" className={`${ghostBtn} text-[var(--danger)]`} onClick={() => remove(e)}>
                     Delete
                   </button>
                 </div>

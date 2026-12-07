@@ -19,7 +19,7 @@ Source of truth: docs/website-content.md (the approved content document).
 ## Decisions (5 December 2026)
 1. Openings stay in MongoDB, managed in the /host dashboard (no data file).
 2. Area names are the team names everywhere: "Strategy", "Data & Analytics", "Market & Business Intelligence". Work filters also include "Finance". The existing project categories "Analytics" and "Market Intelligence" are renamed in Step 4 with a dry-run migration script.
-3. Theme: dark by default for first-time visitors whatever their system setting; the toggle works and the saved choice is remembered; no flash of the wrong theme on load.
+3. Theme: dark by default for first-time visitors whatever their system setting; the toggle works and the saved choice is remembered; no flash of the wrong theme on load. Since 7 December 2026 the look is a pink/magenta gradient background (no background video).
 4. Team titles: keep what is in the code ("Founding Member" etc.) until the team confirms.
 5. /apply/[id] moves to /openings/[id] in Step 5, with a permanent redirect.
 6. No email service: no email sign-up, no auto-reply. The empty Openings state shows a short message plus a LinkedIn link and a general contact link.
@@ -29,7 +29,7 @@ Source of truth: docs/website-content.md (the approved content document).
 ## Rules
 - Work on the branch the session starts on. Never push to main. One commit per step.
 - Never invent content: case studies, numbers, testimonials, client names, emails, phone numbers, team titles. Where content is missing, leave a `TODO(content): ...` comment and either hide the block or show a neutral empty state. No lorem ipsum, no fake data.
-- Keep the current look: theme variables in globals.css and existing components and classes.
+- Keep the current look: a static pink/magenta diagonal gradient behind the whole site (the client's LinkedIn banner), dark by default with a pale pink and lilac light option. Text sits on translucent panels (`--panel`, `--header`) or directly on the gradient. Use the theme variables in globals.css and the existing components and classes; never hard-code colours. Text on the gradient must pass WCAG AA against its brightest point (the band is drawn at #a821ad for that reason).
 - Backend changes must work with existing MongoDB documents. Any data migration is a one-off script in backend/scripts/ that defaults to dry-run and never runs automatically.
 - Accessibility: one readable h1, respect prefers-reduced-motion, content visible without JS (reveal and drift classes), labelled form fields, keep the honeypot field named `website`.
 - Do not change auth, JWT or rate-limit logic without asking.
