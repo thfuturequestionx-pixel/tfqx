@@ -40,14 +40,8 @@ export default function OpeningFacts({
   if (variant === 'row') {
     const items: React.ReactNode[] = [...facts];
     if (opening.team_size) items.push(`Team size: ${opening.team_size}`);
-    if (opening.deadline) {
-      items.push(
-        <span className="inline-flex flex-wrap items-center gap-2">
-          {opening.deadline_passed ? 'Deadline was' : 'Deadline:'} {formatDeadline(opening.deadline)}
-          {opening.closing_soon && <span className={closingSoonCls}>Closing soon</span>}
-        </span>,
-      );
-    }
+    // The date itself is shown once, in the "Apply by …" note next to the Apply button
+    if (opening.closing_soon) items.push(<span className={closingSoonCls}>Closing soon</span>);
     return (
       <div className={className}>
         {items.length > 0 && (
