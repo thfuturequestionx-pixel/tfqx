@@ -1,13 +1,15 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import BackgroundVideo from '@/components/BackgroundVideo';
 import ProjectCard from '@/components/ProjectCard';
-import StartProjectCta from '@/components/StartProjectCta';
+import ClosingCta from '@/components/ClosingCta';
+import StatsRow from '@/components/StatsRow';
+import StepRow from '@/components/StepRow';
 import TeamAvatar from '@/components/TeamAvatar';
 import { LinkedInIcon } from '@/components/SocialIcons';
 import { getProjects, reportHref, type Project } from '@/lib/api';
 import { formatDate } from '@/lib/format';
-import { SERVICES, STEPS } from '@/lib/services';
+import { APPLY_URL } from '@/lib/apply';
+import { SERVICES, STEPS, STUDENT_STEPS } from '@/lib/services';
 import { START_PROJECT_HREF } from '@/lib/site';
 import { TEAM } from '@/lib/team';
 
@@ -38,8 +40,8 @@ async function getFeaturedProjects(): Promise<Project[]> {
 
 const sectionCls = 'mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8';
 const h2Cls = 'text-2xl font-bold text-[var(--foreground)] sm:text-3xl';
-// The background video is not darkened on the right, so these right-aligned links get their own
-// translucent backdrop to keep their contrast over it.
+// Right-aligned links can sit over the brightest part of the gradient, so they get their own
+// translucent backdrop.
 const moreLinkCls =
   'rounded-full bg-[var(--background)]/80 px-3 py-1 text-sm font-medium text-[var(--accent-start)] backdrop-blur-sm hover:opacity-80';
 
@@ -48,9 +50,6 @@ export default async function Home() {
 
   return (
     <>
-      {/* Background video: home page only (poster only on phones and under reduced motion) */}
-      <BackgroundVideo />
-
       {/* Hero: tagline, then the positioning ("Student-led Strategy & Analytics Lab" + its explanation) */}
       <section className="mx-auto max-w-7xl px-4 pb-24 pt-24 sm:px-6 lg:px-8 lg:pt-32">
         {/* Drifts down and to the right as it leaves the screen (see .drift in globals.css) */}
@@ -83,14 +82,13 @@ export default async function Home() {
               See our work
             </Link>
           </div>
+          {/* Figures row: hidden until lib/stats.ts holds verified figures and a note (item 6) */}
+          <StatsRow />
         </div>
       </section>
 
       {/* Everything below the hero is stacked above it, so the drifting hero text never covers it */}
       <div className="relative z-[1]">
-        {/* TODO(content): numbers row — students, colleges, reports published, projects. Only verified
-            figures with proof (content document, item 6). Hidden until supplied. */}
-
         {/* The three teams */}
         <section aria-labelledby="what-we-do" className={`${sectionCls} pt-0`}>
           <div className="drift flex flex-wrap items-end justify-between gap-3">
@@ -125,35 +123,35 @@ export default async function Home() {
             the Join Us wording: "Real cases, practical skills, working with other students and work for
             a portfolio." with a link to /join. */}
 
-        {/* How it works */}
-        <section aria-labelledby="how-it-works" className={sectionCls}>
+        {/* Two ways in: startups and students, each as a numbered route with its own button */}
+        <section aria-labelledby="two-ways" className={sectionCls}>
           <div className="drift flex flex-wrap items-end justify-between gap-3">
-            <h2 id="how-it-works" className={h2Cls}>
-              How it works
+            <h2 id="two-ways" className={h2Cls}>
+              Two ways to get involved
             </h2>
             <Link href="/how-we-work" className={moreLinkCls}>
               See how we work →
             </Link>
           </div>
-          <p className="drift mt-4 max-w-2xl text-lg font-semibold text-[var(--foreground)] sm:text-xl">
-            One Question. Three Teams. One Project. <span className="text-gradient">One Final Answer.</span>
+          <p className="drift mt-3 max-w-2xl text-[var(--muted)]">
+            Startups bring a business question; students join the teams that answer it.
           </p>
           {/* TODO(content): a short explanation of how a project runs with the three teams
               (content document, Home → "One Question. Three Teams."; items 1 and 7). Hidden until supplied. */}
-          <ol className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {STEPS.map((step, i) => (
-              <li
-                key={step}
-                className="drift rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-6 backdrop-blur-sm"
-              >
-                <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--accent-start)]/40 bg-[var(--accent-soft)] text-sm font-semibold text-[var(--accent-start)]">
-                  <span className="sr-only">Step </span>
-                  {i + 1}
-                </span>
-                <h3 className="mt-5 text-lg font-semibold text-[var(--foreground)]">{step}</h3>
-              </li>
-            ))}
-          </ol>
+          <StepRow
+            id="route-startups"
+            audience="For startups"
+            steps={STEPS}
+            cta={{ label: 'Start a project', href: START_PROJECT_HREF }}
+            className="drift mt-12"
+          />
+          <StepRow
+            id="route-students"
+            audience="For students"
+            steps={STUDENT_STEPS}
+            cta={{ label: 'Apply to join', href: APPLY_URL, external: true, srLabel: '(opens the application form in a new tab)' }}
+            className="drift mt-16 border-t border-[var(--border)] pt-12"
+          />
         </section>
 
         {/* Featured work: hidden when there are no featured projects (or the API is unreachable).
@@ -261,10 +259,8 @@ export default async function Home() {
         {/* TODO(content): common questions — cost, who works on the project, confidentiality, timeline,
             what you receive (content document, Home; item 30). Hidden until supplied. */}
 
-        {/* Closing call to action */}
-        <div className={`${sectionCls} [&>section]:mt-0`}>
-          <StartProjectCta />
-        </div>
+        {/* Closing call to action: full-width band, two buttons */}
+        <ClosingCta className="mt-0" />
       </div>
     </>
   );

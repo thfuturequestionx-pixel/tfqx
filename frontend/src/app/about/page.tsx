@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 
+import ClosingCta from '@/components/ClosingCta';
 import TeamAvatar from '@/components/TeamAvatar';
 import { TEAM } from '@/lib/team';
 import { SITE_DESCRIPTION, TEAMS } from '@/lib/site';
@@ -113,6 +114,9 @@ export default function About() {
       {/* TODO(content): the student network — which colleges students come from; logos only with
           permission, otherwise a plain list (content document, item 23). Hidden. */}
     </section>
+
+    {/* Closing call to action: full-width band, two buttons */}
+    <ClosingCta className="mt-0" />
     </>
   );
 }

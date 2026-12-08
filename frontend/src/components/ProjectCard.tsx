@@ -31,7 +31,7 @@ export default function ProjectCard({
             className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
         ) : (
-          <div className="flex h-full items-center justify-center text-sm font-medium text-[var(--foreground)]/70">
+          <div className="flex h-full items-center justify-center text-sm font-medium text-[var(--foreground)]">
             {project.category}
           </div>
         )}

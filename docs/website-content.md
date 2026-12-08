@@ -30,16 +30,16 @@ The menu reads: Services, How We Work, Work, Capital Forum, About, Join Us, Open
 ## Home
 
 - Top section: the tagline, the positioning sentence and two buttons (Start a project, See our work).
-- Numbers: a short row of figures such as students, colleges, reports published and projects. Only numbers we can back up.
+- Numbers: a short row of figures such as students, colleges, reports published and projects. Only numbers we can back up. Shown directly under the two hero buttons, after a thin divider: up to three large figures with a small label each, then one line saying exactly what they cover and as of when. **Hidden until at least two verified figures and that line are supplied (item 6).**
 - What we do: three cards for Strategy, Data & Analytics, and Market & Business Intelligence, one line each, linking to Services.
 - One Question. Three Teams.: a short explanation of how a project runs with the three teams.
 - Featured work: Capital Forum reports and the first startup case study.
 - Capital Forum: two lines on what it is, the latest report and a link to the page.
-- How we work: the four steps (understand your needs, define the scope, agree the deliverables, begin the project).
+- Two ways to get involved (replaces the short "how we work" block): a numbered row for startups with the four steps (understand your needs, define the scope, agree the deliverables, begin the project) and a Start a project button, and a numbered row for students with the Join Us route (apply, selection, placed in a team, work on a project) and an Apply to join button. **A one- or two-line description under each step is hidden until supplied (items 7, 28 and 29).**
 - Who it is for: the kind of startups we help on one side, and a note for students who want to join on the other.
 - Team: photos, names and roles.
 - Common questions: cost, who works on the project, confidentiality, timeline, what you receive.
-- Closing section: "Have a business question? Let's work on it." with a Start a project button.
+- Closing section: a full-width band with "Have a business question? Let's work on it.", one line of text, and two buttons: Start a project and Join the team (to Join Us). The same band closes the About page.
 
 ## Services
 
@@ -54,7 +54,7 @@ The menu reads: Services, How We Work, Work, Capital Forum, About, Join Us, Open
 
 ## How We Work
 
-- The four steps, each with what happens, what we need from you and what you get.
+- The four steps, each with what happens, what we need from you and what you get, shown as a numbered row for startups with a Start a project button. **What happens, what we need and what you get are hidden until supplied (item 7).**
 - The Three Teams: who is on a project team and how the work is checked before it is delivered.
 - Project terms: duration, team size, deliverables, cost, confidentiality, who owns the output and how often we update you.
 - Examples of deliverables: a strategy deck, an analytical report, a dashboard and a decision framework.
@@ -89,7 +89,7 @@ The menu reads: Services, How We Work, Work, Capital Forum, About, Join Us, Open
 ## Join Us
 
 - Why join: real cases, practical skills, working with other students and work for a portfolio.
-- How it works: apply, selection, placed in a team, work on a project.
+- How it works: apply, selection, placed in a team, work on a project, shown as a numbered row for students with an Apply to join button. **A line on each step, such as how selection works, is hidden until supplied (items 28 and 29).**
 - A button to the Openings page to see what is open right now.
 - Who can apply and common questions.
 
@@ -117,7 +117,7 @@ Three short pages: what the forms collect and where it is stored, the terms for 
 
 # 4. General points
 
-- The site works well on phones. Dark theme by default for every first-time visitor, with the light option (the choice is remembered), and remove the "V1.0" label from the header.
+- The site works well on phones. The look is a static pink/magenta diagonal gradient like the LinkedIn banner: dark by default for every first-time visitor, with a pale pink and lilac light option (the choice is remembered). Remove the "V1.0" label from the header.
 - Use one email address on every page and link LinkedIn and Instagram. The Instagram bio link currently points to a different LinkedIn page and should be fixed.
 - Each page gets its own title and description for search, and the site moves to its own domain.
 - Form messages go to an inbox that someone checks, with spam protection.
@@ -127,7 +127,7 @@ Three short pages: what the forms collect and where it is stored, the terms for 
 
 - Openings stay in the database and are managed in the /host dashboard.
 - The area names are the team names everywhere: Strategy, Data & Analytics, and Market & Business Intelligence. The Work filters also include Finance.
-- Dark theme by default, light as an option.
+- Dark theme by default, light as an option. Updated 7 December 2026: the background is a pink/magenta gradient (dark by default, pale pink light option), replacing the background video.
 - Team titles stay as they are on the current website until the team confirms them (item 14).
 - There is no email service yet, so there is no email sign-up and no automatic reply email.
 - No domain yet: the site address comes from the NEXT_PUBLIC_SITE_URL setting.

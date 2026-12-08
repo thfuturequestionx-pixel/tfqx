@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import PageHeader from '@/components/PageHeader';
+import StepRow from '@/components/StepRow';
 import { APPLY_URL } from '@/lib/apply';
+import { STUDENT_STEPS } from '@/lib/services';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/join' },
@@ -13,8 +15,6 @@ export const metadata: Metadata = {
 // From docs/website-content.md, Join Us → Why join.
 const WHY_JOIN = ['Real cases', 'Practical skills', 'Working with other students', 'Work for your portfolio'];
 
-// From docs/website-content.md, Join Us → How it works.
-const HOW_IT_WORKS = ['Apply', 'Selection', 'Placed in a team', 'Work on a project'];
 
 const cardCls = 'rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-6 backdrop-blur-sm';
 const h2Cls = 'reveal text-2xl font-bold text-[var(--foreground)] sm:text-3xl';
@@ -72,22 +72,14 @@ export default function Join() {
         <h2 id="how-it-works" className={h2Cls}>
           How it works
         </h2>
-        <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {HOW_IT_WORKS.map((step, i) => (
-            <li
-              key={step}
-              style={{ '--d': `${(i % 4) * 8}%` } as React.CSSProperties}
-              className={`reveal ${cardCls}`}
-            >
-              <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--accent-start)]/40 bg-[var(--accent-soft)] text-sm font-semibold text-[var(--accent-start)]">
-                <span className="sr-only">Step </span>
-                {i + 1}
-              </span>
-              <h3 className="mt-5 text-lg font-semibold text-[var(--foreground)]">{step}</h3>
-            </li>
-          ))}
-        </ol>
         {/* TODO(content): how selection works, in a couple of lines (content document, item 29). Hidden until supplied. */}
+        <StepRow
+          id="route-students"
+          audience="For students"
+          steps={STUDENT_STEPS}
+          cta={{ label: 'Apply to join', href: APPLY_URL, external: true, srLabel: '(opens the application form in a new tab)' }}
+          className="reveal mt-8"
+        />
       </section>
 
       {/* TODO(content): who can apply — years, colleges (content document, item 28). Hidden until supplied. */}

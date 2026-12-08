@@ -144,7 +144,7 @@ export default function OpeningsManager({ token, onUnauthorized }: { token: stri
         </p>
       )}
       {error && (
-        <p role="alert" className="text-sm text-red-500">
+        <p role="alert" className="text-sm text-[var(--danger)]">
           {error}
         </p>
       )}
@@ -230,7 +230,7 @@ export default function OpeningsManager({ token, onUnauthorized }: { token: stri
                 <button type="button" className={ghostBtn} onClick={() => toggleStatus(o)}>
                   {o.status === 'open' ? 'Close' : 'Reopen'}
                 </button>
-                <button type="button" className={`${ghostBtn} text-red-500`} onClick={() => remove(o)}>
+                <button type="button" className={`${ghostBtn} text-[var(--danger)]`} onClick={() => remove(o)}>
                   Delete
                 </button>
               </div>
@@ -485,7 +485,7 @@ function OpeningForm({
       </div>
 
       {error && (
-        <p role="alert" className="text-sm text-red-500">
+        <p role="alert" className="text-sm text-[var(--danger)]">
           {error}
         </p>
       )}

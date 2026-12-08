@@ -1,54 +1,79 @@
 @import "tailwindcss";
 
-/* Dark theme: the default for everyone, including visitors without JavaScript.
-   The inline script in app/layout.tsx adds .light before the first paint when the
-   visitor chose light with the header toggle (saved in localStorage), so there is no
-   flash of the wrong theme. The system color-scheme setting is deliberately ignored. */
+/* Theme: a static pink/magenta diagonal gradient behind the whole site (sampled from the client's
+   LinkedIn banner). Dark is the default for everyone, including visitors without JavaScript. The
+   inline script in app/layout.tsx adds .light before the first paint when the visitor chose light
+   with the header toggle (saved in localStorage), so there is no flash of the wrong theme. The
+   system color-scheme setting is deliberately ignored.
+
+   Contrast: text that sits directly on the gradient is checked against its brightest point. The
+   reference band colour #c227c8 gave white-at-85% text only 3.8:1, so the band is drawn at
+   #a821ad (about 13% darker per channel): 4.7:1 for muted text, 6.0:1 for white. */
 :root,
 .dark {
   color-scheme: dark;
-  --danger: #f87171; /* error text: red-400, 7:1 on black */
-  --background: #000000;
-  --surface: rgba(233, 213, 255, 0.04);
-  --surface-strong: rgba(233, 213, 255, 0.08);
-  --foreground: #f3e8ff;
-  --muted: #c4b5fd;
-  --border: rgba(243, 232, 255, 0.12);
-  --accent-start: #a855f7;
-  --accent-end: #e9d5ff;
-  --accent-soft: rgba(192, 132, 252, 0.12);
-  --scrim-a: rgba(0, 0, 0, 0.75);
-  --scrim-b: rgba(0, 0, 0, 0.55);
-  --scrim-c: rgba(0, 0, 0, 0.92);
-  --video-tint: rgba(192, 132, 252, 0.12);
-  --scrim-strong: rgba(0, 0, 0, 0.92);
-  --scrim-clear: rgba(0, 0, 0, 0);
-  --panel: rgba(0, 0, 0, 0.6);
+  --page-gradient:
+    radial-gradient(ellipse 60% 55% at 0% 0%, rgba(61, 24, 55, 0.95) 0%, rgba(61, 24, 55, 0) 72%),
+    radial-gradient(ellipse 65% 60% at 100% 100%, rgba(29, 11, 35, 0.97) 0%, rgba(29, 11, 35, 0) 72%),
+    linear-gradient(
+      110deg,
+      #3e0d42 0%,
+      #66146d 16%,
+      #931d9a 32%,
+      #a821ad 48%,
+      #8e1d93 64%,
+      #6f237f 80%,
+      #55296b 100%
+    );
+  --background: #1d0820; /* deep plum: page fallback, text on primary buttons, solid chips */
+  --header: rgba(29, 8, 32, 0.82);
+  --panel: rgba(29, 8, 32, 0.6); /* translucent surface for cards, sections, footer, forms */
+  --surface: rgba(255, 255, 255, 0.07);
+  --surface-strong: rgba(255, 255, 255, 0.13);
+  --foreground: #ffffff;
+  --muted: rgba(255, 255, 255, 0.85);
+  --border: rgba(255, 255, 255, 0.18);
+  --accent-start: #ffd6f7; /* links, labels, badges; start of the primary button gradient */
+  --accent-end: #ffffff;
+  --accent-soft: rgba(29, 8, 32, 0.45);
+  --danger: #fca5a5; /* error text: red-300, 5.8:1 or better on the panels */
+  --focus-ring: #ffffff;
+  --focus-halo: #1d0820;
+  --logo-badge: #000000; /* the logo artwork has its own black background */
   --icon-sun-display: inline;
   --icon-moon-display: none;
 }
 
-/* Light theme: only when chosen with the header toggle. Declared after :root with the
-   same specificity, so it wins. */
+/* Light theme: only when chosen with the header toggle. Same diagonal structure in pale pink and
+   lilac. Declared after :root with the same specificity, so it wins. */
 .light {
   color-scheme: light;
-  --danger: #b91c1c; /* error text: red-700, 6.4:1 on white */
-  --background: #ffffff;
-  --surface: rgba(76, 29, 149, 0.04);
-  --surface-strong: rgba(76, 29, 149, 0.08);
-  --foreground: #2e1065;
-  --muted: #6b21a8;
-  --border: rgba(46, 16, 101, 0.12);
-  --accent-start: #4c1d95;
-  --accent-end: #7e22ce;
-  --accent-soft: rgba(107, 33, 168, 0.1);
-  --scrim-a: rgba(255, 255, 255, 0.75);
-  --scrim-b: rgba(255, 255, 255, 0.55);
-  --scrim-c: rgba(255, 255, 255, 0.92);
-  --video-tint: rgba(76, 29, 149, 0.12);
-  --scrim-strong: rgba(255, 255, 255, 0.92);
-  --scrim-clear: rgba(255, 255, 255, 0);
-  --panel: rgba(255, 255, 255, 0.72);
+  --page-gradient:
+    radial-gradient(ellipse 60% 55% at 0% 0%, rgba(255, 244, 251, 0.9) 0%, rgba(255, 244, 251, 0) 72%),
+    radial-gradient(ellipse 65% 60% at 100% 100%, rgba(244, 236, 252, 0.9) 0%, rgba(244, 236, 252, 0) 72%),
+    linear-gradient(
+      110deg,
+      #fde7f6 0%,
+      #f9d4f3 28%,
+      #f5c2ee 48%,
+      #f0cdf3 66%,
+      #ead7f7 100%
+    );
+  --background: #fdf2fa;
+  --header: rgba(253, 242, 250, 0.85);
+  --panel: rgba(255, 255, 255, 0.6);
+  --surface: rgba(42, 10, 46, 0.04);
+  --surface-strong: rgba(42, 10, 46, 0.08);
+  --foreground: #2a0a2e;
+  --muted: #5b1f5f;
+  --border: rgba(42, 10, 46, 0.14);
+  --accent-start: #86198f;
+  --accent-end: #a21caf;
+  --accent-soft: rgba(255, 255, 255, 0.55);
+  --danger: #b91c1c; /* error text: red-700, 5.5:1 or better on the panels */
+  --focus-ring: #2a0a2e;
+  --focus-halo: #ffffff;
+  --logo-badge: #000000;
   --icon-sun-display: none;
   --icon-moon-display: inline;
 }
@@ -68,10 +93,26 @@ body {
   font-feature-settings: 'cv11', 'ss01';
 }
 
+/* The gradient: one fixed layer behind all content. A fixed pseudo-element rather than
+   background-attachment: fixed, which is unreliable on iOS. 100lvh (the largest mobile viewport)
+   so no gap shows when the browser's address bar slides away. Static: no animation. */
+body::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  background: var(--page-gradient);
+  pointer-events: none;
+}
+
 /* Text selection tinted to the brand gradient */
 ::selection {
   background-color: var(--accent-start);
-  color: #ffffff;
+  color: var(--background);
 }
 
 /* Scrollbar (WebKit) */
@@ -89,10 +130,12 @@ body {
   background: linear-gradient(var(--accent-end), var(--accent-start));
 }
 
-/* Visible keyboard focus, kept brand-colored instead of the browser default */
+/* Visible keyboard focus on any part of the gradient: a light ring with a dark halo in the dark
+   theme (dark ring, light halo in the light theme) */
 :focus-visible {
-  outline: 2px solid var(--accent-end);
+  outline: 2px solid var(--focus-ring);
   outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--focus-halo);
 }
 
 @utility text-gradient {
@@ -122,23 +165,6 @@ body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
-  }
-}
-
-/* Background scrim: solid on the left where the text sits, fading out on the
-   right so the video stays visible in the empty half. On small screens the
-   text spans the full width, so the scrim becomes uniform. */
-.hero-scrim {
-  background: linear-gradient(
-    to right,
-    var(--scrim-strong) 0%,
-    var(--scrim-strong) 40%,
-    var(--scrim-clear) 80%
-  );
-}
-@media (max-width: 767px) {
-  .hero-scrim {
-    background: var(--scrim-strong);
   }
 }
 

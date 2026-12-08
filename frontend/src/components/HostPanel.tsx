@@ -163,7 +163,7 @@ function LoginForm({ onLogin }: { onLogin: (token: string) => void }) {
         />
       </label>
       {error && (
-        <p role="alert" className="text-sm text-red-500">
+        <p role="alert" className="text-sm text-[var(--danger)]">
           {error}
         </p>
       )}
@@ -322,7 +322,7 @@ function ProjectsTab({ token, onLogout }: { token: string; onLogout: () => void 
         </p>
       )}
       {error && (
-        <p role="alert" className="text-sm text-red-500">
+        <p role="alert" className="text-sm text-[var(--danger)]">
           {error}
         </p>
       )}
@@ -389,7 +389,7 @@ function ProjectsTab({ token, onLogout }: { token: string; onLogout: () => void 
                   >
                     Edit
                   </button>
-                  <button type="button" className={`${ghostBtn} text-red-500`} onClick={() => remove(p)}>
+                  <button type="button" className={`${ghostBtn} text-[var(--danger)]`} onClick={() => remove(p)}>
                     Delete
                   </button>
                 </div>
@@ -946,7 +946,7 @@ function ProjectForm({
       </label>
 
       {error && (
-        <p role="alert" className="text-sm text-red-500">
+        <p role="alert" className="text-sm text-[var(--danger)]">
           {error}
         </p>
       )}
