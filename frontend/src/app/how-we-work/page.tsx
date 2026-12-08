@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import PageHeader from '@/components/PageHeader';
 import StartProjectCta from '@/components/StartProjectCta';
+import StepRow from '@/components/StepRow';
 import { STEPS } from '@/lib/services';
-import { TEAMS } from '@/lib/site';
+import { START_PROJECT_HREF, TEAMS } from '@/lib/site';
 
 export const metadata: Metadata = {
   alternates: { canonical: '/how-we-work' },
@@ -13,8 +14,6 @@ export const metadata: Metadata = {
 };
 
 // The four steps come from lib/services.tsx (docs/website-content.md, Home → How we work).
-// TODO(content): for each step, what happens, what we need from you and what you get
-// (content document, item 7). Hidden until supplied.
 
 // From docs/website-content.md, How We Work → Examples of deliverables.
 const DELIVERABLES = ['A strategy deck', 'An analytical report', 'A dashboard', 'A decision framework'];
@@ -34,26 +33,21 @@ export default function HowWeWork() {
         }
       />
 
-      {/* The four steps */}
-      <section aria-labelledby="steps" className="mt-14">
-        <h2 id="steps" className={h2Cls}>
-          Four steps
+      {/* The four steps, as the startup route */}
+      <section aria-labelledby="process" className="mt-14">
+        <h2 id="process" className={h2Cls}>
+          The process
         </h2>
-        <ol className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {STEPS.map((step, i) => (
-            <li
-              key={step}
-              style={{ '--d': `${(i % 4) * 8}%` } as React.CSSProperties}
-              className={`reveal ${cardCls}`}
-            >
-              <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--accent-start)]/40 bg-[var(--accent-soft)] text-sm font-semibold text-[var(--accent-start)]">
-                <span className="sr-only">Step </span>
-                {i + 1}
-              </span>
-              <h3 className="mt-5 text-lg font-semibold text-[var(--foreground)]">{step}</h3>
-            </li>
-          ))}
-        </ol>
+        <StepRow
+          id="route-startups"
+          audience="For startups"
+          steps={STEPS}
+          cta={{ label: 'Start a project', href: START_PROJECT_HREF }}
+          className="reveal mt-8"
+          // TODO(content): per step, what happens, what we need from you and what you get (item 7).
+          // Render it here when it arrives; nothing is shown until then.
+          details={() => null}
+        />
       </section>
 
       {/* The three teams */}

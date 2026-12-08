@@ -57,5 +57,24 @@ export const SERVICES: Service[] = [
   },
 ];
 
-/** The four steps (docs/website-content.md, Home → How we work). Used by the home page and /how-we-work. */
-export const STEPS = ['Understand your needs', 'Define the scope', 'Agree the deliverables', 'Begin the project'];
+/** A step in a StepRow. `description` stays empty until the content document supplies one. */
+export type Step = { title: string; description?: string };
+
+/** The four steps for startups (docs/website-content.md, Home → How we work; How We Work).
+ * TODO(content): a one- or two-line description for each step — what happens, what we need from
+ * you and what you get (content document, item 7). Hidden until supplied. */
+export const STEPS: Step[] = [
+  { title: 'Understand your needs' },
+  { title: 'Define the scope' },
+  { title: 'Agree the deliverables' },
+  { title: 'Begin the project' },
+];
+
+/** The route for students (docs/website-content.md, Join Us → How it works).
+ * TODO(content): a line on each step, e.g. how selection works (items 28 and 29). Hidden until supplied. */
+export const STUDENT_STEPS: Step[] = [
+  { title: 'Apply' },
+  { title: 'Selection' },
+  { title: 'Placed in a team' },
+  { title: 'Work on a project' },
+];
