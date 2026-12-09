@@ -4,6 +4,7 @@ import OpeningsBrowser from '@/components/OpeningsBrowser';
 import PageHeader from '@/components/PageHeader';
 import { getOpenings, type Opening } from '@/lib/api';
 import { toTypeFilter } from '@/lib/openings';
+import { GLASS_PANEL } from '@/components/SectionHeading';
 import { OPENINGS_EMPTY_LINKS } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -77,7 +78,7 @@ export default async function OpeningsPage({ searchParams }: { searchParams: Sea
       {anyOpen && <OpeningsBrowser openings={openings} initialType={initialType} initialQuery={initialQuery} />}
 
       <div className={containerCls}>
-        <section aria-labelledby="opening-questions" className="mt-20">
+        <section aria-labelledby="opening-questions" className={`${GLASS_PANEL} mt-20`}>
           <h2 id="opening-questions" className="text-2xl font-bold text-[var(--foreground)] sm:text-3xl">
             Questions about an opening?
           </h2>

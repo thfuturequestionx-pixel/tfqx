@@ -175,6 +175,10 @@ export interface OpeningInput {
   skills: string[];
   /** e.g. "4 to 5 students" (optional, "" when not set) */
   team_size: string;
+  /** "What you would do" on the opening's page; at most 8 items of 160 characters. Empty = hidden. */
+  responsibilities: string[];
+  /** "What we look for" on the opening's page; at most 8 items of 160 characters. Empty = hidden. */
+  requirements: string[];
 }
 
 export interface Opening extends OpeningInput {

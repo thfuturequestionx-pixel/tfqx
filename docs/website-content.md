@@ -23,18 +23,21 @@ The line at the top of the homepage is the one already used on LinkedIn: "One Qu
 | Start a Project | /contact | A short form for startups |
 | Privacy, Terms, Disclaimer | /privacy, /terms, /disclaimer | Short legal pages |
 
-The menu reads: Services, How We Work, Work, Capital Forum, About, Join Us, Openings, plus a "Start a project" button. The footer repeats the links and adds LinkedIn, Instagram, one email address and the research disclaimer.
+The menu reads: Home, Services, Work, Capital Forum, Events (once there are events), About, Openings, then a "Join" link and a "Start a project" button. How We Work and Join Us are linked from the footer and from Home. The footer has the logo and one line about TFQX, LinkedIn, Instagram and a WhatsApp community (when there is one), three link columns (Our work; Join; Partner, with the email address once there is one), the copyright and the research disclaimer. A slim bar at the bottom of the screen ("Have a business question?", Start a project, Join) can be closed for the visit. (Updated 9 December 2026.)
 
 # 3. What goes on each page
 
 ## Home
 
-- Top section: the tagline, the positioning sentence and two buttons (Start a project, See our work).
+- Top section: a pill saying "Applications open" (or "Applications open soon") linking to Openings, the tagline, the positioning sentence and two buttons (Start a project, See our work). **Photos beside it, in a slideshow with captions, are hidden until supplied (lib/hero-images.ts).**
+- Logo strips "Where our people have worked" and "Worked with". **Hidden until logos and permission to show them are supplied (lib/logos.ts).**
 - Numbers: a short row of figures such as students, colleges, reports published and projects. Only numbers we can back up. Shown directly under the two hero buttons, after a thin divider: up to three large figures with a small label each, then one line saying exactly what they cover and as of when. **Hidden until at least two verified figures and that line are supplied (item 6).**
 - What we do: three cards for Strategy, Data & Analytics, and Market & Business Intelligence, one line each, linking to Services.
 - One Question. Three Teams.: a short explanation of how a project runs with the three teams.
-- Featured work: Capital Forum reports and the first startup case study.
-- Capital Forum: two lines on what it is, the latest report and a link to the page.
+- See the work before you start a project: cards with the number of reports published, projects delivered and open positions, counted from the live site and shown only above zero, with Start a project and View capability deck buttons. **The deck button is hidden until a link is supplied.**
+- Latest research: the three newest Capital Forum reports (cover, area, title, short summary, date) and "Browse the archive". Capital Forum uses a blue accent. Replaces the earlier single "latest report" block.
+- Featured work: the first startup case study (until then, projects marked "featured").
+- Upcoming events: up to two events. **Hidden until the Events page exists and has events.**
 - Two ways to get involved (replaces the short "how we work" block): a numbered row for startups with the four steps (understand your needs, define the scope, agree the deliverables, begin the project) and a Start a project button, and a numbered row for students with the Join Us route (apply, selection, placed in a team, work on a project) and an Apply to join button. **A one- or two-line description under each step is hidden until supplied (items 7, 28 and 29).**
 - Who it is for: the kind of startups we help on one side, and a note for students who want to join on the other.
 - Team: photos, names and roles.
@@ -102,6 +105,7 @@ The menu reads: Services, How We Work, Work, Capital Forum, About, Join Us, Open
 - If nothing is open, a short message saying so, with a link to the LinkedIn page and a general contact link.
 - A few common questions: who can apply, how selection works, how much time it takes.
 - New listings are added in the /host dashboard, so the page layout does not need to change.
+- Each listing is a card. Its own page has: a link back to all open positions, the team, the title and summary, a row of facts (Open to, Commitment, Term, and team size and deadline when set), "About the role", "What you would do" and "What we look for" side by side (each up to eight short points, hidden when empty), then the Apply box, or "Applications closed" with a contact line. (Added 9 December 2026.)
 
 ## Start a Project
 

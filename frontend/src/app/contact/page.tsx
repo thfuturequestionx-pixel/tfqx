@@ -4,6 +4,7 @@ import ContactForm from '@/components/ContactForm';
 import PageHeader from '@/components/PageHeader';
 import { InstagramIcon, LinkedInIcon } from '@/components/SocialIcons';
 import type { EnquiryType } from '@/lib/api';
+import { GLASS_PANEL } from '@/components/SectionHeading';
 import { CONTACT_EMAIL, SOCIAL_LINKS } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -103,11 +104,11 @@ export default async function Contact({ searchParams }: { searchParams: SearchPa
           (content document, Start a Project; items 8 and 17). Hidden until supplied. Do not state a
           response time until the team confirms one. */}
 
-      <section aria-labelledby="direct-contact" className="mt-16">
+      <section aria-labelledby="direct-contact" className={`${GLASS_PANEL} mt-16`}>
         <h2 id="direct-contact" className="text-xl font-bold text-[var(--foreground)] sm:text-2xl">
           Direct contact
         </h2>
-        <div className="reveal mt-4 flex flex-wrap gap-3">
+        <div className="mt-4 flex flex-wrap gap-3">
           {/* TODO(content): one official email address (content document, item 16). Hidden until set in lib/site.ts. */}
           {CONTACT_EMAIL && (
             <a href={`mailto:${CONTACT_EMAIL}`} className={socialCls}>

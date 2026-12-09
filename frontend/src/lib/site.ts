@@ -13,16 +13,27 @@ export const SITE_DESCRIPTION =
 
 export type NavLink = { label: string; href: string };
 
-/** Main menu, in the order set by the content document. */
+/**
+ * Main menu (centre of the header). "Events" is listed only while a published event exists
+ * (see lib/events.ts); How We Work and Join Us live in the footer and are linked from Home.
+ */
 export const NAV_LINKS: NavLink[] = [
+  { label: 'Home', href: '/' },
   { label: 'Services', href: '/services' },
-  { label: 'How We Work', href: '/how-we-work' },
   { label: 'Work', href: '/work' },
   { label: 'Capital Forum', href: '/capital-forum' },
+  { label: 'Events', href: '/events' },
   { label: 'About', href: '/about' },
-  { label: 'Join Us', href: '/join' },
   { label: 'Openings', href: '/openings' },
 ];
+
+export const EVENTS_HREF = '/events';
+
+/** The menu with "Events" left out until there is a published event. */
+export const navLinks = (showEvents: boolean) => NAV_LINKS.filter((l) => showEvents || l.href !== EVENTS_HREF);
+
+/** Text link beside the "Start a project" button in the header, and the second button of the sticky bar. */
+export const JOIN_LINK: NavLink = { label: 'Join', href: '/join' };
 
 export const START_PROJECT_HREF = '/contact?for=company';
 
@@ -37,14 +48,24 @@ export const SOCIAL_LINKS = {
   instagram: 'https://www.instagram.com/thefuturequestionx',
 } as const;
 
+// TODO(content): the link to the TFQX WhatsApp community, if there is one. The footer icon is
+// hidden while this is null.
+export const WHATSAPP_URL: string | null = null;
+
+// TODO(content): a link to the TFQX capability deck (a PDF or a shared file). The "View capability
+// deck" button on Home is hidden while this is null.
+export const CAPABILITY_DECK_URL: string | null = null;
+
 // TODO(content): one official TFQX email address (content document, item 16).
 // The footer hides the email block while this is null.
 export const CONTACT_EMAIL: string | null = null;
 
 /** Public routes in the plan (docs/website-content.md, section 2), for the sitemap. */
 export const PUBLIC_ROUTES = [
-  '/',
-  ...NAV_LINKS.map((l) => l.href),
+  // Events joins the sitemap with the Events feature
+  ...navLinks(false).map((l) => l.href),
+  '/how-we-work',
+  '/join',
   '/contact',
   ...LEGAL_LINKS.map((l) => l.href),
 ];
@@ -57,3 +78,34 @@ export const OPENINGS_EMPTY_LINKS: { linkedin: string | null; contact: string | 
   linkedin: SOCIAL_LINKS.linkedin,
   contact: '/contact',
 };
+
+/** Footer link columns. "Events" is dropped from "Our work" until there is a published event. */
+export const FOOTER_COLUMNS: { title: string; links: NavLink[] }[] = [
+  {
+    title: 'Our work',
+    links: [
+      { label: 'Services', href: '/services' },
+      { label: 'Work', href: '/work' },
+      { label: 'Capital Forum', href: '/capital-forum' },
+      { label: 'Events', href: EVENTS_HREF },
+    ],
+  },
+  {
+    title: 'Join',
+    links: [
+      { label: 'Openings', href: '/openings' },
+      { label: 'Join Us', href: '/join' },
+      { label: 'How We Work', href: '/how-we-work' },
+    ],
+  },
+  {
+    title: 'Partner',
+    links: [
+      { label: 'Start a project', href: START_PROJECT_HREF },
+      { label: 'About', href: '/about' },
+    ],
+  },
+];
+
+/** The short line on the left of the sticky bottom bar (from the closing band in the content document). */
+export const STICKY_BAR_LINE = 'Have a business question?';

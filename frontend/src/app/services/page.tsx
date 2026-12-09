@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import PageHeader from '@/components/PageHeader';
 import StartProjectCta from '@/components/StartProjectCta';
 import { SERVICES } from '@/lib/services';
+import SectionHeading from '@/components/SectionHeading';
 import { SITE_DESCRIPTION } from '@/lib/site';
 
 export const metadata: Metadata = {
@@ -55,9 +56,7 @@ export default function Services() {
       </p>
 
       <section aria-labelledby="not-offered" className="mt-20">
-        <h2 id="not-offered" className="text-2xl font-bold text-[var(--foreground)] sm:text-3xl">
-          What we do not do
-        </h2>
+        <SectionHeading id="not-offered" eyebrow="Scope" title="What we do not do" />
         <ul className="reveal mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {NOT_OFFERED.map((item) => (
             <li

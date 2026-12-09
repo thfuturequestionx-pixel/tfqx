@@ -4,6 +4,8 @@ import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import RevealObserver from '@/components/RevealObserver';
+import StickyBar from '@/components/StickyBar';
+import { hasPublishedEvents } from '@/lib/events';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
 
 const inter = Inter({ subsets: ['latin'] });
@@ -24,15 +26,17 @@ export const metadata: Metadata = {
 /**
  * Runs before the first paint. Dark is the default (see globals.css); this only switches to
  * light when the visitor chose it earlier with the header toggle. Keep the storage key in step
- * with THEME_STORAGE_KEY in components/Header.tsx.
+ * with THEME_STORAGE_KEY in components/Header.tsx. It also hides the sticky bottom bar when the
+ * visitor closed it earlier in this browser session (BAR_STORAGE_KEY in components/StickyBar.tsx).
  */
-const themeScript = `try{if(localStorage.getItem('tfqx-theme')==='light'){document.documentElement.classList.add('light')}}catch(e){}`;
+const themeScript = `try{var d=document.documentElement;if(localStorage.getItem('tfqx-theme')==='light'){d.classList.add('light')}if(sessionStorage.getItem('tfqx-bar-dismissed')==='1'){d.classList.add('bar-dismissed')}}catch(e){}`;
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const showEvents = await hasPublishedEvents();
   return (
     // suppressHydrationWarning: the theme script may add a class before React hydrates
     <html lang="en" suppressHydrationWarning>
@@ -41,9 +45,14 @@ export default function RootLayout({
       </head>
       <body className={`${inter.className} ${playfair.variable} relative min-h-screen antialiased`}>
         <div className="relative z-10 flex min-h-screen flex-col">
-          <Header />
-          <main className="flex-1">{children}</main>
-          <Footer />
+          <Header showEvents={showEvents} />
+          {/* tabIndex -1: focus lands here when the sticky bar is closed */}
+          <main id="main" tabIndex={-1} className="flex-1 outline-none">
+            {children}
+          </main>
+          <Footer showEvents={showEvents} />
+          {/* Inside the same stacking layer as the header, so the open mobile menu (z-40) covers the bar (z-30) */}
+          <StickyBar />
         </div>
         <RevealObserver />
       </body>

@@ -39,7 +39,18 @@ const toInput = (o: OpeningWithCounts): OpeningInput => ({
   deadline: o.deadline,
   skills: o.skills,
   team_size: o.team_size,
+  responsibilities: o.responsibilities ?? [],
+  requirements: o.requirements ?? [],
 });
+
+/** One list item per line; blank lines dropped. The API allows at most 8 items of 160 characters. */
+const LIST_MAX_ITEMS = 8;
+const LIST_MAX_CHARS = 160;
+const toLines = (text: string) =>
+  text
+    .split('\n')
+    .map((x) => x.trim())
+    .filter(Boolean);
 
 const KIND_LABEL: Record<OpeningKind, string> = { project: 'Project opening', role: 'Role' };
 
@@ -274,6 +285,8 @@ function OpeningForm({
     deadline: initial?.deadline ?? '',
     skills: (initial?.skills ?? []).join(', '),
     teamSize: initial?.team_size ?? '',
+    responsibilities: (initial?.responsibilities ?? []).join('\n'),
+    requirements: (initial?.requirements ?? []).join('\n'),
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -282,6 +295,17 @@ function OpeningForm({
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    // Check the lists here, so the message names the field instead of a generic API error
+    for (const [label, text] of [
+      ['What you would do', f.responsibilities],
+      ['What we look for', f.requirements],
+    ] as const) {
+      const lines = toLines(text);
+      if (lines.length > LIST_MAX_ITEMS || lines.some((l) => l.length > LIST_MAX_CHARS)) {
+        setError(`"${label}" can have at most ${LIST_MAX_ITEMS} lines of ${LIST_MAX_CHARS} characters each.`);
+        return;
+      }
+    }
     setBusy(true);
     setError('');
     const input: OpeningInput = {
@@ -302,6 +326,8 @@ function OpeningForm({
         .map((x) => x.trim())
         .filter(Boolean),
       team_size: f.teamSize.trim(),
+      responsibilities: toLines(f.responsibilities),
+      requirements: toLines(f.requirements),
     };
     try {
       await onSaved(await saveOpening(token, input, initial?.id));
@@ -398,7 +424,7 @@ function OpeningForm({
         </label>
 
         <label className={`${labelCls} sm:col-span-2`}>
-          What the role involves
+          About the role
           <textarea
             className={inputCls}
             rows={6}
@@ -407,6 +433,27 @@ function OpeningForm({
             maxLength={5000}
           />
           <span className={hintCls}>Optional. Shown on the role&apos;s own page. Line breaks are kept.</span>
+        </label>
+
+        <label className={labelCls}>
+          What you would do
+          <textarea
+            className={inputCls}
+            rows={5}
+            value={f.responsibilities}
+            onChange={(e) => set('responsibilities', e.target.value)}
+          />
+          <span className={hintCls}>Optional. One point per line; up to 8 lines of 160 characters. Hidden when empty.</span>
+        </label>
+        <label className={labelCls}>
+          What we look for
+          <textarea
+            className={inputCls}
+            rows={5}
+            value={f.requirements}
+            onChange={(e) => set('requirements', e.target.value)}
+          />
+          <span className={hintCls}>Optional. One point per line; up to 8 lines of 160 characters. Hidden when empty.</span>
         </label>
 
         <label className={labelCls}>

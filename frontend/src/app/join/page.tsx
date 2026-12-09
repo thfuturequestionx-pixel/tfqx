@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import PageHeader from '@/components/PageHeader';
+import SectionHeading, { GLASS_PANEL } from '@/components/SectionHeading';
 import StepRow from '@/components/StepRow';
 import { APPLY_URL } from '@/lib/apply';
 import { STUDENT_STEPS } from '@/lib/services';
@@ -17,7 +18,6 @@ const WHY_JOIN = ['Real cases', 'Practical skills', 'Working with other students
 
 
 const cardCls = 'rounded-2xl border border-[var(--border)] glass p-6';
-const h2Cls = 'text-2xl font-bold text-[var(--foreground)] sm:text-3xl';
 
 export default function Join() {
   return (
@@ -52,9 +52,7 @@ export default function Join() {
       </div>
 
       <section aria-labelledby="why-join" className="mt-20">
-        <h2 id="why-join" className={h2Cls}>
-          Why join
-        </h2>
+        <SectionHeading id="why-join" eyebrow="For students" title="Why join" />
         <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {WHY_JOIN.map((item) => (
             <li
@@ -68,23 +66,22 @@ export default function Join() {
       </section>
 
       <section aria-labelledby="how-it-works" className="mt-20">
-        <h2 id="how-it-works" className={h2Cls}>
-          How it works
-        </h2>
+        <SectionHeading id="how-it-works" eyebrow="Process" title="How it works" />
         {/* TODO(content): how selection works, in a couple of lines (content document, item 29). Hidden until supplied. */}
-        <StepRow
-          id="route-students"
-          audience="For students"
-          steps={STUDENT_STEPS}
-          cta={{ label: 'Apply to join', href: APPLY_URL, external: true, srLabel: '(opens the application form in a new tab)' }}
-          className="reveal mt-8"
-        />
+        <div className={`${GLASS_PANEL} mt-8`}>
+          <StepRow
+            id="route-students"
+            audience="For students"
+            steps={STUDENT_STEPS}
+            cta={{ label: 'Apply to join', href: APPLY_URL, external: true, srLabel: '(opens the application form in a new tab)' }}
+          />
+        </div>
       </section>
 
       {/* TODO(content): who can apply — years, colleges (content document, item 28). Hidden until supplied. */}
       {/* TODO(content): common questions from students (content document, item 30). Hidden until supplied. */}
 
-      <div className="reveal mt-20 rounded-3xl border border-[var(--border)] glass p-8 sm:p-10">
+      <div className={`${GLASS_PANEL} mt-20`}>
         <h2 className="text-xl font-bold text-[var(--foreground)] sm:text-2xl">See what is open right now</h2>
         <Link
           href="/openings"

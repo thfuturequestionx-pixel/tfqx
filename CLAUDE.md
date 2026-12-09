@@ -12,7 +12,10 @@ Source of truth: docs/website-content.md (the approved content document).
 - Audience: startups and companies first. Students are secondary (Join Us, Openings).
 - Positioning: label "Strategy & Analytics Lab". Sentence: "TFQX is an organisation that helps startups answer real business questions through strategy, data and market intelligence." Default title "TFQX | Strategy & Analytics Lab". Never describe TFQX as "student-led", "student-run" or an "informal group"; work is "delivered by our teams". Students are still the audience for Join Us and Openings.
 - Tagline: "One Question. Three Teams. One Project. One Final Answer."
-- Menu: Services, How We Work, Work, Capital Forum, About, Join Us, Openings, plus a "Start a project" button.
+- Menu (since 9 December 2026, layout modelled on ifsaramjas.com, structure only): logo left; centre links Home, Services, Work, Capital Forum, Events (only once a published event exists, see lib/events.ts), About, Openings; right a "Join" text link and the "Start a project" button. How We Work and Join Us are in the footer and linked from Home.
+- Footer: logo, one-line description, LinkedIn, Instagram, WhatsApp (only when WHATSAPP_URL is set); columns "Our work", "Join", "Partner"; copyright, legal links, disclaimer.
+- Sticky bottom bar (components/StickyBar.tsx): "Start a project" and "Join", closable for the browser session, hidden on /contact, /host and the 404 page.
+- Home order: hero (status pill, photo carousel from lib/hero-images.ts), logo strips (lib/logos.ts), the three teams, two ways to get involved, "See the work before you start a project" (live counts, CAPABILITY_DECK_URL), latest research, featured work, team, upcoming events, closing band. Every data-driven section hides itself when empty.
 - Always write the name as "TFQX".
 - Student applications stay on the Google Form (lib/apply.ts, later a per-opening apply_url). Leave the unused built-in applications backend alone.
 
@@ -32,7 +35,8 @@ Source of truth: docs/website-content.md (the approved content document).
 - Keep the current look (design system, globals.css):
   - Base: near-black #050505 (dark, the default) or white (light), with one fixed, static layer of soft pink glows (`--glows`) behind the content. No images, no animation.
   - Pink scale `--pink-50` to `--pink-900` (deep #a821ad = 700, link #ffd6f7 = 200, pale #f5c2ee = 300 and #fde7f6 = 100).
-  - Glass: `.glass` for blocks, cards and panels; `.glass-strong` for the header, footer, openings band and closing band; `.glass-field` for form fields and chips (no second blur). Each has a fallback fill without backdrop-filter.
+  - Capital Forum research uses the blue accent `--research` / `--research-soft` (both themes); everything else stays pink.
+  - Glass: `.glass` for blocks, cards and panels (`GLASS_PANEL` and `SectionHeading` in components/SectionHeading.tsx); `.glass-strong` for the header, footer, sticky bar, openings band, apply box and closing band; `.glass-field` for form fields and chips (no second blur). Each has a fallback fill without backdrop-filter.
   - Type: Playfair Display (serif, 400-600) for h1/h2 via `--font-display`; Inter for body and UI; `.eyebrow` for small uppercase labels above headings.
   - Motion: add `reveal` to blocks (cards, panels, step rows, grouped lists; not to single text lines). `components/RevealObserver.tsx` (one IntersectionObserver, in the layout) slides them in from alternate sides and back out when they leave the view. Hidden states only apply after JS adds `.reveal-on`; none under prefers-reduced-motion; a block containing focus is never hidden. Never mark the header, footer or anything sticky.
   - Use the theme variables and these classes; never hard-code colours. Text must pass WCAG AA over the glows in both themes.

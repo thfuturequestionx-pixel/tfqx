@@ -4,6 +4,7 @@ import ClosingCta from '@/components/ClosingCta';
 import TeamAvatar from '@/components/TeamAvatar';
 import { TEAM } from '@/lib/team';
 import { SITE_DESCRIPTION, TEAMS } from '@/lib/site';
+import SectionHeading from '@/components/SectionHeading';
 import { LinkedInIcon } from '@/components/SocialIcons';
 
 export const metadata: Metadata = {
@@ -38,9 +39,7 @@ export default function About() {
 
     {/* How we're organised */}
     <section aria-labelledby="organised" className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
-      <h2 id="organised" className="text-2xl font-bold text-[var(--foreground)] sm:text-3xl">
-        How we&apos;re organised
-      </h2>
+      <SectionHeading id="organised" eyebrow="Teams" title={<>How we&apos;re organised</>} />
       <p className="mt-3 max-w-2xl text-[var(--muted)]">
         TFQX works in three teams. Most projects use all three.
       </p>
@@ -58,9 +57,7 @@ export default function About() {
 
     {/* How we approach work */}
     <section aria-labelledby="approach" className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
-      <h2 id="approach" className="text-2xl font-bold text-[var(--foreground)] sm:text-3xl">
-        How we approach work
-      </h2>
+      <SectionHeading id="approach" eyebrow="Approach" title="How we approach work" />
       <ol className="mt-8 grid gap-6 sm:grid-cols-3">
         {APPROACH.map((item, i) => (
           <li
@@ -77,8 +74,8 @@ export default function About() {
     </section>
 
     {/* Team */}
-    <section className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
-      <h2 className="text-2xl font-bold text-[var(--foreground)] sm:text-3xl">Meet the team</h2>
+    <section aria-labelledby="meet-team" className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
+      <SectionHeading id="meet-team" eyebrow="People" title="Meet the team" />
       <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
         {TEAM.map((member) => (
           <div
@@ -98,7 +95,7 @@ export default function About() {
               href={member.linkedin}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`${member.name} on LinkedIn`}
+              aria-label={`${member.name} on LinkedIn (opens in a new tab)`}
               className="mt-5 inline-flex items-center gap-2 rounded-full border border-[var(--border)] px-3 py-1.5 text-xs font-medium text-[var(--accent-start)] transition-colors hover:border-[var(--accent-start)]/40"
             >
               <LinkedInIcon />

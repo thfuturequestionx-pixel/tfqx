@@ -78,7 +78,13 @@ export default async function WorkPage({ searchParams }: { searchParams: SearchP
           (startup project or TFQX research), which needs that data first. */}
 
       {chips.length > 0 && (
-        <nav aria-label="Filter by category" className="mt-12 flex flex-wrap gap-2">
+        <nav
+          aria-label="Filter by category"
+          className="glass mt-12 flex flex-wrap items-center gap-2 rounded-2xl border border-[var(--border)] p-4"
+        >
+          <span aria-hidden="true" className="mr-1 text-sm font-medium text-[var(--foreground)]">
+            Filter by
+          </span>
           <Link href={listHref(undefined)} aria-current={!category ? 'page' : undefined} className={chip(!category)}>
             All
           </Link>

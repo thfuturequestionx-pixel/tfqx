@@ -142,7 +142,7 @@ export default function OpeningsBrowser({
 
         <h2 className="sr-only">Open positions</h2>
         {visible.length === 0 ? (
-          <div className="mt-10 border-t border-[var(--border)] py-12 text-center">
+          <div className="glass mt-10 rounded-2xl border border-[var(--border)] px-6 py-12 text-center">
             <p className="font-medium text-[var(--foreground)]">No openings match your search.</p>
             <button
               type="button"
@@ -153,11 +153,12 @@ export default function OpeningsBrowser({
             </button>
           </div>
         ) : (
-          <ul className="mt-10 divide-y divide-[var(--border)] border-y border-[var(--border)]">
+          // Each opening is its own glass card; the inner spacing matches the earlier divided rows
+          <ul className="mt-10 space-y-6">
             {visible.map((o) => {
               const note = deadlineNote(o);
               return (
-                <li key={o.id} className="reveal py-8 sm:py-10">
+                <li key={o.id} className="reveal glass rounded-2xl border border-[var(--border)] px-6 py-8 sm:px-10 sm:py-10">
                   <p className="text-xs font-semibold uppercase tracking-wide text-[var(--accent-start)]">
                     {o.group || OPENING_KIND_LABEL[o.kind]}
                   </p>

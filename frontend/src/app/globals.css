@@ -34,6 +34,9 @@
   --accent-end: #ffffff;
   --accent-soft: rgba(168, 33, 173, 0.22); /* small tinted pills */
   --danger: #fca5a5; /* error text: red-300 */
+  /* Capital Forum research accent (blue): tags, dates and links on report cards */
+  --research: #93c5fd; /* blue-300 */
+  --research-soft: rgba(96, 165, 250, 0.16);
   --focus-ring: #ffffff;
   --focus-halo: #050505;
   --logo-badge: #000000; /* the logo artwork has its own black background */
@@ -72,6 +75,8 @@
   --accent-end: #a21caf;
   --accent-soft: rgba(245, 194, 238, 0.45);
   --danger: #b91c1c; /* error text: red-700 */
+  --research: #1d4ed8; /* blue-700 */
+  --research-soft: rgba(191, 219, 254, 0.55);
   --focus-ring: #2a0a2e;
   --focus-halo: #ffffff;
   --logo-badge: #000000;
@@ -288,5 +293,57 @@ h2:not(.eyebrow) {
   .reveal-on .reveal:not(.is-visible):not(:focus-within) {
     opacity: 0;
     transform: translateX(var(--reveal-x));
+  }
+}
+
+/* ---------- Sticky bottom bar (components/StickyBar.tsx) ----------
+   Fixed to the bottom, below the header (z-40) so the open mobile menu covers it. The page gets
+   the same bottom padding, so the bar never covers content or the footer. Hidden after the visitor
+   closes it (html.bar-dismissed, set before first paint from sessionStorage) and on pages that
+   carry data-no-sticky-bar (the 404 page). */
+:root {
+  --bar-h: 3.5rem;
+}
+@media (min-width: 640px) {
+  :root {
+    --bar-h: 4rem;
+  }
+}
+.sticky-bar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 30;
+  height: calc(var(--bar-h) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+body:has(.sticky-bar) {
+  padding-bottom: calc(var(--bar-h) + env(safe-area-inset-bottom, 0px));
+}
+/* Keyboard focus and in-page jumps never land under the sticky header (4rem) or the bar */
+html {
+  scroll-padding-top: 5rem;
+}
+html:has(.sticky-bar) {
+  scroll-padding-bottom: calc(var(--bar-h) + env(safe-area-inset-bottom, 0px) + 1rem);
+}
+html.bar-dismissed,
+html:has([data-no-sticky-bar]) {
+  scroll-padding-bottom: 0;
+}
+html.bar-dismissed .sticky-bar,
+body:has([data-no-sticky-bar]) .sticky-bar {
+  display: none;
+}
+html.bar-dismissed body,
+body:has([data-no-sticky-bar]) {
+  padding-bottom: 0;
+}
+@media print {
+  .sticky-bar {
+    display: none;
+  }
+  body {
+    padding-bottom: 0 !important;
   }
 }

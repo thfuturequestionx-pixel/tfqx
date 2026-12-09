@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import PageHeader from '@/components/PageHeader';
 import StartProjectCta from '@/components/StartProjectCta';
+import SectionHeading, { GLASS_PANEL } from '@/components/SectionHeading';
 import StepRow from '@/components/StepRow';
 import { STEPS } from '@/lib/services';
 import { START_PROJECT_HREF, TEAMS } from '@/lib/site';
@@ -19,7 +20,6 @@ export const metadata: Metadata = {
 const DELIVERABLES = ['A strategy deck', 'An analytical report', 'A dashboard', 'A decision framework'];
 
 const cardCls = 'rounded-2xl border border-[var(--border)] glass p-6';
-const h2Cls = 'text-2xl font-bold text-[var(--foreground)] sm:text-3xl';
 
 export default function HowWeWork() {
   return (
@@ -35,26 +35,23 @@ export default function HowWeWork() {
 
       {/* The four steps, as the startup route */}
       <section aria-labelledby="process" className="mt-14">
-        <h2 id="process" className={h2Cls}>
-          The process
-        </h2>
-        <StepRow
-          id="route-startups"
-          audience="For startups"
-          steps={STEPS}
-          cta={{ label: 'Start a project', href: START_PROJECT_HREF }}
-          className="reveal mt-8"
-          // TODO(content): per step, what happens, what we need from you and what you get (item 7).
-          // Render it here when it arrives; nothing is shown until then.
-          details={() => null}
-        />
+        <SectionHeading id="process" eyebrow="Process" title="The process" />
+        <div className={`${GLASS_PANEL} mt-8`}>
+          <StepRow
+            id="route-startups"
+            audience="For startups"
+            steps={STEPS}
+            cta={{ label: 'Start a project', href: START_PROJECT_HREF }}
+            // TODO(content): per step, what happens, what we need from you and what you get (item 7).
+            // Render it here when it arrives; nothing is shown until then.
+            details={() => null}
+          />
+        </div>
       </section>
 
       {/* The three teams */}
       <section aria-labelledby="teams" className="mt-20">
-        <h2 id="teams" className={h2Cls}>
-          The three teams
-        </h2>
+        <SectionHeading id="teams" eyebrow="Teams" title="The three teams" />
         {/* TODO(content): who is on a project team and how the work is checked before it is
             delivered (content document, How We Work; items 1 and 7). Hidden until supplied. */}
         <ul className="mt-8 grid gap-6 sm:grid-cols-3">
@@ -81,9 +78,7 @@ export default function HowWeWork() {
 
       {/* Examples of deliverables */}
       <section aria-labelledby="deliverables" className="mt-20">
-        <h2 id="deliverables" className={h2Cls}>
-          Examples of deliverables
-        </h2>
+        <SectionHeading id="deliverables" eyebrow="Deliverables" title="Examples of deliverables" />
         <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {DELIVERABLES.map((item) => (
             <li
