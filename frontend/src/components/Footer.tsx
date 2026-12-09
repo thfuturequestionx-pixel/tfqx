@@ -87,8 +87,10 @@ export default function Footer({ showEvents = false }: { showEvents?: boolean })
                 {/* TODO(content): one official TFQX email address (content document, item 16). Hidden until set in lib/site.ts. */}
                 {col.title === 'Partner' && CONTACT_EMAIL && (
                   <li>
-                    <a href={`mailto:${CONTACT_EMAIL}`} className={`${linkCls} break-all`}>
-                      {CONTACT_EMAIL}
+                    <a href={`mailto:${CONTACT_EMAIL}`} className={linkCls}>
+                      {/* On narrow columns the address may wrap, but only after the @ */}
+                      {CONTACT_EMAIL.split('@')[0]}@<wbr />
+                      {CONTACT_EMAIL.split('@')[1]}
                     </a>
                   </li>
                 )}

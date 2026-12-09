@@ -72,13 +72,19 @@ The menu reads: Home, Services, Work, Capital Forum, Events (once there are even
 
 ## Capital Forum
 
-- What it is: TFQX's initiative for finance, investment and corporate strategy research.
-- The Unseen Capital: the venture capital research series, with the latest report, its summary, author, date and a PDF download.
-- Report library: each report with the firm covered, a short summary, author, date and PDF. It starts with the a16z report and the corrected YourNest report.
-- How we research: sources are labelled, third-party estimates and TFQX analysis are marked, and corrections are published.
-- Contributors credited by name.
-- A link to the LinkedIn page.
-- A disclaimer that the reports are educational research and not investment advice.
+Updated 9 December 2026 from the client's Capital Forum deck. The page text lives in `frontend/src/lib/capital-forum.ts`, word for word from the deck. The deck is a plan, so the page keeps its future tense ("will publish", "proposed", "intend to explore") and never says anything has been published, held or won. Collaborators are "college societies and student organisations".
+
+- Look: the deck's navy with violet-blue circles, DM Sans for text and Bodoni Moda for headings (standing in for the deck's Roxborough CF, which needs a web licence). The same in day and night mode; the site header and footer stay pink.
+- Hero: "An initiative by The Future Question Xplained", Capital Forum, the tagline "Perspectives that inform. Insights that shape the future.", the TFQX logo and an "Initiative in progress" chip, then links to each section.
+- About Capital Forum (five paragraphs and a pull line), with an "At a glance" box: status, monthly edition (planned), annual magazine, research vertical.
+- The Unseen Capital: "Beyond the headlines. Into the analysis.", and six proposed research questions.
+- The Capital Forum Monthly: the five planned sections and the annual magazine.
+- Collaborate ("Be part of Capital Forum"): contributions from students, collaborations with college societies and student organisations, the five-part collaboration framework, and a "Get in touch" button.
+- Reports: the archive with search and an area filter. Until the first edition exists it shows "The first edition has not been published yet. Reports will appear here once they are." Each report keeps its own page with summary, contributors, date and PDF.
+- Important information: the research disclaimer with a link to the Disclaimer page.
+- Contact ("The conversation starts here"): the email address, Instagram and LinkedIn.
+- **"Our work so far" is hidden until past events, competitions or editions are supplied (item 33).**
+- How we research: sources are labelled, third-party estimates and TFQX analysis are marked, and corrections are published. **Hidden until the wording is approved (items 12 and 13).**
 
 ## About
 
@@ -161,7 +167,7 @@ Please fill in an owner for each item. We will leave a section out rather than w
 | 13 | Research method, sourcing and corrections wording, and the research disclaimer | Capital Forum, legal pages | |
 | 14 | Final core team list and titles (the website shows four people; the deck says Co-Founder where the website says Founding Member) | About, Home | |
 | 15 | Photo, short bio and LinkedIn link for each team member | About | |
-| 16 | One official email address (the last slide of the deck has a typo in it) and whether to publish a phone number | Contact, footer | |
+| 16 | One official email address and whether to publish a phone number. **Answered by the Capital Forum deck: thfuturequestionx@gmail.com, now on the site; the team is confirming it (check the spelling: "thfuture", not "thefuture").** | Contact, footer, Capital Forum | |
 | 17 | How quickly we reply, and who checks the form inbox | Contact | |
 | 18 | Confirm the social media links | Header, footer | |
 | 19 | Domain name and DNS access, or a decision to buy one | Launch | |
@@ -183,3 +189,6 @@ Please fill in an owner for each item. We will leave a section out rather than w
 | 30 | The questions founders and students ask most often | Common questions | |
 | 31 | Where form messages should go, and any analytics preference | Forms | |
 | 32 | Who approves content changes after launch | Upkeep | |
+| 33 | Past Capital Forum events, competitions or editions, if any (for a future "Our work so far" section) | Capital Forum | |
+| 34 | The date of the first Capital Forum edition | Capital Forum | |
+| 35 | A web licence for Roxborough CF, if the exact deck font is wanted (Bodoni Moda stands in until then) | Capital Forum | |

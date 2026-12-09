@@ -21,6 +21,19 @@
   --pink-700: #a821ad;
   --pink-800: #86198f;
   --pink-900: #5b1f5f;
+  /* Capital Forum blue scale, anchored to the deck: 900 #011548 and 800 #062178 (navy), 700
+     #2236d5, 600 #3b48ef, the violet circle-edge highlight, and pale tints for labels and links */
+  --cf-50: #f1f3ff;
+  --cf-100: #e3e7ff;
+  --cf-200: #cdd4ff;
+  --cf-300: #b9c3ff;
+  --cf-400: #8b97fb;
+  --cf-500: #5f6cf5;
+  --cf-600: #3b48ef;
+  --cf-700: #2236d5;
+  --cf-800: #062178;
+  --cf-900: #011548;
+  --cf-violet: #7b4dff;
 }
 
 :root,
@@ -35,8 +48,8 @@
   --accent-soft: rgba(168, 33, 173, 0.22); /* small tinted pills */
   --danger: #fca5a5; /* error text: red-300 */
   /* Capital Forum research accent (blue): tags, dates and links on report cards */
-  --research: #93c5fd; /* blue-300 */
-  --research-soft: rgba(96, 165, 250, 0.16);
+  --research: var(--cf-300);
+  --research-soft: rgba(59, 72, 239, 0.2);
   --focus-ring: #ffffff;
   --focus-halo: #050505;
   --logo-badge: #000000; /* the logo artwork has its own black background */
@@ -75,8 +88,8 @@
   --accent-end: #a21caf;
   --accent-soft: rgba(245, 194, 238, 0.45);
   --danger: #b91c1c; /* error text: red-700 */
-  --research: #1d4ed8; /* blue-700 */
-  --research-soft: rgba(191, 219, 254, 0.55);
+  --research: var(--cf-700);
+  --research-soft: rgba(185, 195, 255, 0.45);
   --focus-ring: #2a0a2e;
   --focus-halo: #ffffff;
   --logo-badge: #000000;
@@ -346,4 +359,95 @@ body:has([data-no-sticky-bar]) {
   body {
     padding-bottom: 0 !important;
   }
+}
+
+/* ---------- Capital Forum (app/capital-forum/layout.tsx wraps its pages in .cf-theme) ----------
+   The deck's navy look, the same in day and night mode. The header, footer and sticky bar sit
+   outside .cf-theme and stay pink. Fonts: DM Sans (--font-cf-body) and Bodoni Moda
+   (--font-cf-display, standing in for the deck's licensed Roxborough CF), loaded by that layout
+   only. */
+.cf-theme {
+  color-scheme: dark;
+  --background: var(--cf-900);
+  --foreground: #ffffff;
+  --muted: #d5dbff;
+  --border: rgba(185, 195, 255, 0.28);
+  --accent-start: var(--cf-200); /* eyebrows, labels, links */
+  --accent-end: var(--cf-violet);
+  --accent-soft: rgba(59, 72, 239, 0.28);
+  --danger: #fca5a5;
+  --research: var(--cf-200);
+  --research-soft: rgba(59, 72, 239, 0.28);
+  --focus-ring: #ffffff;
+  --focus-halo: var(--cf-900);
+  --glass-fill: rgba(255, 255, 255, 0.08);
+  --glass-fill-strong: rgba(1, 21, 72, 0.78);
+  --glass-fallback: rgba(14, 33, 98, 0.96);
+  --glass-fallback-strong: rgba(1, 21, 72, 0.97);
+  --glass-border: rgba(185, 195, 255, 0.3);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --glass-shadow: 0 18px 40px -22px rgba(2, 8, 40, 0.8);
+  --field-fill: rgba(255, 255, 255, 0.07);
+  color: var(--foreground);
+  font-family: var(--font-cf-body), 'DM Sans', system-ui, sans-serif;
+}
+
+/* Navy page, darker in the middle and lighter at the top and bottom edges, with a violet-blue
+   circle top-left and bottom-right, each with a thin concentric ring (the cover slide). One fixed,
+   static layer: it replaces the pink glows on these pages. */
+:root {
+  --cf-backdrop:
+    radial-gradient(circle at 6% 4%, transparent 0 calc(min(34vmax, 30rem) - 1px), rgba(185, 195, 255, 0.34) min(34vmax, 30rem), transparent calc(min(34vmax, 30rem) + 1.5px)),
+    radial-gradient(circle min(28vmax, 25rem) at 6% 4%, rgba(59, 72, 239, 0.4) 0%, rgba(80, 70, 245, 0.38) 80%, rgba(123, 77, 255, 0.56) 97%, transparent 100%),
+    radial-gradient(circle at 96% 98%, transparent 0 calc(min(30vmax, 27rem) - 1px), rgba(185, 195, 255, 0.3) min(30vmax, 27rem), transparent calc(min(30vmax, 27rem) + 1.5px)),
+    radial-gradient(circle min(24vmax, 22rem) at 96% 98%, rgba(59, 72, 239, 0.37) 0%, rgba(80, 70, 245, 0.35) 80%, rgba(123, 77, 255, 0.52) 97%, transparent 100%),
+    linear-gradient(180deg, var(--cf-800) 0%, var(--cf-900) 28%, #010f38 50%, var(--cf-900) 72%, var(--cf-800) 100%);
+}
+body:has(.cf-theme) {
+  background-color: var(--cf-900);
+}
+body:has(.cf-theme)::before {
+  background: var(--cf-backdrop);
+}
+
+/* Headings: Bodoni Moda 700, tight. Unlayered and more specific than the site-wide h1/h2 rule. */
+.cf-theme h1,
+.cf-theme h2:not(.eyebrow),
+.cf-theme h3,
+.cf-theme .cf-display {
+  font-family: var(--font-cf-display), 'Bodoni Moda', Georgia, serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+/* Research and section titles are uppercase in the deck (screen readers still get normal case) */
+.cf-theme .cf-upper {
+  text-transform: uppercase;
+  letter-spacing: 0;
+}
+
+/* Primary buttons: #3b48ef to the violet, white text (also the ones shared components draw) */
+.cf-theme .cf-btn,
+.cf-theme a.bg-gradient-to-r,
+.cf-theme button.bg-gradient-to-r {
+  background-image: linear-gradient(90deg, var(--cf-600), var(--cf-violet));
+  color: #ffffff;
+}
+
+/* Pull lines: italic, with a violet rule */
+.cf-theme .cf-pull {
+  border-left: 2px solid var(--cf-violet);
+  padding-left: 1rem;
+  font-family: var(--font-cf-italic), var(--font-cf-body), sans-serif;
+  font-style: italic;
+  color: var(--cf-200);
+}
+
+/* The pink header, footer and sticky bar sit over the navy on Capital Forum pages. Their usual
+   translucent fill would tint them navy-grey there, so they use their solid fill to stay clearly
+   pink (and readable) in both day and night mode. */
+body:has(.cf-theme) header.glass-strong,
+body:has(.cf-theme) footer.glass-strong,
+body:has(.cf-theme) .sticky-bar.glass-strong {
+  background-color: var(--glass-fallback-strong);
 }

@@ -56,9 +56,9 @@ export const WHATSAPP_URL: string | null = null;
 // deck" button on Home is hidden while this is null.
 export const CAPABILITY_DECK_URL: string | null = null;
 
-// TODO(content): one official TFQX email address (content document, item 16).
-// The footer hides the email block while this is null.
-export const CONTACT_EMAIL: string | null = null;
+// The team's address from the Capital Forum deck (content document, item 16). TODO(content): the
+// team is confirming it; check the spelling ("thfuture…") before launch.
+export const CONTACT_EMAIL: string | null = 'thfuturequestionx@gmail.com';
 
 /** Public routes in the plan (docs/website-content.md, section 2), for the sitemap. */
 export const PUBLIC_ROUTES = [
