@@ -18,8 +18,8 @@ export const metadata: Metadata = {
 // From docs/website-content.md, How We Work → Examples of deliverables.
 const DELIVERABLES = ['A strategy deck', 'An analytical report', 'A dashboard', 'A decision framework'];
 
-const cardCls = 'rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-6 backdrop-blur-sm';
-const h2Cls = 'reveal text-2xl font-bold text-[var(--foreground)] sm:text-3xl';
+const cardCls = 'rounded-2xl border border-[var(--border)] glass p-6';
+const h2Cls = 'text-2xl font-bold text-[var(--foreground)] sm:text-3xl';
 
 export default function HowWeWork() {
   return (
@@ -58,17 +58,16 @@ export default function HowWeWork() {
         {/* TODO(content): who is on a project team and how the work is checked before it is
             delivered (content document, How We Work; items 1 and 7). Hidden until supplied. */}
         <ul className="mt-8 grid gap-6 sm:grid-cols-3">
-          {TEAMS.map((team, i) => (
+          {TEAMS.map((team) => (
             <li
               key={team}
-              style={{ '--d': `${i * 10}%` } as React.CSSProperties}
               className={`reveal ${cardCls} text-lg font-semibold text-[var(--foreground)]`}
             >
               {team}
             </li>
           ))}
         </ul>
-        <p className="reveal mt-6 text-[var(--muted)]">
+        <p className="mt-6 text-[var(--muted)]">
           Most projects use all three teams.{' '}
           <Link href="/services" className="font-medium text-[var(--accent-start)] hover:underline">
             What each team covers
@@ -86,10 +85,9 @@ export default function HowWeWork() {
           Examples of deliverables
         </h2>
         <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {DELIVERABLES.map((item, i) => (
+          {DELIVERABLES.map((item) => (
             <li
               key={item}
-              style={{ '--d': `${(i % 4) * 8}%` } as React.CSSProperties}
               className={`reveal ${cardCls} text-base font-semibold text-[var(--foreground)]`}
             >
               {item}

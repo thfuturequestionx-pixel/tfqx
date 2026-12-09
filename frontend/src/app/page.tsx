@@ -13,11 +13,11 @@ import { SERVICES, STEPS, STUDENT_STEPS } from '@/lib/services';
 import { START_PROJECT_HREF } from '@/lib/site';
 import { TEAM } from '@/lib/team';
 
-// No title: the home page uses the site default "TFQX | Student-led Strategy & Analytics Lab".
+// No title: the home page uses the site default "TFQX | Strategy & Analytics Lab".
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
   description:
-    'One Question. Three Teams. One Project. One Final Answer. TFQX is a student-led Strategy & Analytics Lab that helps startups answer real business questions through strategy, data and market intelligence.',
+    'One Question. Three Teams. One Project. One Final Answer. TFQX is an organisation that helps startups answer real business questions through strategy, data and market intelligence.',
 };
 
 /** Up to 3 featured projects. The home page must still load if the API is down, so failures give []. */
@@ -43,19 +43,18 @@ const h2Cls = 'text-2xl font-bold text-[var(--foreground)] sm:text-3xl';
 // Right-aligned links can sit over the brightest part of the gradient, so they get their own
 // translucent backdrop.
 const moreLinkCls =
-  'rounded-full bg-[var(--background)]/80 px-3 py-1 text-sm font-medium text-[var(--accent-start)] backdrop-blur-sm hover:opacity-80';
+  'rounded-full bg-[var(--background)]/80 px-3 py-1 text-sm font-medium text-[var(--accent-start)] hover:opacity-80';
 
 export default async function Home() {
   const [featured, latestReport] = await Promise.all([getFeaturedProjects(), getLatestReport()]);
 
   return (
     <>
-      {/* Hero: tagline, then the positioning ("Student-led Strategy & Analytics Lab" + its explanation) */}
+      {/* Hero: label "Strategy & Analytics Lab", the tagline, then the positioning */}
       <section className="mx-auto max-w-7xl px-4 pb-24 pt-24 sm:px-6 lg:px-8 lg:pt-32">
-        {/* Drifts down and to the right as it leaves the screen (see .drift in globals.css) */}
-        <div className="drift flex flex-col items-start [--drift-x:9vw] [--drift-y:14vh]">
-          <p className="rounded-full border border-[var(--accent-start)]/40 bg-[var(--accent-soft)] px-3 py-1 text-xs font-medium text-[var(--accent-start)]">
-            Student-led Strategy &amp; Analytics Lab
+        <div className="flex flex-col items-start">
+          <p className="eyebrow">
+            Strategy &amp; Analytics Lab
           </p>
           <h1
             style={{ '--delay': '0.1s' } as React.CSSProperties}
@@ -65,7 +64,7 @@ export default async function Home() {
           </h1>
           <p className="mt-6 max-w-xl text-base text-[var(--muted)] sm:text-lg">
             We help startups answer real business questions through strategy, data and market
-            intelligence, delivered by student teams, with structured analysis and evidence-backed
+            intelligence, delivered by our teams, with structured analysis and evidence-backed
             recommendations.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -91,20 +90,23 @@ export default async function Home() {
       <div className="relative z-[1]">
         {/* The three teams */}
         <section aria-labelledby="what-we-do" className={`${sectionCls} pt-0`}>
-          <div className="drift flex flex-wrap items-end justify-between gap-3">
-            <h2 id="what-we-do" className={h2Cls}>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="eyebrow">Services</p>
+              <h2 id="what-we-do" className={`mt-2 ${h2Cls}`}>
               What we do
-            </h2>
+              </h2>
+            </div>
             <Link href="/services" className={moreLinkCls}>
               See all services →
             </Link>
           </div>
           <ul className="mt-10 grid gap-6 md:grid-cols-3">
             {SERVICES.map((service) => (
-              <li key={service.name} className="drift">
+              <li key={service.name} className="reveal">
                 <Link
                   href="/services"
-                  className="flex h-full flex-col rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-6 backdrop-blur-sm transition-colors hover:border-[var(--accent-start)]/40"
+                  className="flex h-full flex-col rounded-2xl border border-[var(--border)] glass p-6 transition-colors hover:border-[var(--accent-start)]/40"
                 >
                   <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--accent-start)]/40 bg-[var(--accent-soft)] text-[var(--accent-start)]">
                     {service.icon}
@@ -125,15 +127,18 @@ export default async function Home() {
 
         {/* Two ways in: startups and students, each as a numbered route with its own button */}
         <section aria-labelledby="two-ways" className={sectionCls}>
-          <div className="drift flex flex-wrap items-end justify-between gap-3">
-            <h2 id="two-ways" className={h2Cls}>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="eyebrow">How we work</p>
+              <h2 id="two-ways" className={`mt-2 ${h2Cls}`}>
               Two ways to get involved
-            </h2>
+              </h2>
+            </div>
             <Link href="/how-we-work" className={moreLinkCls}>
               See how we work →
             </Link>
           </div>
-          <p className="drift mt-3 max-w-2xl text-[var(--muted)]">
+          <p className="mt-3 max-w-2xl text-[var(--muted)]">
             Startups bring a business question; students join the teams that answer it.
           </p>
           {/* TODO(content): a short explanation of how a project runs with the three teams
@@ -143,14 +148,14 @@ export default async function Home() {
             audience="For startups"
             steps={STEPS}
             cta={{ label: 'Start a project', href: START_PROJECT_HREF }}
-            className="drift mt-12"
+            className="reveal mt-12"
           />
           <StepRow
             id="route-students"
             audience="For students"
             steps={STUDENT_STEPS}
             cta={{ label: 'Apply to join', href: APPLY_URL, external: true, srLabel: '(opens the application form in a new tab)' }}
-            className="drift mt-16 border-t border-[var(--border)] pt-12"
+            className="reveal mt-16 border-t border-[var(--border)] pt-12"
           />
         </section>
 
@@ -159,17 +164,20 @@ export default async function Home() {
             case study here (items 5 and 11); until then this shows projects marked "featured" in /host. */}
         {featured.length > 0 && (
           <section aria-labelledby="featured-work" className={sectionCls}>
-            <div className="drift flex flex-wrap items-end justify-between gap-3">
-              <h2 id="featured-work" className={h2Cls}>
+            <div className="flex flex-wrap items-end justify-between gap-3">
+              <div>
+                <p className="eyebrow">Work</p>
+                <h2 id="featured-work" className={`mt-2 ${h2Cls}`}>
                 Featured work
-              </h2>
+                </h2>
+              </div>
               <Link href="/work" className={moreLinkCls}>
                 See all our work →
               </Link>
             </div>
             <div className="mt-10 grid gap-6 md:grid-cols-3">
               {featured.map((project) => (
-                <ProjectCard key={project.id} project={project} className="drift" />
+                <ProjectCard key={project.id} project={project} className="reveal" />
               ))}
             </div>
           </section>
@@ -177,7 +185,7 @@ export default async function Home() {
 
         {/* Capital Forum */}
         <section aria-labelledby="capital-forum" className={sectionCls}>
-          <div className="drift rounded-3xl border border-[var(--border)] bg-[var(--panel)] p-8 backdrop-blur-sm sm:p-10">
+          <div className="reveal rounded-3xl border border-[var(--border)] glass p-8 sm:p-10">
             <h2 id="capital-forum" className={h2Cls}>
               Capital Forum
             </h2>
@@ -216,10 +224,13 @@ export default async function Home() {
 
         {/* Team */}
         <section aria-labelledby="team" className={sectionCls}>
-          <div className="drift flex flex-wrap items-end justify-between gap-3">
-            <h2 id="team" className={h2Cls}>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <p className="eyebrow">About</p>
+              <h2 id="team" className={`mt-2 ${h2Cls}`}>
               Team
-            </h2>
+              </h2>
+            </div>
             <Link href="/about" className={moreLinkCls}>
               More about TFQX →
             </Link>
@@ -228,7 +239,7 @@ export default async function Home() {
             {TEAM.map((member) => (
               <li
                 key={member.name}
-                className="drift flex items-center gap-4 rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-4 backdrop-blur-sm"
+                className="reveal flex items-center gap-4 rounded-2xl border border-[var(--border)] glass p-4"
               >
                 <TeamAvatar
                   size="sm"

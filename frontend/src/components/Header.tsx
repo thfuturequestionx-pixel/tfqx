@@ -87,7 +87,7 @@ export default function Header() {
   const startActive = pathname === '/contact';
 
   return (
-    <header className="w-full border-b border-[var(--border)] bg-[var(--header)] backdrop-blur max-lg:sticky max-lg:top-0 max-lg:z-40">
+    <header className="w-full border-b border-[var(--border)] glass-strong max-lg:sticky max-lg:top-0 max-lg:z-40">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         {/* Logo + wordmark */}
         <Link href="/" className="flex shrink-0 items-center gap-3" aria-label="TFQX home">
@@ -129,7 +129,7 @@ export default function Header() {
             type="button"
             onClick={toggleTheme}
             aria-label="Toggle light and dark theme"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] transition-colors hover:bg-[var(--surface-strong)] hover:text-[var(--foreground)]"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] glass-field text-[var(--muted)] transition-colors hover:bg-[var(--surface-strong)] hover:text-[var(--foreground)]"
           >
             <span className="icon-moon">
               <MoonIcon />
@@ -147,7 +147,7 @@ export default function Header() {
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--foreground)] transition-colors hover:bg-[var(--surface-strong)] lg:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] glass-field text-[var(--foreground)] transition-colors hover:bg-[var(--surface-strong)] lg:hidden"
           >
             <MenuIcon open={menuOpen} />
           </button>
@@ -169,7 +169,7 @@ export default function Header() {
                     className={`block rounded-xl px-3 py-3 text-base font-medium transition-colors ${
                       active
                         ? 'bg-[var(--accent-soft)] text-[var(--foreground)]'
-                        : 'text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--foreground)]'
+                        : 'text-[var(--muted)] hover:glass-field hover:text-[var(--foreground)]'
                     }`}
                   >
                     {link.label}

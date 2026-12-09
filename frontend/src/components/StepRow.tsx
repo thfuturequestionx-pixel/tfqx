@@ -58,7 +58,7 @@ export default function StepRow({
             )}
             <span
               aria-hidden="true"
-              className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-[var(--accent-start)] bg-[var(--panel)] text-base font-bold text-[var(--foreground)] backdrop-blur-sm"
+              className="relative flex h-12 w-12 shrink-0 items-center justify-center rounded-full border-2 border-[var(--accent-start)] glass text-base font-bold text-[var(--foreground)]"
             >
               {i + 1}
             </span>

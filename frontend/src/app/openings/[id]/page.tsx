@@ -45,7 +45,7 @@ export default async function OpeningPage({ params }: { params: Params }) {
       <section className="mx-auto max-w-3xl px-4 py-20 sm:px-6 lg:px-8">
         {back}
         <h1 className="sr-only">Opening</h1>
-        <p className="mt-8 rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-8 text-[var(--muted)] backdrop-blur-sm">
+        <p className="mt-8 rounded-2xl border border-[var(--border)] glass p-8 text-[var(--muted)]">
           This position could not be loaded right now. Please try again in a moment.
         </p>
       </section>
@@ -96,7 +96,7 @@ export default async function OpeningPage({ params }: { params: Params }) {
       <div className="mt-12">
         <h2 className="mb-4 text-2xl font-bold text-[var(--foreground)]">Apply</h2>
         {isOpen ? (
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-8 backdrop-blur-sm">
+          <div className="reveal rounded-2xl border border-[var(--border)] glass p-8">
             {opening.apply_url ? (
               <p className="text-[var(--foreground)]">The application form opens in a new tab.</p>
             ) : (
@@ -120,7 +120,7 @@ export default async function OpeningPage({ params }: { params: Params }) {
             </a>
           </div>
         ) : (
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-8 backdrop-blur-sm">
+          <div className="reveal rounded-2xl border border-[var(--border)] glass p-8">
             <p className="font-medium text-[var(--foreground)]">Applications closed</p>
             <p className="mt-2 text-[var(--muted)]">
               <Link href="/openings" className="font-medium text-[var(--accent-start)] hover:underline">

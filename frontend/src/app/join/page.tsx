@@ -16,8 +16,8 @@ export const metadata: Metadata = {
 const WHY_JOIN = ['Real cases', 'Practical skills', 'Working with other students', 'Work for your portfolio'];
 
 
-const cardCls = 'rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-6 backdrop-blur-sm';
-const h2Cls = 'reveal text-2xl font-bold text-[var(--foreground)] sm:text-3xl';
+const cardCls = 'rounded-2xl border border-[var(--border)] glass p-6';
+const h2Cls = 'text-2xl font-bold text-[var(--foreground)] sm:text-3xl';
 
 export default function Join() {
   return (
@@ -56,10 +56,9 @@ export default function Join() {
           Why join
         </h2>
         <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {WHY_JOIN.map((item, i) => (
+          {WHY_JOIN.map((item) => (
             <li
               key={item}
-              style={{ '--d': `${(i % 4) * 8}%` } as React.CSSProperties}
               className={`reveal ${cardCls} text-lg font-semibold text-[var(--foreground)]`}
             >
               {item}
@@ -85,7 +84,7 @@ export default function Join() {
       {/* TODO(content): who can apply — years, colleges (content document, item 28). Hidden until supplied. */}
       {/* TODO(content): common questions from students (content document, item 30). Hidden until supplied. */}
 
-      <div className="reveal mt-20 rounded-3xl border border-[var(--border)] bg-gradient-to-br from-[var(--accent-soft)] to-transparent p-8 backdrop-blur-sm sm:p-10">
+      <div className="reveal mt-20 rounded-3xl border border-[var(--border)] glass p-8 sm:p-10">
         <h2 className="text-xl font-bold text-[var(--foreground)] sm:text-2xl">See what is open right now</h2>
         <Link
           href="/openings"

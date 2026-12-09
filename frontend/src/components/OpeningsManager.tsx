@@ -16,7 +16,7 @@ import {
 } from '@/lib/api';
 
 const inputCls =
-  'mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm font-normal text-[var(--foreground)] placeholder:text-[var(--muted)]/70';
+  'mt-1 w-full rounded-xl border border-[var(--border)] glass-field px-3 py-2 text-sm font-normal text-[var(--foreground)] placeholder:text-[var(--muted)]/70';
 const labelCls = 'block text-sm font-medium text-[var(--foreground)]';
 const hintCls = 'mt-1 block text-xs font-normal text-[var(--muted)]';
 const primaryBtn =
@@ -172,11 +172,11 @@ export default function OpeningsManager({ token, onUnauthorized }: { token: stri
       {loading ? (
         <p className="text-sm text-[var(--muted)]">Loading…</p>
       ) : items.length === 0 ? (
-        <p className="rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-6 text-sm text-[var(--muted)] backdrop-blur-sm">
+        <p className="rounded-2xl border border-[var(--border)] glass p-6 text-sm text-[var(--muted)]">
           No openings yet. Add one and it will appear on the Openings page.
         </p>
       ) : (
-        <ul className="divide-y divide-[var(--border)] rounded-2xl border border-[var(--border)] bg-[var(--panel)] backdrop-blur-sm">
+        <ul className="divide-y divide-[var(--border)] rounded-2xl border border-[var(--border)] glass">
           {items.map((o) => (
             <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
               <div className="min-w-0">
@@ -315,7 +315,7 @@ function OpeningForm({
   return (
     <form
       onSubmit={submit}
-      className="space-y-6 rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-6 backdrop-blur-sm sm:p-8"
+      className="space-y-6 rounded-2xl border border-[var(--border)] glass p-6 sm:p-8"
     >
       <h2 className="text-xl font-semibold text-[var(--foreground)]">{initial ? 'Edit opening' : 'New opening'}</h2>
 

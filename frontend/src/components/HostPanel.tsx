@@ -31,7 +31,7 @@ import {
 const TOKEN_KEY = 'tfqx-host-token';
 
 const inputCls =
-  'w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)]/70';
+  'w-full rounded-xl border border-[var(--border)] glass-field px-3 py-2 text-sm text-[var(--foreground)] placeholder:text-[var(--muted)]/70';
 const labelCls = 'block text-sm font-medium text-[var(--foreground)]';
 const hintCls = 'mt-1 text-xs text-[var(--muted)]';
 const primaryBtn =
@@ -138,7 +138,7 @@ function LoginForm({ onLogin }: { onLogin: (token: string) => void }) {
   return (
     <form
       onSubmit={submit}
-      className="max-w-sm space-y-4 rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-6 backdrop-blur-sm"
+      className="max-w-sm space-y-4 rounded-2xl border border-[var(--border)] glass p-6"
     >
       <h2 className="text-lg font-semibold text-[var(--foreground)]">Host login</h2>
       <label className={labelCls}>
@@ -353,7 +353,7 @@ function ProjectsTab({ token, onLogout }: { token: string; onLogout: () => void 
         ) : projects.length === 0 ? (
           <p className="mt-4 text-sm text-[var(--muted)]">Nothing published yet.</p>
         ) : (
-          <ul className="mt-4 divide-y divide-[var(--border)] rounded-2xl border border-[var(--border)] bg-[var(--panel)] backdrop-blur-sm">
+          <ul className="mt-4 divide-y divide-[var(--border)] rounded-2xl border border-[var(--border)] glass">
             {projects.map((p) => (
               <li key={p.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
                 <div className="min-w-0">
@@ -573,7 +573,7 @@ function ProjectForm({
   return (
     <form
       onSubmit={submit}
-      className="space-y-6 rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-6 backdrop-blur-sm sm:p-8"
+      className="space-y-6 rounded-2xl border border-[var(--border)] glass p-6 sm:p-8"
     >
       <h2 className="text-xl font-semibold text-[var(--foreground)]">
         {initial ? 'Edit project' : 'New project'}

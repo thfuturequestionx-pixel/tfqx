@@ -104,7 +104,7 @@ export default async function Contact({ searchParams }: { searchParams: SearchPa
           response time until the team confirms one. */}
 
       <section aria-labelledby="direct-contact" className="mt-16">
-        <h2 id="direct-contact" className="reveal text-xl font-bold text-[var(--foreground)] sm:text-2xl">
+        <h2 id="direct-contact" className="text-xl font-bold text-[var(--foreground)] sm:text-2xl">
           Direct contact
         </h2>
         <div className="reveal mt-4 flex flex-wrap gap-3">

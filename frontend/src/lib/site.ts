@@ -9,7 +9,7 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3
 export const SITE_NAME = 'TFQX';
 
 export const SITE_DESCRIPTION =
-  'TFQX is a student-led Strategy & Analytics Lab. We help startups answer real business questions through strategy, data and market intelligence, delivered by student teams, with structured analysis and evidence-backed recommendations.';
+  'TFQX is an organisation that helps startups answer real business questions through strategy, data and market intelligence.';
 
 export type NavLink = { label: string; href: string };
 

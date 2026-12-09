@@ -29,11 +29,11 @@ const chip = (active: boolean) =>
   `rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
     active
       ? 'border-transparent bg-[var(--foreground)] text-[var(--background)]'
-      : 'border-[var(--border)] text-[var(--muted)] hover:border-[var(--accent-start)]/40 hover:text-[var(--foreground)]'
+      : 'glass-field text-[var(--muted)] hover:border-[var(--accent-start)]/40 hover:text-[var(--foreground)]'
   }`;
 
 const noticeCls =
-  'mt-12 rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-8 text-[var(--muted)] backdrop-blur-sm';
+  'mt-12 rounded-2xl border border-[var(--border)] glass p-8 text-[var(--muted)]';
 
 /** Link to this page for a category and page number. Rendered on the server, so filtered views can be shared. */
 function listHref(category: Category | undefined, page = 1) {
@@ -119,7 +119,7 @@ export default async function WorkPage({ searchParams }: { searchParams: SearchP
           <h2 className="sr-only">Projects</h2>
           <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {data.items.map((project) => (
-              <ProjectCard key={project.id} project={project} />
+              <ProjectCard key={project.id} project={project} className="reveal" />
             ))}
           </div>
 

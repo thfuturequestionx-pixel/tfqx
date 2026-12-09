@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/disclaimer' },
   title: 'Disclaimer',
   description:
-    'TFQX is an informal, student-led group. Its reports are educational research, not investment advice.',
+    'TFQX reports are educational research, not investment advice.',
 };
 
 export default function Disclaimer() {
@@ -17,8 +17,9 @@ export default function Disclaimer() {
     <LegalPage title="Disclaimer" lastUpdated="5 December 2026">
       <LegalSection title="About TFQX">
         <p>
-          TFQX is an informal, student-led group, not a registered company or consultancy. Projects are
-          delivered by student teams.
+          {/* TODO(content): the team must confirm this legal wording (content document, item 4). */}
+          TFQX is an organisation, not a registered company or consultancy. Projects are delivered by our
+          teams.
         </p>
       </LegalSection>
 

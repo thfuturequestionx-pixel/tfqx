@@ -18,7 +18,7 @@ export default function ReportCard({
   const Heading = headingLevel;
   return (
     <article
-      className={`flex flex-col rounded-2xl border bg-[var(--panel)] backdrop-blur-sm ${
+      className={`flex flex-col rounded-2xl border glass ${
         highlight ? 'border-[var(--accent-start)]/40 p-8 sm:p-10' : 'border-[var(--border)] p-6'
       } ${className}`}
     >

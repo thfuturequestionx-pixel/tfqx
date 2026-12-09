@@ -11,7 +11,7 @@ const socialCls =
 
 export default function Footer() {
   return (
-    <footer className="border-t border-[var(--border)] bg-[var(--panel)] backdrop-blur-sm">
+    <footer className="glass-strong">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-2">
@@ -82,7 +82,8 @@ export default function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col gap-3 border-t border-[var(--border)] pt-6 text-xs text-[var(--muted)] sm:flex-row sm:items-center sm:justify-between">
-          <p>TFQX is an informal, student-led group, not a registered company or consultancy.</p>
+          {/* TODO(content): the team must confirm this legal wording (content document, item 4). */}
+          <p>TFQX is an organisation, not a registered company or consultancy.</p>
           <p className="shrink-0">© {new Date().getFullYear()} TFQX. All rights reserved.</p>
         </div>
       </div>

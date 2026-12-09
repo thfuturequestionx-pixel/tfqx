@@ -10,7 +10,7 @@ Monorepo. `frontend/` is Next.js 16, React 19, Tailwind 4, TypeScript. `backend/
 ## Redesign brief
 Source of truth: docs/website-content.md (the approved content document).
 - Audience: startups and companies first. Students are secondary (Join Us, Openings).
-- Positioning: TFQX is a student-led Strategy & Analytics Lab. We help startups answer real business questions through strategy, data and market intelligence, delivered by student teams, with structured analysis and evidence-backed recommendations.
+- Positioning: label "Strategy & Analytics Lab". Sentence: "TFQX is an organisation that helps startups answer real business questions through strategy, data and market intelligence." Default title "TFQX | Strategy & Analytics Lab". Never describe TFQX as "student-led", "student-run" or an "informal group"; work is "delivered by our teams". Students are still the audience for Join Us and Openings.
 - Tagline: "One Question. Three Teams. One Project. One Final Answer."
 - Menu: Services, How We Work, Work, Capital Forum, About, Join Us, Openings, plus a "Start a project" button.
 - Always write the name as "TFQX".
@@ -19,7 +19,7 @@ Source of truth: docs/website-content.md (the approved content document).
 ## Decisions (5 December 2026)
 1. Openings stay in MongoDB, managed in the /host dashboard (no data file).
 2. Area names are the team names everywhere: "Strategy", "Data & Analytics", "Market & Business Intelligence". Work filters also include "Finance". The existing project categories "Analytics" and "Market Intelligence" are renamed in Step 4 with a dry-run migration script.
-3. Theme: dark by default for first-time visitors whatever their system setting; the toggle works and the saved choice is remembered; no flash of the wrong theme on load. Since 7 December 2026 the look is a pink/magenta gradient background (no background video).
+3. Theme: dark by default for first-time visitors whatever their system setting; the toggle works and the saved choice is remembered; no flash of the wrong theme on load. Since 9 December 2026 the design system is a black/white base with pink glass (it replaced the full-page magenta gradient of 7 December).
 4. Team titles: keep what is in the code ("Founding Member" etc.) until the team confirms.
 5. /apply/[id] moves to /openings/[id] in Step 5, with a permanent redirect.
 6. No email service: no email sign-up, no auto-reply. The empty Openings state shows a short message plus a LinkedIn link and a general contact link.
@@ -29,7 +29,13 @@ Source of truth: docs/website-content.md (the approved content document).
 ## Rules
 - Work on the branch the session starts on. Never push to main. One commit per step.
 - Never invent content: case studies, numbers, testimonials, client names, emails, phone numbers, team titles. Where content is missing, leave a `TODO(content): ...` comment and either hide the block or show a neutral empty state. No lorem ipsum, no fake data.
-- Keep the current look: a static pink/magenta diagonal gradient behind the whole site (the client's LinkedIn banner), dark by default with a pale pink and lilac light option. Text sits on translucent panels (`--panel`, `--header`) or directly on the gradient. Use the theme variables in globals.css and the existing components and classes; never hard-code colours. Text on the gradient must pass WCAG AA against its brightest point (the band is drawn at #a821ad for that reason).
+- Keep the current look (design system, globals.css):
+  - Base: near-black #050505 (dark, the default) or white (light), with one fixed, static layer of soft pink glows (`--glows`) behind the content. No images, no animation.
+  - Pink scale `--pink-50` to `--pink-900` (deep #a821ad = 700, link #ffd6f7 = 200, pale #f5c2ee = 300 and #fde7f6 = 100).
+  - Glass: `.glass` for blocks, cards and panels; `.glass-strong` for the header, footer, openings band and closing band; `.glass-field` for form fields and chips (no second blur). Each has a fallback fill without backdrop-filter.
+  - Type: Playfair Display (serif, 400-600) for h1/h2 via `--font-display`; Inter for body and UI; `.eyebrow` for small uppercase labels above headings.
+  - Motion: add `reveal` to blocks (cards, panels, step rows, grouped lists; not to single text lines). `components/RevealObserver.tsx` (one IntersectionObserver, in the layout) slides them in from alternate sides and back out when they leave the view. Hidden states only apply after JS adds `.reveal-on`; none under prefers-reduced-motion; a block containing focus is never hidden. Never mark the header, footer or anything sticky.
+  - Use the theme variables and these classes; never hard-code colours. Text must pass WCAG AA over the glows in both themes.
 - Backend changes must work with existing MongoDB documents. Any data migration is a one-off script in backend/scripts/ that defaults to dry-run and never runs automatically.
 - Accessibility: one readable h1, respect prefers-reduced-motion, content visible without JS (reveal and drift classes), labelled form fields, keep the honeypot field named `website`.
 - Do not change auth, JWT or rate-limit logic without asking.

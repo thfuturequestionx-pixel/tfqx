@@ -30,11 +30,10 @@ export default function Services() {
 
       <h2 className="sr-only">Our three services</h2>
       <ul className="mt-12 grid gap-6 lg:grid-cols-3">
-        {SERVICES.map((service, i) => (
+        {SERVICES.map((service) => (
           <li
             key={service.name}
-            style={{ '--d': `${i * 10}%` } as React.CSSProperties}
-            className="reveal flex flex-col rounded-3xl border border-[var(--border)] bg-[var(--panel)] p-8 backdrop-blur-sm transition duration-300 hover:-translate-y-1 hover:border-[var(--accent-start)]/40 hover:shadow-lg"
+            className="reveal flex flex-col rounded-3xl border border-[var(--border)] glass p-8 transition duration-300 hover:-translate-y-1 hover:border-[var(--accent-start)]/40 hover:shadow-lg"
           >
             <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[var(--accent-start)]/40 bg-[var(--accent-soft)] text-[var(--accent-start)]">
               {service.icon}
@@ -51,19 +50,19 @@ export default function Services() {
         ))}
       </ul>
 
-      <p className="reveal mt-8 max-w-2xl text-base text-[var(--foreground)] sm:text-lg">
+      <p className="mt-8 max-w-2xl text-base text-[var(--foreground)] sm:text-lg">
         Most projects use all three teams.
       </p>
 
       <section aria-labelledby="not-offered" className="mt-20">
-        <h2 id="not-offered" className="reveal text-2xl font-bold text-[var(--foreground)] sm:text-3xl">
+        <h2 id="not-offered" className="text-2xl font-bold text-[var(--foreground)] sm:text-3xl">
           What we do not do
         </h2>
         <ul className="reveal mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {NOT_OFFERED.map((item) => (
             <li
               key={item}
-              className="flex items-center gap-3 rounded-2xl border border-[var(--border)] bg-[var(--panel)] px-5 py-4 text-sm text-[var(--foreground)] backdrop-blur-sm sm:text-base"
+              className="flex items-center gap-3 rounded-2xl border border-[var(--border)] glass px-5 py-4 text-sm text-[var(--foreground)] sm:text-base"
             >
               <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-[var(--accent-start)]" fill="none" stroke="currentColor" strokeWidth="2.5" aria-hidden="true">
                 <path strokeLinecap="round" d="M6 6l12 12M18 6L6 18" />

@@ -5,7 +5,7 @@ import { START_PROJECT_HREF } from '@/lib/site';
 export default function StartProjectCta() {
   return (
     <section aria-labelledby="start-project-cta" className="mt-24">
-      <div className="reveal flex flex-col items-start gap-6 rounded-3xl border border-[var(--border)] bg-gradient-to-br from-[var(--accent-soft)] to-transparent p-8 backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between sm:p-10">
+      <div className="reveal flex flex-col items-start gap-6 rounded-3xl border border-[var(--border)] glass p-8 sm:flex-row sm:items-center sm:justify-between sm:p-10">
         <h2 id="start-project-cta" className="text-xl font-bold text-[var(--foreground)] sm:text-2xl">
           Have a business question? Let&apos;s work on it.
         </h2>

@@ -50,7 +50,7 @@ export default async function ReportPage({ params }: { params: Params }) {
           ← All Capital Forum reports
         </Link>
         <h1 className="sr-only">Capital Forum report</h1>
-        <p className="mt-8 rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-8 text-[var(--muted)] backdrop-blur-sm">
+        <p className="mt-8 rounded-2xl border border-[var(--border)] glass p-8 text-[var(--muted)]">
           This report could not be loaded right now. Please try again in a moment.
         </p>
       </section>
@@ -102,7 +102,7 @@ export default async function ReportPage({ params }: { params: Params }) {
         </div>
       )}
 
-      <dl className="mt-8 grid gap-6 rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-6 text-sm backdrop-blur-sm sm:grid-cols-2">
+      <dl className="reveal mt-8 grid gap-6 rounded-2xl border border-[var(--border)] glass p-6 text-sm sm:grid-cols-2">
         <div>
           <dt className="text-[var(--muted)]">{report.author_type === 'individual' ? 'Author' : 'By'}</dt>
           <dd className="mt-1 font-semibold text-[var(--foreground)]">{report.author_name}</dd>

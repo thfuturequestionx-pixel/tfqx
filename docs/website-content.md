@@ -1,10 +1,10 @@
 Draft for review, 2 December 2026
 
-This document lists the pages of the new TFQX website and what goes on each one. The site is aimed mainly at startups and companies, with TFQX presented as a student-led Strategy & Analytics Lab. Capital Forum gets its own page and is featured on the homepage. The last section lists what we need from the TFQX team to finish the content.
+This document lists the pages of the new TFQX website and what goes on each one. The site is aimed mainly at startups and companies, with TFQX presented as a Strategy & Analytics Lab. Capital Forum gets its own page and is featured on the homepage. The last section lists what we need from the TFQX team to finish the content.
 
 # 1. Positioning
 
-TFQX is a student-led Strategy & Analytics Lab. We help startups answer real business questions through strategy, data and market intelligence, delivered by student teams, with structured analysis and evidence-backed recommendations.
+TFQX is an organisation that helps startups answer real business questions through strategy, data and market intelligence. Label: "Strategy & Analytics Lab". Its work is delivered by our teams, with structured analysis and evidence-backed recommendations. (Updated 9 December 2026: TFQX is no longer described as student-led, student-run or an informal group.)
 
 The line at the top of the homepage is the one already used on LinkedIn: "One Question. Three Teams. One Project. One Final Answer." The sentence above goes directly under it. The name is written "TFQX" everywhere.
 
@@ -117,7 +117,8 @@ Three short pages: what the forms collect and where it is stored, the terms for 
 
 # 4. General points
 
-- The site works well on phones. The look is a static pink/magenta diagonal gradient like the LinkedIn banner: dark by default for every first-time visitor, with a pale pink and lilac light option (the choice is remembered). Remove the "V1.0" label from the header.
+- The site works well on phones. Remove the "V1.0" label from the header.
+- Look (updated 9 December 2026, replacing the full-page magenta gradient): a near-black background by default and a white light option (the choice is remembered), with soft pink glows behind the content. Blocks, cards, panels, form fields, chips, the header, the footer and the openings band are pink-tinted frosted "glass". Headings use a serif display face (Playfair Display) with small uppercase labels above them; body text stays sans. As you scroll, blocks slide in from alternate sides and slide back out when they leave the screen (no motion for visitors who ask for reduced motion; everything is visible without JavaScript).
 - Use one email address on every page and link LinkedIn and Instagram. The Instagram bio link currently points to a different LinkedIn page and should be fixed.
 - Each page gets its own title and description for search, and the site moves to its own domain.
 - Form messages go to an inbox that someone checks, with spam protection.
@@ -127,7 +128,8 @@ Three short pages: what the forms collect and where it is stored, the terms for 
 
 - Openings stay in the database and are managed in the /host dashboard.
 - The area names are the team names everywhere: Strategy, Data & Analytics, and Market & Business Intelligence. The Work filters also include Finance.
-- Dark theme by default, light as an option. Updated 7 December 2026: the background is a pink/magenta gradient (dark by default, pale pink light option), replacing the background video.
+- Dark theme by default, light as an option. Updated 9 December 2026: black/white base with pink glass and soft pink glows (replacing the pink/magenta gradient of 7 December, which itself replaced the background video).
+- Wording (9 December 2026): TFQX is described as "an organisation" with the label "Strategy & Analytics Lab", never as student-led, student-run or an informal group; work is "delivered by our teams". The footer, Terms and Disclaimer lines calling TFQX an organisation await the team's confirmation of the legal wording (item 4).
 - Team titles stay as they are on the current website until the team confirms them (item 14).
 - There is no email service yet, so there is no email sign-up and no automatic reply email.
 - No domain yet: the site address comes from the NEXT_PUBLIC_SITE_URL setting.

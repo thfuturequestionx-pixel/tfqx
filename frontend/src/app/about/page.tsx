@@ -21,15 +21,15 @@ export default function About() {
   return (
     <>
     <section className="mx-auto max-w-3xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-      <span className="motion-in inline-block rounded-full border border-[var(--accent-start)]/40 bg-[var(--accent-soft)] px-3 py-1 text-xs font-medium text-[var(--accent-start)]">
+      <span className="motion-in eyebrow">
         About
       </span>
       <h1 style={{ '--delay': '0.1s' } as React.CSSProperties} className="motion-in mt-6 text-3xl font-bold tracking-tight text-[var(--foreground)] sm:text-4xl lg:text-5xl">
         About TFQX — <span className="text-gradient">The Future Question Xplained</span>
       </h1>
 
-      <div style={{ '--delay': '0.25s' } as React.CSSProperties} className="motion-in mt-10 rounded-3xl border border-[var(--border)] bg-[var(--panel)] p-8 backdrop-blur-sm sm:p-10">
-        <h2 className="text-sm font-semibold uppercase tracking-wide text-[var(--accent-start)]">Who we are</h2>
+      <div style={{ '--delay': '0.25s' } as React.CSSProperties} className="motion-in mt-10 rounded-3xl border border-[var(--border)] glass p-8 sm:p-10">
+        <h2 className="eyebrow">Who we are</h2>
         <p className="mt-4 text-base leading-relaxed text-[var(--foreground)] sm:text-lg">{SITE_DESCRIPTION}</p>
         {/* TODO(content): the story of why TFQX started (content document, item 25). Hidden until supplied. */}
       </div>
@@ -38,18 +38,17 @@ export default function About() {
 
     {/* How we're organised */}
     <section aria-labelledby="organised" className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
-      <h2 id="organised" className="reveal text-2xl font-bold text-[var(--foreground)] sm:text-3xl">
+      <h2 id="organised" className="text-2xl font-bold text-[var(--foreground)] sm:text-3xl">
         How we&apos;re organised
       </h2>
-      <p className="reveal mt-3 max-w-2xl text-[var(--muted)]">
+      <p className="mt-3 max-w-2xl text-[var(--muted)]">
         TFQX works in three teams. Most projects use all three.
       </p>
       <ul className="mt-8 grid gap-6 sm:grid-cols-3">
-        {TEAMS.map((team, i) => (
+        {TEAMS.map((team) => (
           <li
             key={team}
-            style={{ '--d': `${i * 10}%` } as React.CSSProperties}
-            className="reveal rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-6 text-lg font-semibold text-[var(--foreground)] backdrop-blur-sm"
+            className="reveal rounded-2xl border border-[var(--border)] glass p-6 text-lg font-semibold text-[var(--foreground)]"
           >
             {team}
           </li>
@@ -59,15 +58,14 @@ export default function About() {
 
     {/* How we approach work */}
     <section aria-labelledby="approach" className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
-      <h2 id="approach" className="reveal text-2xl font-bold text-[var(--foreground)] sm:text-3xl">
+      <h2 id="approach" className="text-2xl font-bold text-[var(--foreground)] sm:text-3xl">
         How we approach work
       </h2>
       <ol className="mt-8 grid gap-6 sm:grid-cols-3">
         {APPROACH.map((item, i) => (
           <li
             key={item}
-            style={{ '--d': `${i * 10}%` } as React.CSSProperties}
-            className="reveal flex items-center gap-4 rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-6 backdrop-blur-sm"
+            className="reveal flex items-center gap-4 rounded-2xl border border-[var(--border)] glass p-6"
           >
             <span aria-hidden="true" className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--accent-start)]/40 bg-[var(--accent-soft)] text-sm font-semibold text-[var(--accent-start)]">
               {i + 1}
@@ -80,13 +78,12 @@ export default function About() {
 
     {/* Team */}
     <section className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
-      <h2 className="reveal text-2xl font-bold text-[var(--foreground)] sm:text-3xl">Meet the team</h2>
+      <h2 className="text-2xl font-bold text-[var(--foreground)] sm:text-3xl">Meet the team</h2>
       <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {TEAM.map((member, i) => (
+        {TEAM.map((member) => (
           <div
             key={member.name}
-            style={{ '--d': `${(i % 4) * 10}%` } as React.CSSProperties}
-            className="reveal flex flex-col items-start rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-6 backdrop-blur-sm transition duration-300 hover:-translate-y-1 hover:border-[var(--accent-start)]/40 hover:shadow-lg"
+            className="reveal flex flex-col items-start rounded-2xl border border-[var(--border)] glass p-6 transition duration-300 hover:-translate-y-1 hover:border-[var(--accent-start)]/40 hover:shadow-lg"
           >
             <TeamAvatar
               name={member.name}

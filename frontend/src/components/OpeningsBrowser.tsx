@@ -22,7 +22,7 @@ const chipCls = (active: boolean) =>
   `rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
     active
       ? 'border-transparent bg-[var(--foreground)] text-[var(--background)]'
-      : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--accent-start)]/40'
+      : 'glass-field text-[var(--foreground)] hover:border-[var(--accent-start)]/40'
   }`;
 
 /** Keep ?type= in the address bar in step with the filter, so filtered views can be shared. */
@@ -84,7 +84,7 @@ export default function OpeningsBrowser({
   return (
     <>
       {/* Search and filter band: full width, on the theme's soft accent surface */}
-      <div className="mt-12 border-y border-[var(--border)] bg-[var(--accent-soft)]">
+      <div className="glass-strong mt-12">
         <form
           action="/openings"
           method="get"
@@ -106,7 +106,7 @@ export default function OpeningsBrowser({
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Title, team or skill"
               autoComplete="off"
-              className="mt-2 w-full rounded-full border border-[var(--border)] bg-[var(--background)] px-5 py-3 text-base text-[var(--foreground)] placeholder:text-[var(--muted)]/80"
+              className="glass-field mt-2 w-full rounded-full px-5 py-3 text-base text-[var(--foreground)] placeholder:text-[var(--muted)]/80"
             />
           </div>
           <div className="flex flex-wrap items-center gap-2" role="group" aria-labelledby="openings-filter-label">
@@ -157,7 +157,7 @@ export default function OpeningsBrowser({
             {visible.map((o) => {
               const note = deadlineNote(o);
               return (
-                <li key={o.id} className="py-8 sm:py-10">
+                <li key={o.id} className="reveal py-8 sm:py-10">
                   <p className="text-xs font-semibold uppercase tracking-wide text-[var(--accent-start)]">
                     {o.group || OPENING_KIND_LABEL[o.kind]}
                   </p>

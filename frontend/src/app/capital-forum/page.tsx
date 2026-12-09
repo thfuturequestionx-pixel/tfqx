@@ -12,8 +12,8 @@ export const metadata: Metadata = {
     "Capital Forum is TFQX's initiative for finance, investment and corporate strategy research, including The Unseen Capital, its venture capital research series.",
 };
 
-const noticeCls = 'rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-8 text-[var(--muted)] backdrop-blur-sm';
-const h2Cls = 'reveal text-2xl font-bold text-[var(--foreground)] sm:text-3xl';
+const noticeCls = 'rounded-2xl border border-[var(--border)] glass p-8 text-[var(--muted)]';
+const h2Cls = 'text-2xl font-bold text-[var(--foreground)] sm:text-3xl';
 
 export default async function CapitalForumPage() {
   // Reports are projects with kind "capital_forum", newest publish date (completed_on) first

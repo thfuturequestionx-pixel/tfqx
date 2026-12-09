@@ -1,16 +1,19 @@
 import type { Metadata } from 'next';
-import { Inter } from 'next/font/google';
+import { Inter, Playfair_Display } from 'next/font/google';
 import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import RevealObserver from '@/components/RevealObserver';
 import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from '@/lib/site';
 
 const inter = Inter({ subsets: ['latin'] });
+// Serif display face for h1/h2 (see globals.css), weights 400-600
+const playfair = Playfair_Display({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-display' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
-    default: 'TFQX | Student-led Strategy & Analytics Lab',
+    default: 'TFQX | Strategy & Analytics Lab',
     template: '%s | TFQX',
   },
   description: SITE_DESCRIPTION,
@@ -36,12 +39,13 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className={`${inter.className} relative min-h-screen antialiased`}>
+      <body className={`${inter.className} ${playfair.variable} relative min-h-screen antialiased`}>
         <div className="relative z-10 flex min-h-screen flex-col">
           <Header />
           <main className="flex-1">{children}</main>
           <Footer />
         </div>
+        <RevealObserver />
       </body>
     </html>
   );

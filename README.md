@@ -1,5 +1,5 @@
 # tfqx
-TFQX (The Future Question Xplained) is a student-led Strategy & Analytics Lab. We help startups answer real business questions through strategy, data and market intelligence, delivered by student teams, with structured analysis and evidence-backed recommendations.
+TFQX (The Future Question Xplained) is a Strategy & Analytics Lab. TFQX is an organisation that helps startups answer real business questions through strategy, data and market intelligence.
 
 ## Running it locally
 
