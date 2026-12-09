@@ -8,7 +8,7 @@ from fastapi.staticfiles import StaticFiles
 from pymongo import AsyncMongoClient
 
 from .config import get_settings
-from .routers import applications, auth, enquiries, openings, projects, uploads
+from .routers import applications, auth, enquiries, events, openings, projects, uploads
 
 logger = logging.getLogger("tfqx")
 settings = get_settings()
@@ -39,6 +39,9 @@ async def lifespan(app: FastAPI):
     await app.state.db.applications.create_index([("opening_id", 1), ("email", 1)], unique=True)
     await app.state.db.applications.create_index([("created_at", -1)])
     await app.state.db.applications.create_index("status")
+    # Events: the public upcoming / past split and the host's list
+    await app.state.db.events.create_index([("status", 1), ("finishes_at", 1), ("starts_at", 1)])
+    await app.state.db.events.create_index([("starts_at", -1)])
     yield
     await client.close()
 
@@ -72,6 +75,7 @@ app.include_router(projects.router)
 app.include_router(enquiries.router)
 app.include_router(openings.router)
 app.include_router(applications.router)
+app.include_router(events.router)
 app.include_router(uploads.router)
 app.mount("/files", StaticFiles(directory=settings.upload_dir), name="files")
 

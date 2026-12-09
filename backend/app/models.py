@@ -1,9 +1,9 @@
 import re
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from typing import Annotated, Literal
 from urllib.parse import urlparse
 
-from pydantic import AfterValidator, BaseModel, BeforeValidator, Field, StringConstraints
+from pydantic import AfterValidator, AwareDatetime, BaseModel, BeforeValidator, Field, StringConstraints, model_validator
 
 # Project categories. The area names follow the three teams (decision 2 in CLAUDE.md).
 CategoryName = Literal["Finance", "Strategy", "Data & Analytics", "Market & Business Intelligence", "Other"]
@@ -304,3 +304,54 @@ class ApplicationList(BaseModel):
 
 class ApplicationStatusUpdate(BaseModel):
     status: ApplicationStatus
+
+# ---------- Events (added December 2026; a new collection, so there are no older documents) ----------
+
+EventKind = Literal["workshop", "talk", "competition", "orientation", "other"]
+EventStatus = Literal["published", "draft"]
+
+
+def _to_utc(value: datetime) -> datetime:
+    return value.astimezone(timezone.utc)
+
+
+# Must carry a time zone (e.g. "2026-12-20T18:00:00+05:30"); stored in UTC
+UtcDatetime = Annotated[AwareDatetime, AfterValidator(_to_utc)]
+
+
+class EventBase(BaseModel):
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=120)]
+    kind: EventKind = "other"
+    description: Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)] = ""
+    organiser: Annotated[str, StringConstraints(strip_whitespace=True, max_length=100)] = ""
+    starts_at: UtcDatetime
+    ends_at: UtcDatetime | None = None
+    venue: Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)] = ""
+    online_url: HttpUrl | None = None
+    registration_url: HttpUrl | None = None
+    image: Url | None = None  # an uploaded file (/files/...) or an http(s) address
+    status: EventStatus = "draft"
+
+    @model_validator(mode="after")
+    def _ends_after_start(self):
+        if self.ends_at is not None and self.ends_at < self.starts_at:
+            raise ValueError("ends_at must not be before starts_at")
+        return self
+
+
+class EventOut(EventBase):
+    id: str
+    created_at: datetime
+    updated_at: datetime
+    finished: bool = False  # the event has ended (ends_at, or starts_at when there is no end time)
+
+
+class EventList(BaseModel):
+    items: list[EventOut]
+    # Published events in each group, whatever ?when= asked for (for the tabs on /events)
+    upcoming_count: int = 0
+    past_count: int = 0
+
+
+class EventManageList(BaseModel):
+    items: list[EventOut]
