@@ -20,6 +20,7 @@ The line at the top of the homepage is the one already used on LinkedIn: "One Qu
 | About | /about | Story, mission and team |
 | Join Us | /join | Why and how to take part, for students |
 | Openings | /openings | Current project openings and roles, with a link to apply |
+| Events | /events | Workshops, talks, competitions and orientation sessions (listed once there is a published event) |
 | Start a Project | /contact | A short form for startups |
 | Privacy, Terms, Disclaimer | /privacy, /terms, /disclaimer | Short legal pages |
 
@@ -37,7 +38,7 @@ The menu reads: Home, Services, Work, Capital Forum, Events (once there are even
 - See the work before you start a project: cards with the number of reports published, projects delivered and open positions, counted from the live site and shown only above zero, with Start a project and View capability deck buttons. **The deck button is hidden until a link is supplied.**
 - Latest research: the three newest Capital Forum reports (cover, area, title, short summary, date) and "Browse the archive". Capital Forum uses a blue accent. Replaces the earlier single "latest report" block.
 - Featured work: the first startup case study (until then, projects marked "featured").
-- Upcoming events: up to two events. **Hidden until the Events page exists and has events.**
+- Upcoming events: the next two upcoming published events, with a link to all events. **Hidden when there are none.**
 - Two ways to get involved (replaces the short "how we work" block): a numbered row for startups with the four steps (understand your needs, define the scope, agree the deliverables, begin the project) and a Start a project button, and a numbered row for students with the Join Us route (apply, selection, placed in a team, work on a project) and an Apply to join button. **A one- or two-line description under each step is hidden until supplied (items 7, 28 and 29).**
 - Who it is for: the kind of startups we help on one side, and a note for students who want to join on the other.
 - Team: photos, names and roles.
@@ -80,7 +81,7 @@ Updated 9 December 2026 from the client's Capital Forum deck. The page text live
 - The Unseen Capital: "Beyond the headlines. Into the analysis.", and six proposed research questions.
 - The Capital Forum Monthly: the five planned sections and the annual magazine.
 - Collaborate ("Be part of Capital Forum"): contributions from students, collaborations with college societies and student organisations, the five-part collaboration framework, and a "Get in touch" button.
-- Reports: the archive with search and an area filter. Until the first edition exists it shows "The first edition has not been published yet. Reports will appear here once they are." Each report keeps its own page with summary, contributors, date and PDF.
+- Reports: the archive with search, area filters with counts, a Newest/Oldest sort and a count line, with the latest report shown larger; the choices are kept in the address (?q=, ?category=, ?sort=) and work without JavaScript. Until the first edition exists it shows "The first edition has not been published yet. Reports will appear here once they are." Each report has its own page: a link back to all reports, title, date, area, summary, contributors, description, the PDF (opens in a new tab), the disclaimer in a box and up to three related reports.
 - Important information: the research disclaimer with a link to the Disclaimer page.
 - Contact ("The conversation starts here"): the email address, Instagram and LinkedIn.
 - **"Our work so far" is hidden until past events, competitions or editions are supplied (item 33).**
@@ -113,9 +114,21 @@ Updated 9 December 2026 from the client's Capital Forum deck. The page text live
 - New listings are added in the /host dashboard, so the page layout does not need to change.
 - Each listing is a card. Its own page has: a link back to all open positions, the team, the title and summary, a row of facts (Open to, Commitment, Term, and team size and deadline when set), "About the role", "What you would do" and "What we look for" side by side (each up to eight short points, hidden when empty), then the Apply box, or "Applications closed" with a contact line. (Added 9 December 2026.)
 
+## Events
+
+Added 9 December 2026. Events are entered in the /host dashboard (Events tab), in India time, and saved as drafts until published.
+
+- An eyebrow, the heading and one line on what the page lists, with times in India time (IST).
+- Tabs: All, Upcoming and Past, each with a count (links, so they work without JavaScript and can be shared).
+- Each event as a card: its kind (workshop, talk, competition, orientation or other), title, description, organiser, when (India time, marked IST), where (a venue, online, or both), and either "Register" (upcoming, with a registration link) or "Event finished".
+- With no published events: a short message and a LinkedIn link; the page is not indexed by search engines, and the Events menu link, footer link, sitemap entry and the Home strip stay hidden.
+- Registrations happen on the linked page (for example a Google Form); the website does not collect them.
+
 ## Start a Project
 
 - A short form: name, work email, company, stage, website or LinkedIn, the business question, the area (Strategy, Data & Analytics, Market & Business Intelligence, or not sure), timeline and budget (optional).
+- Before the form (for startups): a "Get to know TFQX first" panel pointing to Services and How We Work, with a "View capability deck" button **once a deck link is supplied**, then the "Worked with" logos **once supplied (lib/logos.ts)**.
+- Under the form, how soon we reply. **Hidden until the team commits to a reply time (item 17; REPLY_TIME in lib/site.ts).**
 - What happens next: when we reply, the next step and a line on confidentiality.
 - Direct contact: one email, LinkedIn and Instagram.
 - A pointer for students to the Join Us page.

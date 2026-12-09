@@ -97,17 +97,24 @@ export default function OpeningsBrowser({
             <label htmlFor="openings-search" className="block text-sm font-medium text-[var(--foreground)]">
               Search openings
             </label>
-            <input
-              ref={searchRef}
-              id="openings-search"
-              type="search"
-              name="q"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Title, team or skill"
-              autoComplete="off"
-              className="glass-field mt-2 w-full rounded-full px-5 py-3 text-base text-[var(--foreground)] placeholder:text-[var(--muted)]/80"
-            />
+            <div className="mt-2 flex gap-2">
+              <input
+                ref={searchRef}
+                id="openings-search"
+                type="search"
+                name="q"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Title, team or skill"
+                autoComplete="off"
+                className="glass-field w-full rounded-full px-5 py-3 text-base text-[var(--foreground)] placeholder:text-[var(--muted)]/80"
+              />
+              {/* The form's first submit button, so Enter in the search box searches instead of
+                  "pressing" the first chip (which would reset the type filter) */}
+              <button type="submit" className="rounded-full border border-[var(--border)] glass-field px-5 py-3 text-sm font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--accent-start)]/60 shrink-0">
+                Search
+              </button>
+            </div>
           </div>
           <div className="flex flex-wrap items-center gap-2" role="group" aria-labelledby="openings-filter-label">
             <span id="openings-filter-label" className="mr-1 text-sm font-medium text-[var(--foreground)]">
@@ -126,6 +133,9 @@ export default function OpeningsBrowser({
               </button>
             ))}
           </div>
+          {/* Without JavaScript only the clicked button's value is sent; this keeps the type when
+              searching. After the chips, so a chip's own value comes first (the server reads the first). */}
+          <input type="hidden" name="type" value={type} />
         </form>
       </div>
 

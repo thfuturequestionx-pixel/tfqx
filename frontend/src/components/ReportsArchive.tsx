@@ -3,8 +3,14 @@
 import { useMemo, useRef, useState, type FormEvent } from 'react';
 import ReportCard from '@/components/ReportCard';
 import type { Project } from '@/lib/api';
+import { filterReports, sortReports, toReportSort, type ReportSort } from '@/lib/reports';
 
 const ALL = '';
+
+const SORTS: { value: ReportSort; label: string }[] = [
+  { value: 'newest', label: 'Newest' },
+  { value: 'oldest', label: 'Oldest' },
+];
 
 const chipCls = (active: boolean) =>
   `rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
@@ -13,22 +19,16 @@ const chipCls = (active: boolean) =>
       : 'glass-field text-[var(--foreground)] hover:border-[var(--accent-start)]/60'
   }`;
 
-/** Reports matching the search text (title, summary, tags, contributors) and area. */
-export function filterReports(reports: Project[], query: string, category: string): Project[] {
-  const q = query.trim().toLowerCase();
-  return reports.filter((r) => {
-    if (category && r.category !== category) return false;
-    if (!q) return true;
-    return [r.title, r.summary, r.author_name, ...r.tags, ...r.members].some((x) => x?.toLowerCase().includes(q));
-  });
-}
-
-/** Keep ?category= in the address bar in step with the filter, so filtered views can be shared. */
-function syncUrl(category: string) {
+/** Keep ?q=, ?category= and ?sort= in the address bar in step with the archive, so views can be shared. */
+function syncUrl(query: string, category: string, sort: ReportSort) {
   const url = new URL(window.location.href);
-  url.searchParams.delete('q');
+  const q = query.trim();
+  if (q) url.searchParams.set('q', q);
+  else url.searchParams.delete('q');
   if (category) url.searchParams.set('category', category);
   else url.searchParams.delete('category');
+  if (sort === 'oldest') url.searchParams.set('sort', sort);
+  else url.searchParams.delete('sort');
   window.history.replaceState(window.history.state, '', url);
 }
 
@@ -45,33 +45,52 @@ export default function ReportsArchive({
   reports,
   initialQuery,
   initialCategory,
+  initialSort,
 }: {
   reports: Project[];
   initialQuery: string;
   initialCategory: string;
+  initialSort: ReportSort;
 }) {
   const [query, setQuery] = useState(initialQuery);
   const [category, setCategory] = useState(initialCategory);
+  const [sort, setSort] = useState<ReportSort>(initialSort);
   const searchRef = useRef<HTMLInputElement>(null);
 
-  const categories = useMemo(() => [...new Set(reports.map((r) => r.category))].sort(), [reports]);
-  const visible = useMemo(() => filterReports(reports, query, category), [reports, query, category]);
+  // Chip counts cover all reports (not narrowed by the search), so chips don't jump while typing
+  const counts = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const r of reports) m.set(r.category, (m.get(r.category) ?? 0) + 1);
+    return m;
+  }, [reports]);
+  const categories = useMemo(() => [...counts.keys()].sort(), [counts]);
+  const visible = useMemo(
+    () => sortReports(filterReports(reports, query, category), sort),
+    [reports, query, category, sort],
+  );
   const filtered = !!query.trim() || !!category;
 
-  function choose(next: string) {
-    setCategory(next);
-    syncUrl(next);
+  function update(next: { query?: string; category?: string; sort?: ReportSort }) {
+    const q = next.query ?? query;
+    const c = next.category ?? category;
+    const s = next.sort ?? sort;
+    setQuery(q);
+    setCategory(c);
+    setSort(s);
+    syncUrl(q, c, s);
   }
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
+    // With JavaScript, filtering is instant; chips, sort buttons and Enter don't reload the page
     e.preventDefault();
     const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
-    if (submitter?.name === 'category') choose(submitter.value);
+    if (submitter?.name === 'category') update({ category: submitter.value });
+    else if (submitter?.name === 'sort') update({ sort: toReportSort(submitter.value) });
+    else update({});
   }
 
   function clearAll() {
-    setQuery('');
-    choose(ALL);
+    update({ query: '', category: ALL });
     searchRef.current?.focus();
   }
 
@@ -91,17 +110,27 @@ export default function ReportsArchive({
           <label htmlFor="reports-search" className="block text-sm font-medium text-[var(--foreground)]">
             Search reports
           </label>
-          <input
-            ref={searchRef}
-            id="reports-search"
-            type="search"
-            name="q"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Title, topic or contributor"
-            autoComplete="off"
-            className="glass-field mt-2 w-full rounded-full px-5 py-3 text-base text-[var(--foreground)] placeholder:text-[var(--muted)]/80"
-          />
+          <div className="mt-2 flex gap-2">
+            <input
+              ref={searchRef}
+              id="reports-search"
+              type="search"
+              name="q"
+              value={query}
+              onChange={(e) => update({ query: e.target.value })}
+              placeholder="Title, topic or contributor"
+              autoComplete="off"
+              className="glass-field w-full rounded-full px-5 py-3 text-base text-[var(--foreground)] placeholder:text-[var(--muted)]/80"
+            />
+            {/* The form's first submit button, so Enter in the search box searches instead of
+                "pressing" the first chip (which would reset the area filter) */}
+            <button
+              type="submit"
+              className="rounded-full border border-[var(--border)] glass-field px-5 py-3 text-sm font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--accent-start)]/60 shrink-0"
+            >
+              Search
+            </button>
+          </div>
         </div>
         {categories.length > 1 && (
           <div className="flex flex-wrap items-center gap-2" role="group" aria-labelledby="reports-filter-label">
@@ -117,11 +146,32 @@ export default function ReportsArchive({
                 aria-pressed={category === c}
                 className={chipCls(category === c)}
               >
-                {c || 'All'}
+                {c || 'All'} <span className="opacity-70">({c ? counts.get(c) : reports.length})</span>
               </button>
             ))}
           </div>
         )}
+        <div className="flex flex-wrap items-center gap-2" role="group" aria-labelledby="reports-sort-label">
+          <span id="reports-sort-label" className="mr-1 text-sm font-medium text-[var(--foreground)]">
+            Sort by date
+          </span>
+          {SORTS.map((s) => (
+            <button
+              key={s.value}
+              type="submit"
+              name="sort"
+              value={s.value}
+              aria-pressed={sort === s.value}
+              className={chipCls(sort === s.value)}
+            >
+              {s.label}
+            </button>
+          ))}
+        </div>
+        {/* Without JavaScript only the clicked button's own value is sent, so these carry the other
+            choice along. They come after the buttons: the server reads the first value of each name. */}
+        <input type="hidden" name="category" value={category} />
+        <input type="hidden" name="sort" value={sort} />
       </form>
 
       <p aria-live="polite" className="mt-8 text-sm text-[var(--muted)]">
@@ -142,7 +192,7 @@ export default function ReportsArchive({
         </div>
       ) : (
         <>
-          {!filtered ? (
+          {!filtered && sort === 'newest' ? (
             <>
               <ReportCard report={first} highlight className="reveal mt-4" />
               {rest.length > 0 && (

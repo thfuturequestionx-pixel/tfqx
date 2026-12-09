@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import ReportsArchive from '@/components/ReportsArchive';
+import { toReportSort } from '@/lib/reports';
 import ResearchDisclaimer from '@/components/ResearchDisclaimer';
 import { InstagramIcon, LinkedInIcon } from '@/components/SocialIcons';
 import { getProjects, type ProjectList } from '@/lib/api';
@@ -14,7 +15,7 @@ export const metadata: Metadata = {
   description: `${CF.hero.tagline} ${CF.about.paragraphs[0]}`,
 };
 
-type SearchParams = Promise<{ q?: string | string[]; category?: string | string[] }>;
+type SearchParams = Promise<{ q?: string | string[]; category?: string | string[]; sort?: string | string[] }>;
 const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? '';
 
 const containerCls = 'mx-auto max-w-7xl px-4 sm:px-6 lg:px-8';
@@ -63,6 +64,7 @@ export default async function CapitalForumPage({ searchParams }: { searchParams:
   const sp = await searchParams;
   const initialQuery = first(sp.q).slice(0, 100);
   const initialCategory = first(sp.category).slice(0, 60);
+  const initialSort = toReportSort(first(sp.sort));
 
   // Reports are projects with kind "capital_forum", newest publish date (completed_on) first
   const data = await getProjects({ kind: 'capital_forum', sort: 'published', limit: 50 }).catch(
@@ -228,10 +230,11 @@ export default async function CapitalForumPage({ searchParams }: { searchParams:
           ) : (
             <ReportsArchive
               // ?q= and ?category= come from the form when JavaScript is off; the archive filters on render
-              key={`${initialQuery}|${category}`}
+              key={`${initialQuery}|${category}|${initialSort}`}
               reports={reports}
               initialQuery={initialQuery}
               initialCategory={category}
+              initialSort={initialSort}
             />
           )}
         </div>

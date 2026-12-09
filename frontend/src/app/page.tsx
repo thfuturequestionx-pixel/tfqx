@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import Image from 'next/image';
+import EventCard from '@/components/EventCard';
 import HeroCarousel from '@/components/HeroCarousel';
+import LogoStrip from '@/components/LogoStrip';
 import ProjectCard from '@/components/ProjectCard';
 import ResearchCard from '@/components/ResearchCard';
 import ClosingCta from '@/components/ClosingCta';
@@ -11,11 +12,10 @@ import StepRow from '@/components/StepRow';
 import TeamAvatar from '@/components/TeamAvatar';
 import { LinkedInIcon } from '@/components/SocialIcons';
 import { getOpenings, getProjects, type Opening, type Project } from '@/lib/api';
-import { formatDate } from '@/lib/format';
 import { APPLY_URL } from '@/lib/apply';
 import { getUpcomingEvents } from '@/lib/events';
 import { HERO_IMAGES } from '@/lib/hero-images';
-import { PEOPLE_WORKED_AT, WORKED_WITH, type Logo } from '@/lib/logos';
+import { PEOPLE_WORKED_AT, WORKED_WITH } from '@/lib/logos';
 import { SERVICES, STEPS, STUDENT_STEPS } from '@/lib/services';
 import { CAPABILITY_DECK_URL, EVENTS_HREF, START_PROJECT_HREF } from '@/lib/site';
 import { TEAM } from '@/lib/team';
@@ -64,41 +64,6 @@ async function getOpenOpenings(): Promise<Opening[] | null> {
   } catch {
     return null;
   }
-}
-
-/** A row of logos in a glass block. Hidden by the caller when the list is empty. */
-function LogoStrip({ id, title, logos }: { id: string; title: string; logos: Logo[] }) {
-  return (
-    <div className="reveal glass rounded-3xl border border-[var(--border)] p-6 sm:p-8">
-      <h2 id={id} className="eyebrow">
-        {title}
-      </h2>
-      <ul className="mt-6 flex flex-wrap items-center gap-x-10 gap-y-6">
-        {logos.map((logo) => {
-          const img = (
-            <Image
-              src={logo.src}
-              alt={logo.name}
-              width={logo.width}
-              height={logo.height}
-              className="h-8 w-auto opacity-80 grayscale transition hover:opacity-100 hover:grayscale-0 sm:h-10"
-            />
-          );
-          return (
-            <li key={logo.name}>
-              {logo.href ? (
-                <a href={logo.href} target="_blank" rel="noopener noreferrer" aria-label={`${logo.name} (opens in a new tab)`}>
-                  {img}
-                </a>
-              ) : (
-                img
-              )}
-            </li>
-          );
-        })}
-      </ul>
-    </div>
-  );
 }
 
 const sectionCls = 'mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8';
@@ -354,23 +319,14 @@ export default async function Home() {
           </ul>
         </section>
 
-        {/* 8. Upcoming events: up to two. Hidden until the Events feature has published events. */}
+        {/* 8. Upcoming events: up to two upcoming published events. Hidden when there are none. */}
         {events.length > 0 && (
           <section aria-labelledby="upcoming-events" className={sectionCls}>
             <SectionHeading id="upcoming-events" eyebrow="Events" title="Upcoming events" more={{ label: 'All events →', href: EVENTS_HREF }} />
             <ul className="mt-10 grid gap-6 md:grid-cols-2">
               {events.slice(0, 2).map((ev) => (
                 <li key={ev.id} className="reveal">
-                  <Link
-                    href={ev.href}
-                    className="flex h-full flex-col rounded-2xl border border-[var(--border)] glass p-6 transition-colors hover:border-[var(--accent-start)]/40 sm:p-8"
-                  >
-                    <time dateTime={ev.date} className="text-xs font-semibold uppercase tracking-wide text-[var(--accent-start)]">
-                      {formatDate(ev.date)}
-                    </time>
-                    <h3 className="mt-2 text-lg font-semibold text-[var(--foreground)]">{ev.title}</h3>
-                    <p className="mt-2 text-sm text-[var(--muted)]">{ev.summary}</p>
-                  </Link>
+                  <EventCard event={ev} headingLevel="h3" compact />
                 </li>
               ))}
             </ul>

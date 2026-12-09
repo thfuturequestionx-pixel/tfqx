@@ -509,3 +509,82 @@ export async function deleteApplication(token: string, id: string): Promise<void
   });
   if (!res.ok) throw await toApiError(res);
 }
+// ---------- Events ----------
+
+export const EVENT_KINDS = ['workshop', 'talk', 'competition', 'orientation', 'other'] as const;
+export type EventKind = (typeof EVENT_KINDS)[number];
+export type EventStatus = 'published' | 'draft';
+
+export const EVENT_KIND_LABEL: Record<EventKind, string> = {
+  workshop: 'Workshop',
+  talk: 'Talk',
+  competition: 'Competition',
+  orientation: 'Orientation',
+  other: 'Event',
+};
+
+export interface EventInput {
+  title: string;
+  kind: EventKind;
+  description: string;
+  organiser: string;
+  /** ISO 8601 with a time zone; the API stores UTC */
+  starts_at: string;
+  ends_at: string | null;
+  venue: string;
+  online_url: string | null;
+  registration_url: string | null;
+  /** An uploaded file (/files/...) or an http(s) address */
+  image: string | null;
+  status: EventStatus;
+}
+
+export interface TfqxEvent extends EventInput {
+  id: string;
+  created_at: string;
+  updated_at: string;
+  /** The event has ended (its end time, or its start time when it has none) */
+  finished: boolean;
+}
+
+export interface EventList {
+  items: TfqxEvent[];
+  upcoming_count: number;
+  past_count: number;
+}
+
+export type EventWhen = 'upcoming' | 'past';
+
+/** Public: published events, all or one group, with the counts of both groups. */
+export async function getEvents(when?: EventWhen, init: RequestInit = { cache: 'no-store' }): Promise<EventList> {
+  const res = await fetch(`${apiBase()}/api/events${when ? `?when=${when}` : ''}`, init);
+  if (!res.ok) throw await toApiError(res);
+  return res.json();
+}
+
+export async function getEventsToManage(token: string): Promise<TfqxEvent[]> {
+  const res = await fetch(`${apiBase()}/api/events/manage`, {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: 'no-store',
+  });
+  if (!res.ok) throw await toApiError(res);
+  return (await res.json()).items;
+}
+
+export async function saveEvent(token: string, input: EventInput, id?: string): Promise<TfqxEvent> {
+  const res = await fetch(`${apiBase()}/api/events${id ? `/${id}` : ''}`, {
+    method: id ? 'PUT' : 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify(input),
+  });
+  if (!res.ok) throw await toApiError(res);
+  return res.json();
+}
+
+export async function deleteEvent(token: string, id: string): Promise<void> {
+  const res = await fetch(`${apiBase()}/api/events/${id}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw await toApiError(res);
+}

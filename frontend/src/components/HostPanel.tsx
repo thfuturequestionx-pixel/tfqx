@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, useSyncExternalStore, type ChangeEvent, type FormEvent } from 'react';
 import EnquiriesPanel from '@/components/EnquiriesPanel';
+import EventsManager from '@/components/EventsManager';
 import OpeningsManager from '@/components/OpeningsManager';
 import {
   ApiError,
@@ -177,7 +178,7 @@ function LoginForm({ onLogin }: { onLogin: (token: string) => void }) {
 /* ------------------------------------------------------------ dashboard */
 
 function Dashboard({ token, onLogout }: { token: string; onLogout: () => void }) {
-  const [tab, setTab] = useState<'projects' | 'enquiries' | 'openings'>('projects');
+  const [tab, setTab] = useState<'projects' | 'enquiries' | 'openings' | 'events'>('projects');
   const [newCount, setNewCount] = useState(0);
 
   // Know about unread messages right away, even before the Enquiries tab is opened
@@ -189,7 +190,7 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
       });
   }, [token, onLogout]);
 
-  const tabBtn = (value: 'projects' | 'enquiries' | 'openings', label: string, badge?: number) => (
+  const tabBtn = (value: 'projects' | 'enquiries' | 'openings' | 'events', label: string, badge?: number) => (
     <button
       type="button"
       role="tab"
@@ -217,6 +218,7 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
           {tabBtn('projects', 'Projects')}
           {tabBtn('enquiries', 'Enquiries', newCount)}
           {tabBtn('openings', 'Openings')}
+          {tabBtn('events', 'Events')}
         </div>
         <button type="button" className={ghostBtn} onClick={onLogout}>
           Sign out
@@ -227,8 +229,10 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
         <ProjectsTab token={token} onLogout={onLogout} />
       ) : tab === 'enquiries' ? (
         <EnquiriesPanel token={token} onUnauthorized={onLogout} onNewCountChange={setNewCount} />
-      ) : (
+      ) : tab === 'openings' ? (
         <OpeningsManager token={token} onUnauthorized={onLogout} />
+      ) : (
+        <EventsManager token={token} onUnauthorized={onLogout} />
       )}
     </div>
   );

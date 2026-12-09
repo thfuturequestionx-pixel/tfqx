@@ -56,6 +56,11 @@ export const WHATSAPP_URL: string | null = null;
 // deck" button on Home is hidden while this is null.
 export const CAPABILITY_DECK_URL: string | null = null;
 
+// TODO(content): how quickly the team replies to messages, in their words (e.g. "We reply within
+// N working days"), once they commit to it (content document, item 17). The line under the
+// contact form is hidden while this is null.
+export const REPLY_TIME: string | null = null;
+
 // The team's address from the Capital Forum deck (content document, item 16). TODO(content): the
 // team is confirming it; check the spelling ("thfuture…") before launch.
 export const CONTACT_EMAIL: string | null = 'thfuturequestionx@gmail.com';
