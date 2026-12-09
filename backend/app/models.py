@@ -221,6 +221,7 @@ Line = Annotated[str, StringConstraints(strip_whitespace=True, max_length=80)]
 
 
 Skill = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
+ListItem = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)]
 
 
 class OpeningBase(BaseModel):
@@ -243,6 +244,10 @@ class OpeningBase(BaseModel):
     deadline: date | None = None  # last day to apply; hidden publicly after this day ends (India time)
     skills: list[Skill] = Field(default_factory=list, max_length=10)  # skills needed (optional)
     team_size: Annotated[str, StringConstraints(strip_whitespace=True, max_length=40)] = ""  # e.g. "4 to 5 students"
+    # Shown on the opening's page as "What you would do" / "What we look for" (optional; added
+    # December 2026, so older openings read as empty lists)
+    responsibilities: list[ListItem] = Field(default_factory=list, max_length=8)
+    requirements: list[ListItem] = Field(default_factory=list, max_length=8)
 
 
 class OpeningOut(OpeningBase):
