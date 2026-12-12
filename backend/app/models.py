@@ -5,8 +5,9 @@ from urllib.parse import urlparse
 
 from pydantic import AfterValidator, AwareDatetime, BaseModel, BeforeValidator, Field, StringConstraints, model_validator
 
-# Project categories. The area names follow the three teams (decision 2 in CLAUDE.md).
-CategoryName = Literal["Finance", "Strategy", "Data & Analytics", "Market & Business Intelligence", "Other"]
+# Project categories: the four areas in display order (Finance added as the fourth area in
+# December 2026), plus "Other"
+CategoryName = Literal["Strategy", "Finance", "Data & Analytics", "Market & Business Intelligence", "Other"]
 
 # Names used before December 2026. Still accepted on read and on write, and normalised to the
 # new names, so the API works before and after scripts/migrate_categories.py has been run.
@@ -28,7 +29,7 @@ def category_aliases(category: str) -> list[str]:
 Category = Annotated[CategoryName, BeforeValidator(normalise_category)]
 # Accepted as a query parameter: the new names and the legacy ones
 CategoryParam = Literal[
-    "Finance", "Strategy", "Data & Analytics", "Market & Business Intelligence", "Other",
+    "Strategy", "Finance", "Data & Analytics", "Market & Business Intelligence", "Other",
     "Analytics", "Market Intelligence",
 ]
 
@@ -130,7 +131,8 @@ Email = Annotated[str, StringConstraints(strip_whitespace=True, max_length=254),
 
 # "Start a project" fields (docs/website-content.md, Start a Project). Added December 2026; all
 # optional, and enquiries stored before then read with the defaults.
-EnquiryArea = Literal["Strategy", "Data & Analytics", "Market & Business Intelligence", "Not sure"]
+# The four areas plus "Not sure". Legacy names are normalised like project categories.
+EnquiryArea = Literal["Strategy", "Finance", "Data & Analytics", "Market & Business Intelligence", "Not sure"]
 ShortText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=100)]
 
 _BARE_DOMAIN_RE = re.compile(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+(?::\d{1,5})?(?:[/?#]\S*)?", re.I)
@@ -167,7 +169,7 @@ class EnquiryCreate(BaseModel):
     message: Annotated[str, StringConstraints(strip_whitespace=True, min_length=10, max_length=3000)]
     # Start a project (optional; "" or missing = not given). Not named `website`: that is the honeypot.
     stage: ShortText = ""
-    area: Annotated[EnquiryArea | None, BeforeValidator(_empty_to_none)] = None
+    area: Annotated[EnquiryArea | None, BeforeValidator(normalise_category), BeforeValidator(_empty_to_none)] = None
     timeline: ShortText = ""
     budget: ShortText = ""
     company_url: Annotated[CompanyUrl | None, BeforeValidator(_empty_to_none)] = None  # website or LinkedIn
