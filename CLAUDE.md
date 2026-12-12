@@ -24,7 +24,7 @@ Source of truth: docs/website-content.md (the approved content document).
 
 ## Decisions (5 December 2026)
 1. Openings stay in MongoDB, managed in the /host dashboard (no data file).
-2. Area names are the team names everywhere: "Strategy", "Data & Analytics", "Market & Business Intelligence". Work filters also include "Finance". The existing project categories "Analytics" and "Market Intelligence" are renamed in Step 4 with a dry-run migration script.
+2. Four areas, in this order everywhere (12 December 2026, replacing the earlier three-area rule): "Strategy", "Finance", "Data & Analytics", "Market & Business Intelligence" (`AREAS` in lib/api.ts; backend `CategoryName` / `EnquiryArea`). They cover project categories, opening teams (`group`), the enquiry `area`, the Work filter and the host forms. Always the full name "Market & Business Intelligence"; "Market Intelligence" is retired. The three teams/services (`TEAMS`, the tagline's "Three Teams") stay without Finance until the team confirms otherwise. The existing project categories "Analytics" and "Market Intelligence" are renamed in Step 4 with a dry-run migration script.
 3. Theme: dark by default for first-time visitors whatever their system setting; the toggle works and the saved choice is remembered; no flash of the wrong theme on load. Since 9 December 2026 the design system is a black/white base with pink glass (it replaced the full-page magenta gradient of 7 December).
 4. Team titles: keep what is in the code ("Founding Member" etc.) until the team confirms.
 5. /apply/[id] moves to /openings/[id] in Step 5, with a permanent redirect.

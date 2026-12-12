@@ -75,7 +75,12 @@ export const PUBLIC_ROUTES = [
   ...LEGAL_LINKS.map((l) => l.href),
 ];
 
-/** The three teams. Their names are also the service / area names (decision 2 in CLAUDE.md). */
+/**
+ * The three teams (and the three services, the tagline's "Three Teams"). The areas are a separate
+ * list of four, with Finance (AREAS in lib/api.ts).
+ * TODO(content): confirm whether Finance is also a fourth team / service. If so, add it here and add
+ * its service text (covers, what you receive) to lib/services.tsx; nothing is shown until then.
+ */
 export const TEAMS = ['Strategy', 'Data & Analytics', 'Market & Business Intelligence'] as const;
 
 /** Links in the empty state of /openings (decision 6: no email sign-up). Each is hidden if set to null. */

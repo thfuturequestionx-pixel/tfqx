@@ -48,7 +48,7 @@ Uploaded files (project images, report PDFs) are stored on disk under `UPLOAD_DI
 
 ## Category migration (one-off)
 
-Older data may use the area names "Analytics" and "Market Intelligence". The API reads them as "Data & Analytics" and "Market & Business Intelligence" either way; this script renames them in the database (projects and openings). It is a dry run unless `--apply` is given. Take a database backup first.
+The four areas are Strategy, Finance, Data & Analytics and Market & Business Intelligence. Older data may use the retired names "Analytics" and "Market Intelligence". The API reads them as "Data & Analytics" and "Market & Business Intelligence" either way; this script renames them in the database (projects and openings). It is a dry run unless `--apply` is given. Take a database backup first.
 
 Run these in `backend/`, with the stack running. First the dry run:
 
@@ -61,4 +61,31 @@ Then, after checking the counts, still in `backend/`:
 
 ```bash
 docker compose exec -T api python - --apply < scripts/migrate_categories.py
+```
+
+## Openings seed (one-off)
+
+`backend/scripts/seed_openings.py` makes sure the "Associates" and "Directorates" openings exist and are open, with their application form links and time commitment. It renames an existing "Junior Analyst" opening to "Associates" (keeping everything else about it) instead of creating a second one, touches no other opening, and is safe to run more than once. It is a dry run unless `--apply` is given. Take a database backup first.
+
+With the stack running, in `backend/`, first the dry run:
+
+```bash
+cd backend
+docker compose exec -T api python - < scripts/seed_openings.py
+```
+
+Then, after reading its summary, still in `backend/`:
+
+```bash
+docker compose exec -T api python - --apply < scripts/seed_openings.py
+```
+
+Without Docker, from `backend/` on any machine with Python 3 and `pip install pymongo`, using the production connection string (it is never printed):
+
+```bash
+MONGODB_URI="<connection string>" MONGODB_DB="tfqx" python scripts/seed_openings.py
+```
+
+```bash
+MONGODB_URI="<connection string>" MONGODB_DB="tfqx" python scripts/seed_openings.py --apply
 ```

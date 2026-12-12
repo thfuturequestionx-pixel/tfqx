@@ -8,8 +8,12 @@
 const SERVER_API_URL = (process.env.API_URL ?? 'http://localhost:8000').replace(/\/$/, '');
 const apiBase = () => (typeof window === 'undefined' ? SERVER_API_URL : '');
 
-/** Project categories, in display order. The area names follow the three teams (decision 2). */
-export const CATEGORIES = ['Strategy', 'Data & Analytics', 'Market & Business Intelligence', 'Finance', 'Other'] as const;
+/** The four areas, in this order everywhere (Finance became the fourth area in December 2026). */
+export const AREAS = ['Strategy', 'Finance', 'Data & Analytics', 'Market & Business Intelligence'] as const;
+export type Area = (typeof AREAS)[number];
+
+/** Project categories, in display order: the four areas, then "Other". */
+export const CATEGORIES = [...AREAS, 'Other'] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 /** Names used before December 2026. The API normalises them; links may still carry them. */
@@ -104,7 +108,7 @@ export type EnquiryType = (typeof ENQUIRY_TYPES)[number];
 export type EnquiryStatus = 'new' | 'handled';
 
 /** "Start a project" areas: the three teams, or not sure (docs/website-content.md). */
-export const ENQUIRY_AREAS = ['Strategy', 'Data & Analytics', 'Market & Business Intelligence', 'Not sure'] as const;
+export const ENQUIRY_AREAS = [...AREAS, 'Not sure'] as const;
 export type EnquiryArea = (typeof ENQUIRY_AREAS)[number];
 
 export interface EnquiryInput {

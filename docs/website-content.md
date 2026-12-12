@@ -66,7 +66,7 @@ The menu reads: Home, Services, Work, Capital Forum, Events (once there are even
 
 ## Work
 
-- A list of projects that can be filtered by category (Strategy, Data & Analytics, Market & Business Intelligence, Finance) and by type (startup project or TFQX research).
+- A list of projects that can be filtered by category (Strategy, Finance, Data & Analytics, Market & Business Intelligence) and by type (startup project or TFQX research).
 - Each project card shows an image, title, category and a one-line outcome.
 - Each project has its own page with the question, our approach, what we delivered, the findings and a quote from the client if we have one.
 - There should be a few projects live at launch so the page is not empty.
@@ -126,7 +126,7 @@ Added 9 December 2026. Events are entered in the /host dashboard (Events tab), i
 
 ## Start a Project
 
-- A short form: name, work email, company, stage, website or LinkedIn, the business question, the area (Strategy, Data & Analytics, Market & Business Intelligence, or not sure), timeline and budget (optional).
+- A short form: name, work email, company, stage, website or LinkedIn, the business question, the area (Strategy, Finance, Data & Analytics, Market & Business Intelligence, or not sure), timeline and budget (optional).
 - Before the form (for startups): a "Get to know TFQX first" panel pointing to Services and How We Work, with a "View capability deck" button **once a deck link is supplied**, then the "Worked with" logos **once supplied (lib/logos.ts)**.
 - Under the form, how soon we reply. **Hidden until the team commits to a reply time (item 17; REPLY_TIME in lib/site.ts).**
 - What happens next: when we reply, the next step and a line on confidentiality.
@@ -150,7 +150,7 @@ Three short pages: what the forms collect and where it is stored, the terms for 
 # 5. Decisions (5 December 2026)
 
 - Openings stay in the database and are managed in the /host dashboard.
-- The area names are the team names everywhere: Strategy, Data & Analytics, and Market & Business Intelligence. The Work filters also include Finance.
+- Four areas, in this order everywhere (updated 12 December 2026): Strategy, Finance, Data & Analytics, Market & Business Intelligence. They are used for project categories, opening teams, the enquiry form and the Work filters. Always use the full name "Market & Business Intelligence"; "Market Intelligence" is retired (old data and links using it, or "Analytics", are still read as the new names). The three teams and services stay Strategy, Data & Analytics, and Market & Business Intelligence until the team confirms whether Finance is a fourth (item 1).
 - Dark theme by default, light as an option. Updated 9 December 2026: black/white base with pink glass and soft pink glows (replacing the pink/magenta gradient of 7 December, which itself replaced the background video).
 - Wording (9 December 2026): TFQX is described as "an organisation" with the label "Strategy & Analytics Lab", never as student-led, student-run or an informal group; work is "delivered by our teams". The footer, Terms and Disclaimer lines calling TFQX an organisation await the team's confirmation of the legal wording (item 4).
 - Team titles stay as they are on the current website until the team confirms them (item 14).
@@ -165,7 +165,7 @@ Please fill in an owner for each item. We will leave a section out rather than w
 
 | # | What we need | Used on | Owner |
 |---|---|---|---|
-| 1 | Confirm the three teams are Strategy, Data & Analytics, and Market & Business Intelligence | Home, How We Work | |
+| 1 | Confirm the three teams are Strategy, Data & Analytics, and Market & Business Intelligence, and whether Finance (now the fourth area) is also a fourth team and service; if so, its service text (what it covers, what you receive) | Home, How We Work, Services | |
 | 2 | Approve the positioning sentence and tagline | All pages | |
 | 3 | Logo files, brand colours and fonts | Design | |
 | 4 | How TFQX describes itself publicly (for example student collective or registered entity), so the terms and claims are accurate | About, legal pages | |
@@ -185,6 +185,7 @@ Please fill in an owner for each item. We will leave a section out rather than w
 | 18 | Confirm the social media links | Header, footer | |
 | 19 | Domain name and DNS access, or a decision to buy one | Launch | |
 | 20 | Access to the Vercel project and the code repository | Build | |
+| 36 | A legal review of the Finance and investment-research wording against India's research-analyst rules (SEBI), alongside items 4, 8, 9, 13 and 31 | Capital Forum, Services, legal pages | |
 
 ### Good to have
 
@@ -195,7 +196,7 @@ Please fill in an owner for each item. We will leave a section out rather than w
 | 23 | Permission to show college logos, or agree to a plain list of colleges | About | |
 | 24 | Mentor names, photos and permission to publish | About | |
 | 25 | A short text on why TFQX started | About | |
-| 26 | Each current opening: title, whether it is a project or a role, description, skills needed, time commitment, deadline and its Google Form link | Openings | |
+| 26 | Each current opening: title, whether it is a project or a role, description, skills needed, time commitment, deadline and its Google Form link. **Associates and Directorates: form links and time commitment supplied (backend/scripts/seed_openings.py); their descriptions are still needed.** | Openings | |
 | 27 | Whether to use one Google Form per opening or one form with a "which opening" question | Openings | |
 | 28 | Who checks the form responses, and who can apply (years, colleges) | Openings, Join Us | |
 | 29 | How selection works, in a couple of lines | Openings, Join Us | |

@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/work' },
   title: 'Work',
   description:
-    'Projects and case studies across Strategy, Data & Analytics, Market & Business Intelligence and Finance.',
+    'Projects and case studies across Strategy, Finance, Data & Analytics and Market & Business Intelligence.',
 };
 
 const PAGE_SIZE = 12;
@@ -72,7 +72,7 @@ export default async function WorkPage({ searchParams }: { searchParams: SearchP
             Projects and <span className="text-gradient">case studies</span>
           </>
         }
-        intro="Projects across Strategy, Data & Analytics, Market & Business Intelligence and Finance."
+        intro="Projects across Strategy, Finance, Data & Analytics and Market & Business Intelligence."
       />
       {/* TODO(content): startup case studies (content document, items 5 and 21) and the "type" filter
           (startup project or TFQX research), which needs that data first. */}

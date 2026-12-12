@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
+  AREAS,
   ApiError,
   deleteOpening,
   errorMessage,
@@ -124,7 +125,8 @@ export default function OpeningsManager({ token, onUnauthorized }: { token: stri
     }
   }
 
-  const groups = [...new Set(items.map((o) => o.group).filter(Boolean))];
+  // Suggestions for the Team field: the four areas first, then any other team already in use
+  const groups = [...new Set([...AREAS, ...items.map((o) => o.group).filter(Boolean)])];
 
   return (
     <section aria-label="Openings" className="space-y-8">
@@ -406,7 +408,10 @@ function OpeningForm({
               <option key={g} value={g} />
             ))}
           </datalist>
-          <span className={hintCls}>Optional. Roles with the same team are grouped under one filter button.</span>
+          <span className={hintCls}>
+            Optional. Shown as a label on the opening, e.g. one of the four areas: Strategy, Finance, Data &amp;
+            Analytics, Market &amp; Business Intelligence.
+          </span>
         </label>
 
         <label className={`${labelCls} sm:col-span-2`}>
