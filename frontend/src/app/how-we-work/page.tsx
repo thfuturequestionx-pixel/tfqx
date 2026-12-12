@@ -11,7 +11,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/how-we-work' },
   title: 'How We Work',
   description:
-    'How a TFQX project runs: the four steps from understanding your needs to beginning the project, the three teams, and the kinds of deliverables we produce.',
+    'How a TFQX project runs: the four steps from understanding your needs to beginning the project, the four teams, and the kinds of deliverables we produce.',
 };
 
 // The four steps come from lib/services.tsx (docs/website-content.md, Home → How we work).
@@ -49,12 +49,12 @@ export default function HowWeWork() {
         </div>
       </section>
 
-      {/* The three teams */}
+      {/* The four teams */}
       <section aria-labelledby="teams" className="mt-20">
-        <SectionHeading id="teams" eyebrow="Teams" title="The three teams" />
+        <SectionHeading id="teams" eyebrow="Teams" title="The four teams" />
         {/* TODO(content): who is on a project team and how the work is checked before it is
             delivered (content document, How We Work; items 1 and 7). Hidden until supplied. */}
-        <ul className="mt-8 grid gap-6 sm:grid-cols-3">
+        <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {TEAMS.map((team) => (
             <li
               key={team}
@@ -65,7 +65,8 @@ export default function HowWeWork() {
           ))}
         </ul>
         <p className="mt-6 text-[var(--muted)]">
-          Most projects use all three teams.{' '}
+          {/* TODO(content): "Most projects use all three teams." was removed with the move to four
+              verticals; add a line on how the verticals combine on a project if the team supplies one. */}
           <Link href="/services" className="font-medium text-[var(--accent-start)] hover:underline">
             What each team covers
           </Link>

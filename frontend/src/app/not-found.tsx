@@ -34,7 +34,7 @@ export default function NotFound() {
           href="/work"
           className="rounded-full border border-[var(--border)] px-6 py-3 text-sm font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--accent-start)]/40"
         >
-          See our work
+          Explore our work
         </Link>
       </div>
     </section>

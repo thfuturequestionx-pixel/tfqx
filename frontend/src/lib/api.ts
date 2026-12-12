@@ -107,7 +107,7 @@ export const ENQUIRY_TYPES = ['company', 'student', 'other'] as const;
 export type EnquiryType = (typeof ENQUIRY_TYPES)[number];
 export type EnquiryStatus = 'new' | 'handled';
 
-/** "Start a project" areas: the three teams, or not sure (docs/website-content.md). */
+/** "Start a project" areas: the four areas, or not sure (docs/website-content.md). */
 export const ENQUIRY_AREAS = [...AREAS, 'Not sure'] as const;
 export type EnquiryArea = (typeof ENQUIRY_AREAS)[number];
 

@@ -1,3 +1,5 @@
+import { AREAS } from '@/lib/api';
+
 /**
  * Site-wide settings shared by the header, footer, metadata and sitemap.
  * Content comes from docs/website-content.md; do not invent values here.
@@ -9,7 +11,7 @@ export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3
 export const SITE_NAME = 'TFQX';
 
 export const SITE_DESCRIPTION =
-  'TFQX is an organisation that helps startups answer real business questions through strategy, data and market intelligence.';
+  'TFQX is a Strategy & Analytics Lab working across Strategy, Finance, Data & Analytics, and Market & Business Intelligence.';
 
 export type NavLink = { label: string; href: string };
 
@@ -76,12 +78,11 @@ export const PUBLIC_ROUTES = [
 ];
 
 /**
- * The three teams (and the three services, the tagline's "Three Teams"). The areas are a separate
- * list of four, with Finance (AREAS in lib/api.ts).
- * TODO(content): confirm whether Finance is also a fourth team / service. If so, add it here and add
- * its service text (covers, what you receive) to lib/services.tsx; nothing is shown until then.
+ * The four teams / verticals. Since 12 December 2026 they are the same list as the four areas
+ * (AREAS in lib/api.ts), in the same order: Strategy, Finance, Data & Analytics, Market & Business
+ * Intelligence.
  */
-export const TEAMS = ['Strategy', 'Data & Analytics', 'Market & Business Intelligence'] as const;
+export const TEAMS = AREAS;
 
 /** Links in the empty state of /openings (decision 6: no email sign-up). Each is hidden if set to null. */
 export const OPENINGS_EMPTY_LINKS: { linkedin: string | null; contact: string | null } = {

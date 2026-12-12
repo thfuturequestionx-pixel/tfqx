@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import NumberedCards, { type NumberedCard } from '@/components/NumberedCards';
 import PageHeader from '@/components/PageHeader';
 import SectionHeading, { GLASS_PANEL } from '@/components/SectionHeading';
 import StepRow from '@/components/StepRow';
@@ -10,14 +11,39 @@ export const metadata: Metadata = {
   alternates: { canonical: '/join' },
   title: 'Join Us',
   description:
-    'For students: why to join TFQX and how it works. Apply, get selected, join a team and work on a real project.',
+    'For students: why be a part of TFQX and how it works. Apply for a relevant project, go through screening and an interview, and receive a selection email.',
 };
 
-// From docs/website-content.md, Join Us → Why join.
-const WHY_JOIN = ['Real cases', 'Practical skills', 'Working with other students', 'Work for your portfolio'];
-
-
-const cardCls = 'rounded-2xl border border-[var(--border)] glass p-6';
+// Approved text of 12 December 2026 (docs/website-content.md, Join Us → Why be a part of TFQX?).
+const WHY_JOIN: NumberedCard[] = [
+  {
+    title: 'Work on Real-World Business Challenges',
+    text: 'Move beyond classroom concepts. Work on live projects, business cases and research assignments involving startups, venture capital firms and financial services organisations. Analyse real business problems, develop strategic recommendations and contribute to work with practical applications.',
+  },
+  {
+    title: 'Develop Skills That Matter in the Industry',
+    text: 'Build more than theoretical knowledge. Gain hands-on exposure to financial modelling, equity research, market intelligence, business strategy, data analytics, valuation, consulting and investment research. Learn to interpret data, evaluate business opportunities, communicate insights and present structured recommendations.',
+  },
+  {
+    // TODO(content): the team to confirm "70+ colleges" is accurate before launch (content document, item 38).
+    title: 'Connect Across 70+ Colleges',
+    text: 'Be part of an expanding cross-college network spanning 70+ colleges and institutions. Collaborate with students from diverse academic backgrounds, exchange perspectives, build meaningful professional relationships and work alongside individuals who share an interest in finance, strategy, analytics and business.',
+  },
+  {
+    // TODO(content): the team to confirm "published research reports" is accurate before launch (content document, item 38).
+    title: 'Build a Portfolio of Actual Work',
+    text: 'Turn your learning into demonstrable experience. Contribute to published research reports, investment intelligence studies, business strategy projects and analytical assignments. Develop a portfolio that reflects your ability to research, analyse, solve problems and deliver outcomes — something you can confidently bring to future internship and career opportunities.',
+  },
+  {
+    title: 'Gain Industry & Professional Exposure',
+    text: 'Engage with startup founders, industry professionals, consultants and finance practitioners through collaborative projects and professional interactions. Understand how organisations operate, how decisions are made and how businesses approach complex challenges.',
+  },
+  {
+    // TODO(content): the team to confirm "500+ members" is accurate before launch (content document, item 38).
+    title: 'Grow Beyond Your Campus',
+    text: "Join a growing community of 500+ members, connect with ambitious students and gain exposure to opportunities beyond your college. Through TFQX's expanding network of startups, financial services organisations and professional connections, discover avenues for collaboration, mentorship and future opportunities.",
+  },
+];
 
 export default function Join() {
   return (
@@ -52,17 +78,8 @@ export default function Join() {
       </div>
 
       <section aria-labelledby="why-join" className="mt-20">
-        <SectionHeading id="why-join" eyebrow="For students" title="Why join" />
-        <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {WHY_JOIN.map((item) => (
-            <li
-              key={item}
-              className={`reveal ${cardCls} text-lg font-semibold text-[var(--foreground)]`}
-            >
-              {item}
-            </li>
-          ))}
-        </ul>
+        <SectionHeading id="why-join" eyebrow="For students" title="Why be a part of TFQX?" />
+        <NumberedCards items={WHY_JOIN} cols="md:grid-cols-2 lg:grid-cols-3" className="mt-8" />
       </section>
 
       <section aria-labelledby="how-it-works" className="mt-20">

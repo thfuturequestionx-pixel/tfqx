@@ -24,7 +24,7 @@ import { TEAM } from '@/lib/team';
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
   description:
-    'One Question. Three Teams. One Project. One Final Answer. TFQX is an organisation that helps startups answer real business questions through strategy, data and market intelligence.',
+    'One Question. Four Verticals. One Integrated Approach. TFQX is a Strategy & Analytics Lab working across Strategy, Finance, Data & Analytics, and Market & Business Intelligence.',
 };
 
 // Every read below falls back to "nothing", so Home still loads when the API is down; each section
@@ -120,19 +120,19 @@ export default async function Home() {
                 hasPhotos ? 'max-w-2xl' : 'max-w-4xl lg:text-6xl'
               }`}
             >
-              One Question. Three Teams. One Project. <span className="text-gradient">One Final Answer.</span>
+              One Question. Four Verticals. <span className="text-gradient">One Integrated Approach.</span>
             </h1>
             <p className="mt-6 max-w-xl text-base text-[var(--muted)] sm:text-lg">
-              We help startups answer real business questions through strategy, data and market
-              intelligence, delivered by our teams, with structured analysis and evidence-backed
-              recommendations.
+              TFQX is a Strategy &amp; Analytics Lab working across Strategy, Finance, Data &amp; Analytics, and
+              Market &amp; Business Intelligence. We partner with organisations to solve complex business
+              challenges through structured research, rigorous analysis and actionable insights.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <Link href={START_PROJECT_HREF} className={primaryBtnCls}>
                 Start a project
               </Link>
               <Link href="/work" className={secondaryBtnCls}>
-                See our work
+                Explore our work
               </Link>
             </div>
             {/* Figures row: hidden until lib/stats.ts holds verified figures and a note (item 6) */}
@@ -155,10 +155,10 @@ export default async function Home() {
           </section>
         )}
 
-        {/* 3. The three teams */}
+        {/* 3. The four services / verticals: full paragraphs, 2x2 on wide screens */}
         <section aria-labelledby="what-we-do" className={sectionCls}>
           <SectionHeading id="what-we-do" eyebrow="Services" title="What we do" more={{ label: 'See all services →', href: '/services' }} />
-          <ul className="mt-10 grid gap-6 md:grid-cols-3">
+          <ul className="mt-10 grid gap-6 md:grid-cols-2">
             {SERVICES.map((service) => (
               <li key={service.name} className="reveal">
                 <Link
@@ -168,8 +168,8 @@ export default async function Home() {
                   <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[var(--accent-start)]/40 bg-[var(--accent-soft)] text-[var(--accent-start)]">
                     {service.icon}
                   </span>
-                  <h3 className="mt-5 text-lg font-semibold text-[var(--foreground)]">{service.name}</h3>
-                  <p className="mt-2 text-sm text-[var(--muted)]">{service.summary}</p>
+                  <h3 className="mt-5 text-lg font-semibold text-[var(--foreground)] sm:text-xl">{service.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-[var(--muted)] sm:text-base">{service.description}</p>
                 </Link>
               </li>
             ))}
@@ -186,8 +186,8 @@ export default async function Home() {
           <p className="mt-3 max-w-2xl text-[var(--muted)]">
             Startups bring a business question; students join the teams that answer it.
           </p>
-          {/* TODO(content): a short explanation of how a project runs with the three teams
-              (content document, Home → "One Question. Three Teams."; items 1 and 7). Hidden until supplied. */}
+          {/* TODO(content): a short explanation of how a project runs across the four verticals
+              (content document, Home → "One Question. Four Verticals."; item 7). Hidden until supplied. */}
           <div className="mt-10 space-y-6">
             <div className={GLASS_PANEL}>
               <StepRow

@@ -9,7 +9,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/services' },
   title: 'Services',
   description:
-    'The three TFQX services for startups: Strategy, Data & Analytics, and Market & Business Intelligence.',
+    'The four TFQX services: Strategy & Business Consulting, Finance & Investment Research, Data & Analytics, and Market & Business Intelligence.',
 };
 
 // TODO(content): confirm the full list of things we do not do and the disclaimer wording
@@ -29,8 +29,8 @@ export default function Services() {
         intro={SITE_DESCRIPTION}
       />
 
-      <h2 className="sr-only">Our three services</h2>
-      <ul className="mt-12 grid gap-6 lg:grid-cols-3">
+      <h2 className="sr-only">Our four services</h2>
+      <ul className="mt-12 grid gap-6 lg:grid-cols-2">
         {SERVICES.map((service) => (
           <li
             key={service.name}
@@ -39,8 +39,8 @@ export default function Services() {
             <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[var(--accent-start)]/40 bg-[var(--accent-soft)] text-[var(--accent-start)]">
               {service.icon}
             </div>
-            <h3 className="mt-6 text-xl font-bold text-[var(--foreground)] sm:text-2xl">{service.name}</h3>
-            <p className="mt-3 text-[var(--muted)]">{service.covers}</p>
+            <h3 className="mt-6 text-xl font-bold text-[var(--foreground)] sm:text-2xl">{service.title}</h3>
+            <p className="mt-3 leading-relaxed text-[var(--muted)]">{service.description}</p>
             {service.receives && (
               <div className="mt-6 border-t border-[var(--border)] pt-5">
                 <h4 className="text-sm font-semibold text-[var(--foreground)]">What you receive</h4>
@@ -51,9 +51,8 @@ export default function Services() {
         ))}
       </ul>
 
-      <p className="mt-8 max-w-2xl text-base text-[var(--foreground)] sm:text-lg">
-        Most projects use all three teams.
-      </p>
+      {/* TODO(content): the old line "Most projects use all three teams." was removed with the move to
+          four verticals; add a line on how the verticals combine on a project if the team supplies one. */}
 
       <section aria-labelledby="not-offered" className="mt-20">
         <SectionHeading id="not-offered" eyebrow="Scope" title="What we do not do" />

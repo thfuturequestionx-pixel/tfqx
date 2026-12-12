@@ -125,7 +125,7 @@ export default function OpeningsManager({ token, onUnauthorized }: { token: stri
     }
   }
 
-  // Suggestions for the Team field: the four areas first, then any other team already in use
+  // Suggestions for the Team field: the four teams first, then any other team already in use
   const groups = [...new Set([...AREAS, ...items.map((o) => o.group).filter(Boolean)])];
 
   return (
@@ -409,7 +409,7 @@ function OpeningForm({
             ))}
           </datalist>
           <span className={hintCls}>
-            Optional. Shown as a label on the opening, e.g. one of the four areas: Strategy, Finance, Data &amp;
+            Optional. Shown as a label on the opening, e.g. one of the four teams: Strategy, Finance, Data &amp;
             Analytics, Market &amp; Business Intelligence.
           </span>
         </label>
