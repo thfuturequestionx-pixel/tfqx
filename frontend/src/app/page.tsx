@@ -287,33 +287,28 @@ export default async function Home() {
         {/* Team */}
         <section aria-labelledby="team" className={sectionCls}>
           <SectionHeading id="team" eyebrow="About" title="Team" more={{ label: 'More about TFQX →', href: '/about' }} />
-          <ul className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <ul className="mt-10 grid max-w-3xl gap-4 sm:grid-cols-2">
             {TEAM.map((member) => (
               <li
                 key={member.name}
                 className="reveal flex items-center gap-4 rounded-2xl border border-[var(--border)] glass p-4"
               >
-                <TeamAvatar
-                  size="sm"
-                  name={member.name}
-                  image={member.image}
-                  position={member.position}
-                  zoom={member.zoom}
-                  origin={member.origin}
-                />
+                <TeamAvatar size="sm" name={member.name} image={member.image} />
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-[var(--foreground)]">{member.name}</p>
                   <p className="text-sm text-[var(--muted)]">{member.role}</p>
                 </div>
-                <a
-                  href={member.linkedin}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={`${member.name} on LinkedIn (opens in a new tab)`}
-                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border)] text-[var(--accent-start)] transition-colors hover:border-[var(--accent-start)]/40"
-                >
-                  <LinkedInIcon />
-                </a>
+                {member.linkedin && (
+                  <a
+                    href={member.linkedin}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${member.name} on LinkedIn (opens in a new tab)`}
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[var(--border)] text-[var(--accent-start)] transition-colors hover:border-[var(--accent-start)]/40"
+                  >
+                    <LinkedInIcon />
+                  </a>
+                )}
               </li>
             ))}
           </ul>

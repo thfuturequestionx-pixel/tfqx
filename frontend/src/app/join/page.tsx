@@ -30,9 +30,8 @@ const WHY_JOIN: NumberedCard[] = [
     text: 'Be part of an expanding cross-college network spanning 70+ colleges and institutions. Collaborate with students from diverse academic backgrounds, exchange perspectives, build meaningful professional relationships and work alongside individuals who share an interest in finance, strategy, analytics and business.',
   },
   {
-    // TODO(content): the team to confirm "published research reports" is accurate before launch (content document, item 38).
     title: 'Build a Portfolio of Actual Work',
-    text: 'Turn your learning into demonstrable experience. Contribute to published research reports, investment intelligence studies, business strategy projects and analytical assignments. Develop a portfolio that reflects your ability to research, analyse, solve problems and deliver outcomes — something you can confidently bring to future internship and career opportunities.',
+    text: 'Turn your learning into demonstrable experience. Contribute to research reports, investment intelligence studies, business strategy projects and analytical assignments. Develop a portfolio that reflects your ability to research, analyse, solve problems and deliver outcomes — something you can confidently bring to future internship and career opportunities.',
   },
   {
     title: 'Gain Industry & Professional Exposure',

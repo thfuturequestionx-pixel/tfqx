@@ -43,7 +43,7 @@ The menu reads: Home, Services, Work, Capital Forum, Events (once there are even
 - Upcoming events: the next two upcoming published events, with a link to all events. **Hidden when there are none.**
 - Two ways to get involved (replaces the short "how we work" block): a numbered row for startups with the four steps (understand your needs, define the scope, agree the deliverables, begin the project) and a Start a project button, and a numbered row for students with the Join Us route (the four steps under Join Us → How it works) and an Apply to join button. **A one- or two-line description under each startup step is hidden until supplied (item 7).**
 - Who it is for: the kind of startups we help on one side, and a note for students who want to join on the other.
-- Team: photos, names and roles.
+- Team: the main row from About (photos, names and roles).
 - Common questions: cost, who works on the project, confidentiality, timeline, what you receive.
 - Closing section: a full-width band with "Have a business question? Let's work on it.", one line of text, and two buttons: Start a project and Join the team (to Join Us). The same band closes the About page.
 
@@ -107,7 +107,11 @@ Updated 12 December 2026.
   - 1 Identify real-world challenges: "We identify business, financial and market problems that require structured research and practical solutions."
   - 2 Research & analyse: "Our members, including candidates for professional qualifications such as CFA, CA and FRM, and experienced professionals, conduct rigorous financial, strategic and market analysis." **The team to confirm this wording is accurate (item 37).**
   - 3 Develop tangible deliverables: "We convert research into actionable recommendations, financial models, valuation reports, dashboards and comprehensive business intelligence."
-- Team: photo, name, role, a line of background and a LinkedIn link for each person.
+- Meet the team (updated 12 December 2026):
+  - Main row: Kartikey, Founder & President; Saumya, Vice President. **Saumya's photo to follow (initials until then).**
+  - Directorates: Saniya Singh, Director of Corporate Relations (**photo to follow**), and three "We're hiring" cards linking to Openings: Director of Research, Director of Strategy, Director of Business Development.
+  - Associates: small round photos with the name and "Associate". **Hidden until names and photos are supplied (item 39).**
+  - A line of background for each person. **Hidden until supplied (item 15).**
 - Mentors, if they are confirmed.
 - The student network: which colleges students come from, with logos only if we have permission.
 
@@ -119,7 +123,7 @@ Updated 12 December 2026.
   - 01 Work on Real-World Business Challenges: "Move beyond classroom concepts. Work on live projects, business cases and research assignments involving startups, venture capital firms and financial services organisations. Analyse real business problems, develop strategic recommendations and contribute to work with practical applications."
   - 02 Develop Skills That Matter in the Industry: "Build more than theoretical knowledge. Gain hands-on exposure to financial modelling, equity research, market intelligence, business strategy, data analytics, valuation, consulting and investment research. Learn to interpret data, evaluate business opportunities, communicate insights and present structured recommendations."
   - 03 Connect Across 70+ Colleges: "Be part of an expanding cross-college network spanning 70+ colleges and institutions. Collaborate with students from diverse academic backgrounds, exchange perspectives, build meaningful professional relationships and work alongside individuals who share an interest in finance, strategy, analytics and business." **"70+ colleges" to be confirmed (item 38).**
-  - 04 Build a Portfolio of Actual Work: "Turn your learning into demonstrable experience. Contribute to published research reports, investment intelligence studies, business strategy projects and analytical assignments. Develop a portfolio that reflects your ability to research, analyse, solve problems and deliver outcomes — something you can confidently bring to future internship and career opportunities." **"Published research reports" to be confirmed (item 38).**
+  - 04 Build a Portfolio of Actual Work: "Turn your learning into demonstrable experience. Contribute to research reports, investment intelligence studies, business strategy projects and analytical assignments. Develop a portfolio that reflects your ability to research, analyse, solve problems and deliver outcomes — something you can confidently bring to future internship and career opportunities."
   - 05 Gain Industry & Professional Exposure: "Engage with startup founders, industry professionals, consultants and finance practitioners through collaborative projects and professional interactions. Understand how organisations operate, how decisions are made and how businesses approach complex challenges."
   - 06 Grow Beyond Your Campus: "Join a growing community of 500+ members, connect with ambitious students and gain exposure to opportunities beyond your college. Through TFQX's expanding network of startups, financial services organisations and professional connections, discover avenues for collaboration, mentorship and future opportunities." **"500+ members" to be confirmed (item 38).**
 - How it works, a numbered row for students with an Apply to join button: 1 Apply for a relevant project; 2 Screening process; 3 Personal or group interview ("Depends on the participants"); 4 Selection email ("Shortlisted candidates receive a congratulations email.").
@@ -201,8 +205,8 @@ Please fill in an owner for each item. We will leave a section out rather than w
 | 11 | Capital Forum reports as PDFs, each with title, author, date, short summary and cover image | Capital Forum, Home | |
 | 12 | Capital Forum description and scope (reports only, or sessions and events too), and who to credit | Capital Forum | |
 | 13 | Research method, sourcing and corrections wording, and the research disclaimer | Capital Forum, legal pages | |
-| 14 | Final core team list and titles (the website shows four people; the deck says Co-Founder where the website says Founding Member) | About, Home | |
-| 15 | Photo, short bio and LinkedIn link for each team member | About | |
+| 14 | ~~Final core team list and titles~~ **Answered 12 December 2026: Kartikey (Founder & President), Saumya (Vice President), Saniya Singh (Director of Corporate Relations); three director roles open.** | About, Home | |
+| 15 | Photo, short bio and LinkedIn link for each team member. **Still needed: photos of Saumya and Saniya Singh (the attached photos did not reach the build; Kartikey's existing photo was re-cropped), bios for everyone, and whether to link Saumya's and Saniya's LinkedIn.** | About | |
 | 16 | One official email address and whether to publish a phone number. **Answered by the Capital Forum deck: thfuturequestionx@gmail.com, now on the site; the team is confirming it (check the spelling: "thfuture", not "thefuture").** | Contact, footer, Capital Forum | |
 | 17 | How quickly we reply, and who checks the form inbox | Contact | |
 | 18 | Confirm the social media links | Header, footer | |
@@ -210,7 +214,8 @@ Please fill in an owner for each item. We will leave a section out rather than w
 | 20 | Access to the Vercel project and the code repository | Build | |
 | 36 | A legal review of the Finance and investment-research wording against India's research-analyst rules (SEBI), alongside items 4, 8, 9, 13 and 31 | Capital Forum, Services, legal pages | |
 | 37 | Confirm the About wording "Our members, including candidates for professional qualifications such as CFA, CA and FRM, and experienced professionals…" is accurate | About | |
-| 38 | Confirm the Join Us figures and claims before launch: "70+ colleges", "500+ members" and "published research reports" (no Capital Forum report is on the site yet). Kept out of the Home figures row (lib/stats.ts) until verified (item 6) | Join Us | |
+| 38 | Confirm the Join Us figures and claims before launch: "70+ colleges" and "500+ members". Kept out of the Home figures row (lib/stats.ts) until verified (item 6) | Join Us | |
+| 39 | Associates: names and square photos (shown small, 160px) for the Associates section on About | About | |
 
 ### Good to have
 

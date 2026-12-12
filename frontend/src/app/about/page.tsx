@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 
 import ClosingCta from '@/components/ClosingCta';
 import TeamAvatar from '@/components/TeamAvatar';
-import { TEAM } from '@/lib/team';
+import Link from 'next/link';
+import { ASSOCIATES, DIRECTORATES, TEAM } from '@/lib/team';
 import { SITE_DESCRIPTION, TEAMS } from '@/lib/site';
 import NumberedCards, { type NumberedCard } from '@/components/NumberedCards';
 import SectionHeading from '@/components/SectionHeading';
@@ -92,37 +93,82 @@ export default function About() {
       <NumberedCards items={APPROACH} cols="md:grid-cols-3" pad={false} className="mt-8" />
     </section>
 
-    {/* Team */}
+    {/* Team: the main row, then Directorates (filled seats and "We're hiring" cards), then Associates */}
     <section aria-labelledby="meet-team" className="mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8">
       <SectionHeading id="meet-team" eyebrow="People" title="Meet the team" />
-      <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="mt-10 grid max-w-4xl gap-6 sm:grid-cols-2">
         {TEAM.map((member) => (
-          <div
-            key={member.name}
-            className="reveal flex flex-col items-start rounded-2xl border border-[var(--border)] glass p-6 transition duration-300 hover:-translate-y-1 hover:border-[var(--accent-start)]/40 hover:shadow-lg"
-          >
-            <TeamAvatar
-              name={member.name}
-              image={member.image}
-              position={member.position}
-              zoom={member.zoom}
-              origin={member.origin}
-            />
-            <h3 className="mt-5 text-lg font-semibold text-[var(--foreground)]">{member.name}</h3>
-            <p className="mt-1 text-sm text-[var(--muted)]">{member.role}</p>
-            <a
-              href={member.linkedin}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`${member.name} on LinkedIn (opens in a new tab)`}
-              className="mt-5 inline-flex items-center gap-2 rounded-full border border-[var(--border)] px-3 py-1.5 text-xs font-medium text-[var(--accent-start)] transition-colors hover:border-[var(--accent-start)]/40"
-            >
-              <LinkedInIcon />
-              LinkedIn
-            </a>
-          </div>
+          <li key={member.name} className="reveal flex flex-col items-start rounded-2xl border border-[var(--border)] glass p-6 sm:p-8">
+            <TeamAvatar name={member.name} image={member.image} size="xl" />
+            <h3 className="mt-5 text-xl font-semibold text-[var(--foreground)]">{member.name}</h3>
+            <p className="mt-1 text-sm text-[var(--muted)] sm:text-base">{member.role}</p>
+            {member.linkedin && (
+              <a
+                href={member.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${member.name} on LinkedIn (opens in a new tab)`}
+                className="mt-5 inline-flex items-center gap-2 rounded-full border border-[var(--border)] px-3 py-1.5 text-xs font-medium text-[var(--accent-start)] transition-colors hover:border-[var(--accent-start)]/40"
+              >
+                <LinkedInIcon />
+                LinkedIn
+              </a>
+            )}
+          </li>
         ))}
-      </div>
+      </ul>
+
+      <h3 id="directorates" className="mt-16 text-2xl font-semibold text-[var(--foreground)] sm:text-3xl">
+        Directorates
+      </h3>
+      <ul aria-labelledby="directorates" className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+        {DIRECTORATES.map((d) => (
+          <li key={d.role} className="reveal">
+            {d.member ? (
+              <div className="flex h-full flex-col items-start rounded-2xl border border-[var(--border)] glass p-6">
+                <TeamAvatar name={d.member.name} image={d.member.image} size="md" />
+                <h4 className="mt-5 text-lg font-semibold text-[var(--foreground)]">{d.member.name}</h4>
+                <p className="mt-1 text-sm text-[var(--muted)]">{d.role}</p>
+              </div>
+            ) : (
+              // An open seat: no name or photo, links to the openings
+              <Link
+                href="/openings"
+                className="flex h-full flex-col items-start rounded-2xl border border-dashed border-[var(--accent-start)]/50 glass p-6 transition-colors hover:border-[var(--accent-start)]"
+              >
+                <span className="rounded-full border border-[var(--accent-start)]/40 bg-[var(--accent-soft)] px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wide text-[var(--foreground)]">
+                  We&apos;re hiring
+                </span>
+                <h4 className="mt-5 text-lg font-semibold text-[var(--foreground)]">{d.role}</h4>
+                <span className="mt-auto pt-6 text-sm font-medium text-[var(--accent-start)]">
+                  See open positions<span className="sr-only"> for {d.role}</span> →
+                </span>
+              </Link>
+            )}
+          </li>
+        ))}
+      </ul>
+
+      {/* TODO(content): associates' names and photos (ASSOCIATES in lib/team.ts). Hidden while empty. */}
+      {ASSOCIATES.length > 0 && (
+        <>
+          <h3 id="associates" className="mt-16 text-2xl font-semibold text-[var(--foreground)] sm:text-3xl">
+            Associates
+          </h3>
+          <ul
+            aria-labelledby="associates"
+            className="reveal mt-8 grid grid-cols-2 gap-x-4 gap-y-8 rounded-2xl border border-[var(--border)] glass p-6 min-[480px]:grid-cols-3 sm:grid-cols-4 sm:p-8 md:grid-cols-5 lg:grid-cols-6"
+          >
+            {ASSOCIATES.map((a) => (
+              <li key={a.name} className="flex min-w-0 flex-col items-center text-center">
+                <TeamAvatar name={a.name} image={a.image} size="xs" />
+                <p className="mt-3 w-full break-words text-sm font-semibold text-[var(--foreground)]">{a.name}</p>
+                <p className="text-xs text-[var(--muted)]">Associate</p>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
       {/* TODO(content): mentors, if confirmed, with permission to publish (content document, item 24). Hidden. */}
       {/* TODO(content): the student network — which colleges students come from; logos only with
           permission, otherwise a plain list (content document, item 23). Hidden. */}
