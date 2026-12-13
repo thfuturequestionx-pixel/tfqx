@@ -5,8 +5,10 @@
  * names, titles, LinkedIn links and photos are in git history (commit 11edfa6 and before).
  *
  * Photos: square, cropped around the face, metadata stripped, under /public/team/. Main and
- * directorate photos 800px (under 150KB); associate photos 160px (under 30KB). A missing photo
- * shows the initials circle.
+ * directorate photos 800px (under 150KB) or the source's own size when smaller (Saniya Singh's is
+ * 600px: never upscaled); associate photos 160px (under 30KB). A missing photo shows the initials
+ * circle. Kartikey's and Saniya Singh's photos: supplied 13 December 2026. When a photo changes,
+ * give the file a new name: the image optimiser, browsers and CDNs cache photos by their address.
  * TODO(content): a line of background / short bio for each person (content document, item 15).
  */
 export type TeamMember = {
@@ -22,7 +24,7 @@ export const TEAM: TeamMember[] = [
   {
     name: 'Kartikey',
     role: 'Founder & President',
-    image: '/team/kartikey.jpg',
+    image: '/team/kartikey-2026-12.jpg',
     linkedin: 'https://www.linkedin.com/in/ikartikyy',
   },
   // TODO(content): Saumya's photo (and LinkedIn link, if wanted). Initials until then.
@@ -33,8 +35,7 @@ export const TEAM: TeamMember[] = [
 export type Directorate = { role: string; member: { name: string; image: string | null } | null };
 
 export const DIRECTORATES: Directorate[] = [
-  // TODO(content): Saniya Singh's photo (the attached photo did not reach the build). Initials until then.
-  { role: 'Director of Corporate Relations', member: { name: 'Saniya Singh', image: null } },
+  { role: 'Director of Corporate Relations', member: { name: 'Saniya Singh', image: '/team/saniya-singh.jpg' } },
   { role: 'Director of Research', member: null },
   { role: 'Director of Strategy', member: null },
   { role: 'Director of Business Development', member: null },

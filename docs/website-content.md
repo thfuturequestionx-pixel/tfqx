@@ -109,7 +109,7 @@ Updated 12 December 2026.
   - 3 Develop tangible deliverables: "We convert research into actionable recommendations, financial models, valuation reports, dashboards and comprehensive business intelligence."
 - Meet the team (updated 12 December 2026):
   - Main row: Kartikey, Founder & President; Saumya, Vice President. **Saumya's photo to follow (initials until then).**
-  - Directorates: Saniya Singh, Director of Corporate Relations (**photo to follow**), and three "We're hiring" cards linking to Openings: Director of Research, Director of Strategy, Director of Business Development.
+  - Directorates: Saniya Singh, Director of Corporate Relations, and three "We're hiring" cards linking to Openings: Director of Research, Director of Strategy, Director of Business Development.
   - Associates: small round photos with the name and "Associate". **Hidden until names and photos are supplied (item 39).**
   - A line of background for each person. **Hidden until supplied (item 15).**
 - Mentors, if they are confirmed.
@@ -206,7 +206,7 @@ Please fill in an owner for each item. We will leave a section out rather than w
 | 12 | Capital Forum description and scope (reports only, or sessions and events too), and who to credit | Capital Forum | |
 | 13 | Research method, sourcing and corrections wording, and the research disclaimer | Capital Forum, legal pages | |
 | 14 | ~~Final core team list and titles~~ **Answered 12 December 2026: Kartikey (Founder & President), Saumya (Vice President), Saniya Singh (Director of Corporate Relations); three director roles open.** | About, Home | |
-| 15 | Photo, short bio and LinkedIn link for each team member. **Still needed: photos of Saumya and Saniya Singh (the attached photos did not reach the build; Kartikey's existing photo was re-cropped), bios for everyone, and whether to link Saumya's and Saniya's LinkedIn.** | About | |
+| 15 | Photo, short bio and LinkedIn link for each team member. **Kartikey's and Saniya Singh's photos supplied 13 December 2026. Still needed: Saumya's photo, bios for everyone, and whether to link Saumya's and Saniya's LinkedIn.** | About | |
 | 16 | One official email address and whether to publish a phone number. **Answered by the Capital Forum deck: thfuturequestionx@gmail.com, now on the site; the team is confirming it (check the spelling: "thfuture", not "thefuture").** | Contact, footer, Capital Forum | |
 | 17 | How quickly we reply, and who checks the form inbox | Contact | |
 | 18 | Confirm the social media links | Header, footer | |
