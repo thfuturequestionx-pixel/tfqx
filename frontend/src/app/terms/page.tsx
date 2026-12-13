@@ -19,7 +19,8 @@ export default function Terms() {
       intro="These terms cover your use of the TFQX website and the reports published on it."
     >
       <LegalSection title="Who we are">
-        <p>TFQX is an informal, student-led group, not a registered company or consultancy.</p>
+        {/* TODO(content): the team must confirm this legal wording (content document, item 4). */}
+        <p>TFQX is an organisation, not a registered company or consultancy.</p>
       </LegalSection>
 
       <LegalSection title="Reports and research">

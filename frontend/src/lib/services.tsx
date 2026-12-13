@@ -1,15 +1,18 @@
 import type { ReactNode } from 'react';
 
 /**
- * The three services / teams. Wording from docs/website-content.md (Services); names follow
- * the teams (decision 2 in CLAUDE.md). Used by /services and the home page.
+ * The four services / verticals, in the area order (Strategy, Finance, Data & Analytics, Market &
+ * Business Intelligence). Card titles and paragraphs are the approved text of 12 December 2026.
+ * `name` is the short area name used by filters, forms and the database; `title` is used on the
+ * Services page and the Home "What we do" cards only. Used by /services and the home page.
  */
 export type Service = {
+  /** Short area name (AREAS in lib/api.ts) */
   name: string;
-  /** One line for the home page cards. */
-  summary: string;
-  /** Full description of what the team works on (Services page). */
-  covers: string;
+  /** Card title */
+  title: string;
+  /** Full paragraph, shown in full on the cards */
+  description: string;
   /** What the client receives. null = not supplied yet, so the line is hidden. */
   receives: string | null;
   icon: ReactNode;
@@ -20,8 +23,9 @@ export type Service = {
 export const SERVICES: Service[] = [
   {
     name: 'Strategy',
-    summary: 'Market entry, expansion, customer acquisition and business model review.',
-    covers: 'Market entry, expansion, customer acquisition and business model review.',
+    title: 'Strategy & Business Consulting',
+    description:
+      'We partner with businesses to solve strategic challenges, assess growth opportunities, evaluate business models and develop actionable plans for market entry, expansion and sustainable growth.',
     receives: 'A strategy deck and recommendations.',
     icon: (
       <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
@@ -31,10 +35,24 @@ export const SERVICES: Service[] = [
     ),
   },
   {
+    name: 'Finance',
+    title: 'Finance & Investment Research',
+    description:
+      'Equity research, company valuation, financial statement analysis, investment thesis development and sector intelligence to support informed investment decisions.',
+    // TODO(content): what the client receives from Finance & Investment Research (item 10). Hidden until supplied.
+    receives: null,
+    icon: (
+      <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
+        <path strokeLinecap="round" strokeLinejoin="round" d="M4 19h16M5 15l4.5-4.5 3.5 3.5L19 8" />
+        <path strokeLinecap="round" strokeLinejoin="round" d="M15 8h4v4" />
+      </svg>
+    ),
+  },
+  {
     name: 'Data & Analytics',
-    summary: 'Performance and financial analysis, dashboards and decision support.',
-    covers:
-      'Performance and financial analysis, dashboards and decision support, using tools such as Excel, SQL and Power BI.',
+    title: 'Data & Analytics',
+    description:
+      'From financial modelling and valuation to advanced dashboards and performance analytics, we turn complex datasets into measurable insights that drive business and investment decisions.',
     // TODO(content): what the client receives from Data & Analytics (item 10). Hidden until supplied.
     receives: null,
     icon: (
@@ -45,8 +63,9 @@ export const SERVICES: Service[] = [
   },
   {
     name: 'Market & Business Intelligence',
-    summary: 'Industry trends, competitors, target markets and customer behaviour.',
-    covers: 'Industry trends, competitors, target markets and customer behaviour.',
+    title: 'Market & Business Intelligence',
+    description:
+      'We conduct in-depth industry research, competitive intelligence, market assessments and consumer analysis to identify opportunities, evaluate risks and uncover insights that shape business strategy.',
     receives: 'A market report and competitor map.',
     icon: (
       <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="1.75" aria-hidden="true">
@@ -70,11 +89,10 @@ export const STEPS: Step[] = [
   { title: 'Begin the project' },
 ];
 
-/** The route for students (docs/website-content.md, Join Us → How it works).
- * TODO(content): a line on each step, e.g. how selection works (items 28 and 29). Hidden until supplied. */
+/** The route for students (Join Us → How it works; approved text of 12 December 2026). */
 export const STUDENT_STEPS: Step[] = [
-  { title: 'Apply' },
-  { title: 'Selection' },
-  { title: 'Placed in a team' },
-  { title: 'Work on a project' },
+  { title: 'Apply for a relevant project' },
+  { title: 'Screening process' },
+  { title: 'Personal or group interview', description: 'Depends on the participants' },
+  { title: 'Selection email', description: 'Shortlisted candidates receive a congratulations email.' },
 ];

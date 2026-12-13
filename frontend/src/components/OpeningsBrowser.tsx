@@ -22,7 +22,7 @@ const chipCls = (active: boolean) =>
   `rounded-full border px-4 py-2 text-sm font-medium transition-colors ${
     active
       ? 'border-transparent bg-[var(--foreground)] text-[var(--background)]'
-      : 'border-[var(--border)] bg-[var(--background)] text-[var(--foreground)] hover:border-[var(--accent-start)]/40'
+      : 'glass-field text-[var(--foreground)] hover:border-[var(--accent-start)]/40'
   }`;
 
 /** Keep ?type= in the address bar in step with the filter, so filtered views can be shared. */
@@ -84,7 +84,7 @@ export default function OpeningsBrowser({
   return (
     <>
       {/* Search and filter band: full width, on the theme's soft accent surface */}
-      <div className="mt-12 border-y border-[var(--border)] bg-[var(--accent-soft)]">
+      <div className="glass-strong mt-12">
         <form
           action="/openings"
           method="get"
@@ -97,17 +97,24 @@ export default function OpeningsBrowser({
             <label htmlFor="openings-search" className="block text-sm font-medium text-[var(--foreground)]">
               Search openings
             </label>
-            <input
-              ref={searchRef}
-              id="openings-search"
-              type="search"
-              name="q"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Title, team or skill"
-              autoComplete="off"
-              className="mt-2 w-full rounded-full border border-[var(--border)] bg-[var(--background)] px-5 py-3 text-base text-[var(--foreground)] placeholder:text-[var(--muted)]/80"
-            />
+            <div className="mt-2 flex gap-2">
+              <input
+                ref={searchRef}
+                id="openings-search"
+                type="search"
+                name="q"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder="Title, team or skill"
+                autoComplete="off"
+                className="glass-field w-full rounded-full px-5 py-3 text-base text-[var(--foreground)] placeholder:text-[var(--muted)]/80"
+              />
+              {/* The form's first submit button, so Enter in the search box searches instead of
+                  "pressing" the first chip (which would reset the type filter) */}
+              <button type="submit" className="rounded-full border border-[var(--border)] glass-field px-5 py-3 text-sm font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--accent-start)]/60 shrink-0">
+                Search
+              </button>
+            </div>
           </div>
           <div className="flex flex-wrap items-center gap-2" role="group" aria-labelledby="openings-filter-label">
             <span id="openings-filter-label" className="mr-1 text-sm font-medium text-[var(--foreground)]">
@@ -126,6 +133,9 @@ export default function OpeningsBrowser({
               </button>
             ))}
           </div>
+          {/* Without JavaScript only the clicked button's value is sent; this keeps the type when
+              searching. After the chips, so a chip's own value comes first (the server reads the first). */}
+          <input type="hidden" name="type" value={type} />
         </form>
       </div>
 
@@ -142,7 +152,7 @@ export default function OpeningsBrowser({
 
         <h2 className="sr-only">Open positions</h2>
         {visible.length === 0 ? (
-          <div className="mt-10 border-t border-[var(--border)] py-12 text-center">
+          <div className="glass mt-10 rounded-2xl border border-[var(--border)] px-6 py-12 text-center">
             <p className="font-medium text-[var(--foreground)]">No openings match your search.</p>
             <button
               type="button"
@@ -153,11 +163,12 @@ export default function OpeningsBrowser({
             </button>
           </div>
         ) : (
-          <ul className="mt-10 divide-y divide-[var(--border)] border-y border-[var(--border)]">
+          // Each opening is its own glass card; the inner spacing matches the earlier divided rows
+          <ul className="mt-10 space-y-6">
             {visible.map((o) => {
               const note = deadlineNote(o);
               return (
-                <li key={o.id} className="py-8 sm:py-10">
+                <li key={o.id} className="reveal glass rounded-2xl border border-[var(--border)] px-6 py-8 sm:px-10 sm:py-10">
                   <p className="text-xs font-semibold uppercase tracking-wide text-[var(--accent-start)]">
                     {o.group || OPENING_KIND_LABEL[o.kind]}
                   </p>

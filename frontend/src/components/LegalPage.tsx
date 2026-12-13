@@ -15,7 +15,7 @@ export default function LegalPage({
 }) {
   return (
     <article className="mx-auto max-w-3xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
-      <span className="motion-in inline-block rounded-full border border-[var(--accent-start)]/40 bg-[var(--accent-soft)] px-3 py-1 text-xs font-medium text-[var(--accent-start)]">
+      <span className="motion-in eyebrow">
         Legal
       </span>
       <h1
@@ -40,7 +40,7 @@ export default function LegalPage({
 /** One titled section of a legal page. */
 export function LegalSection({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section>
+    <section className="reveal">
       <h2 className="text-xl font-semibold text-[var(--foreground)]">{title}</h2>
       <div className="mt-3 space-y-3 [&_a]:font-medium [&_a]:text-[var(--accent-start)] [&_a:hover]:underline [&_ul]:list-disc [&_ul]:space-y-1.5 [&_ul]:pl-5">
         {children}

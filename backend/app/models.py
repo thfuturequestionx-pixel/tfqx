@@ -1,12 +1,13 @@
 import re
-from datetime import date, datetime
+from datetime import date, datetime, timezone
 from typing import Annotated, Literal
 from urllib.parse import urlparse
 
-from pydantic import AfterValidator, BaseModel, BeforeValidator, Field, StringConstraints
+from pydantic import AfterValidator, AwareDatetime, BaseModel, BeforeValidator, Field, StringConstraints, model_validator
 
-# Project categories. The area names follow the three teams (decision 2 in CLAUDE.md).
-CategoryName = Literal["Finance", "Strategy", "Data & Analytics", "Market & Business Intelligence", "Other"]
+# Project categories: the four areas in display order (Finance added as the fourth area in
+# December 2026), plus "Other"
+CategoryName = Literal["Strategy", "Finance", "Data & Analytics", "Market & Business Intelligence", "Other"]
 
 # Names used before December 2026. Still accepted on read and on write, and normalised to the
 # new names, so the API works before and after scripts/migrate_categories.py has been run.
@@ -28,7 +29,7 @@ def category_aliases(category: str) -> list[str]:
 Category = Annotated[CategoryName, BeforeValidator(normalise_category)]
 # Accepted as a query parameter: the new names and the legacy ones
 CategoryParam = Literal[
-    "Finance", "Strategy", "Data & Analytics", "Market & Business Intelligence", "Other",
+    "Strategy", "Finance", "Data & Analytics", "Market & Business Intelligence", "Other",
     "Analytics", "Market Intelligence",
 ]
 
@@ -130,7 +131,8 @@ Email = Annotated[str, StringConstraints(strip_whitespace=True, max_length=254),
 
 # "Start a project" fields (docs/website-content.md, Start a Project). Added December 2026; all
 # optional, and enquiries stored before then read with the defaults.
-EnquiryArea = Literal["Strategy", "Data & Analytics", "Market & Business Intelligence", "Not sure"]
+# The four areas plus "Not sure". Legacy names are normalised like project categories.
+EnquiryArea = Literal["Strategy", "Finance", "Data & Analytics", "Market & Business Intelligence", "Not sure"]
 ShortText = Annotated[str, StringConstraints(strip_whitespace=True, max_length=100)]
 
 _BARE_DOMAIN_RE = re.compile(r"[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+(?::\d{1,5})?(?:[/?#]\S*)?", re.I)
@@ -167,7 +169,7 @@ class EnquiryCreate(BaseModel):
     message: Annotated[str, StringConstraints(strip_whitespace=True, min_length=10, max_length=3000)]
     # Start a project (optional; "" or missing = not given). Not named `website`: that is the honeypot.
     stage: ShortText = ""
-    area: Annotated[EnquiryArea | None, BeforeValidator(_empty_to_none)] = None
+    area: Annotated[EnquiryArea | None, BeforeValidator(normalise_category), BeforeValidator(_empty_to_none)] = None
     timeline: ShortText = ""
     budget: ShortText = ""
     company_url: Annotated[CompanyUrl | None, BeforeValidator(_empty_to_none)] = None  # website or LinkedIn
@@ -221,6 +223,7 @@ Line = Annotated[str, StringConstraints(strip_whitespace=True, max_length=80)]
 
 
 Skill = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
+ListItem = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)]
 
 
 class OpeningBase(BaseModel):
@@ -243,6 +246,10 @@ class OpeningBase(BaseModel):
     deadline: date | None = None  # last day to apply; hidden publicly after this day ends (India time)
     skills: list[Skill] = Field(default_factory=list, max_length=10)  # skills needed (optional)
     team_size: Annotated[str, StringConstraints(strip_whitespace=True, max_length=40)] = ""  # e.g. "4 to 5 students"
+    # Shown on the opening's page as "What you would do" / "What we look for" (optional; added
+    # December 2026, so older openings read as empty lists)
+    responsibilities: list[ListItem] = Field(default_factory=list, max_length=8)
+    requirements: list[ListItem] = Field(default_factory=list, max_length=8)
 
 
 class OpeningOut(OpeningBase):
@@ -299,3 +306,54 @@ class ApplicationList(BaseModel):
 
 class ApplicationStatusUpdate(BaseModel):
     status: ApplicationStatus
+
+# ---------- Events (added December 2026; a new collection, so there are no older documents) ----------
+
+EventKind = Literal["workshop", "talk", "competition", "orientation", "other"]
+EventStatus = Literal["published", "draft"]
+
+
+def _to_utc(value: datetime) -> datetime:
+    return value.astimezone(timezone.utc)
+
+
+# Must carry a time zone (e.g. "2026-12-20T18:00:00+05:30"); stored in UTC
+UtcDatetime = Annotated[AwareDatetime, AfterValidator(_to_utc)]
+
+
+class EventBase(BaseModel):
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=120)]
+    kind: EventKind = "other"
+    description: Annotated[str, StringConstraints(strip_whitespace=True, max_length=2000)] = ""
+    organiser: Annotated[str, StringConstraints(strip_whitespace=True, max_length=100)] = ""
+    starts_at: UtcDatetime
+    ends_at: UtcDatetime | None = None
+    venue: Annotated[str, StringConstraints(strip_whitespace=True, max_length=120)] = ""
+    online_url: HttpUrl | None = None
+    registration_url: HttpUrl | None = None
+    image: Url | None = None  # an uploaded file (/files/...) or an http(s) address
+    status: EventStatus = "draft"
+
+    @model_validator(mode="after")
+    def _ends_after_start(self):
+        if self.ends_at is not None and self.ends_at < self.starts_at:
+            raise ValueError("ends_at must not be before starts_at")
+        return self
+
+
+class EventOut(EventBase):
+    id: str
+    created_at: datetime
+    updated_at: datetime
+    finished: bool = False  # the event has ended (ends_at, or starts_at when there is no end time)
+
+
+class EventList(BaseModel):
+    items: list[EventOut]
+    # Published events in each group, whatever ?when= asked for (for the tabs on /events)
+    upcoming_count: int = 0
+    past_count: int = 0
+
+
+class EventManageList(BaseModel):
+    items: list[EventOut]

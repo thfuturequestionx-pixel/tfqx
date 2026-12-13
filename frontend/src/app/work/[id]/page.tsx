@@ -68,7 +68,7 @@ export default async function WorkProjectPage({ params }: { params: Params }) {
           ← All work
         </Link>
         <h1 className="sr-only">Project</h1>
-        <p className="mt-8 rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-8 text-[var(--muted)] backdrop-blur-sm">
+        <p className="mt-8 rounded-2xl border border-[var(--border)] glass p-8 text-[var(--muted)]">
           This project could not be loaded right now. Please try again in a moment.
         </p>
       </section>
@@ -118,7 +118,7 @@ export default async function WorkProjectPage({ params }: { params: Params }) {
         </div>
       )}
 
-      <dl className="mt-8 grid gap-6 rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-6 text-sm backdrop-blur-sm sm:grid-cols-3">
+      <dl className="reveal mt-8 grid gap-6 rounded-2xl border border-[var(--border)] glass p-6 text-sm sm:grid-cols-3">
         <div>
           <dt className="text-[var(--muted)]">{project.author_type === 'individual' ? 'Author' : 'By'}</dt>
           <dd className="mt-1 font-semibold text-[var(--foreground)]">{project.author_name}</dd>
@@ -158,7 +158,7 @@ export default async function WorkProjectPage({ params }: { params: Params }) {
 
       {/* Client quote: only with both the quote and who said it */}
       {project.client_quote && project.client_quote_by && (
-        <figure className="mt-10 rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-6 backdrop-blur-sm sm:p-8">
+        <figure className="reveal mt-10 rounded-2xl border border-[var(--border)] glass p-6 sm:p-8">
           <blockquote className="text-lg leading-relaxed text-[var(--foreground)] sm:text-xl">
             <p>&ldquo;{project.client_quote}&rdquo;</p>
           </blockquote>

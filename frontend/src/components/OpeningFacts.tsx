@@ -1,7 +1,7 @@
 import type { Opening } from '@/lib/api';
 import { formatDeadline } from '@/lib/apply';
 
-const chipCls = 'rounded-full border border-[var(--border)] bg-[var(--panel)] px-3 py-1 text-[var(--foreground)] backdrop-blur-sm';
+const chipCls = 'rounded-full border border-[var(--border)] glass px-3 py-1 text-[var(--foreground)]';
 const accentChipCls =
   'rounded-full border border-[var(--accent-start)]/40 bg-[var(--accent-soft)] px-3 py-1 text-[var(--foreground)]';
 const closingSoonCls = 'rounded-full bg-[var(--foreground)] px-2.5 py-0.5 text-xs font-semibold text-[var(--background)]';

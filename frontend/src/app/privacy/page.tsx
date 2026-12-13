@@ -16,7 +16,7 @@ export default function Privacy() {
   return (
     <LegalPage
       title="Privacy"
-      lastUpdated="6 December 2026"
+      lastUpdated="9 December 2026"
       intro="This page explains what information the TFQX website collects, why, and where it is kept."
     >
       <LegalSection title="Messages you send us">
@@ -95,8 +95,9 @@ export default function Privacy() {
 
       <LegalSection title="Links to other websites">
         <p>
-          The website links to LinkedIn, Instagram and Google Forms. Those sites have their own privacy
-          policies, which apply when you visit them.
+          The website links to LinkedIn, Instagram and Google Forms. Events can link to a registration page
+          or an online meeting on another website; the TFQX website itself does not collect registrations.
+          Those sites have their own privacy policies, which apply when you visit them.
         </p>
       </LegalSection>
 

@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import {
+  AREAS,
   ApiError,
   deleteOpening,
   errorMessage,
@@ -16,7 +17,7 @@ import {
 } from '@/lib/api';
 
 const inputCls =
-  'mt-1 w-full rounded-xl border border-[var(--border)] bg-[var(--surface)] px-3 py-2 text-sm font-normal text-[var(--foreground)] placeholder:text-[var(--muted)]/70';
+  'mt-1 w-full rounded-xl border border-[var(--border)] glass-field px-3 py-2 text-sm font-normal text-[var(--foreground)] placeholder:text-[var(--muted)]/70';
 const labelCls = 'block text-sm font-medium text-[var(--foreground)]';
 const hintCls = 'mt-1 block text-xs font-normal text-[var(--muted)]';
 const primaryBtn =
@@ -39,7 +40,18 @@ const toInput = (o: OpeningWithCounts): OpeningInput => ({
   deadline: o.deadline,
   skills: o.skills,
   team_size: o.team_size,
+  responsibilities: o.responsibilities ?? [],
+  requirements: o.requirements ?? [],
 });
+
+/** One list item per line; blank lines dropped. The API allows at most 8 items of 160 characters. */
+const LIST_MAX_ITEMS = 8;
+const LIST_MAX_CHARS = 160;
+const toLines = (text: string) =>
+  text
+    .split('\n')
+    .map((x) => x.trim())
+    .filter(Boolean);
 
 const KIND_LABEL: Record<OpeningKind, string> = { project: 'Project opening', role: 'Role' };
 
@@ -113,7 +125,8 @@ export default function OpeningsManager({ token, onUnauthorized }: { token: stri
     }
   }
 
-  const groups = [...new Set(items.map((o) => o.group).filter(Boolean))];
+  // Suggestions for the Team field: the four teams first, then any other team already in use
+  const groups = [...new Set([...AREAS, ...items.map((o) => o.group).filter(Boolean)])];
 
   return (
     <section aria-label="Openings" className="space-y-8">
@@ -172,11 +185,11 @@ export default function OpeningsManager({ token, onUnauthorized }: { token: stri
       {loading ? (
         <p className="text-sm text-[var(--muted)]">Loading…</p>
       ) : items.length === 0 ? (
-        <p className="rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-6 text-sm text-[var(--muted)] backdrop-blur-sm">
+        <p className="rounded-2xl border border-[var(--border)] glass p-6 text-sm text-[var(--muted)]">
           No openings yet. Add one and it will appear on the Openings page.
         </p>
       ) : (
-        <ul className="divide-y divide-[var(--border)] rounded-2xl border border-[var(--border)] bg-[var(--panel)] backdrop-blur-sm">
+        <ul className="divide-y divide-[var(--border)] rounded-2xl border border-[var(--border)] glass">
           {items.map((o) => (
             <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
               <div className="min-w-0">
@@ -274,6 +287,8 @@ function OpeningForm({
     deadline: initial?.deadline ?? '',
     skills: (initial?.skills ?? []).join(', '),
     teamSize: initial?.team_size ?? '',
+    responsibilities: (initial?.responsibilities ?? []).join('\n'),
+    requirements: (initial?.requirements ?? []).join('\n'),
   });
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -282,6 +297,17 @@ function OpeningForm({
 
   async function submit(e: FormEvent) {
     e.preventDefault();
+    // Check the lists here, so the message names the field instead of a generic API error
+    for (const [label, text] of [
+      ['What you would do', f.responsibilities],
+      ['What we look for', f.requirements],
+    ] as const) {
+      const lines = toLines(text);
+      if (lines.length > LIST_MAX_ITEMS || lines.some((l) => l.length > LIST_MAX_CHARS)) {
+        setError(`"${label}" can have at most ${LIST_MAX_ITEMS} lines of ${LIST_MAX_CHARS} characters each.`);
+        return;
+      }
+    }
     setBusy(true);
     setError('');
     const input: OpeningInput = {
@@ -302,6 +328,8 @@ function OpeningForm({
         .map((x) => x.trim())
         .filter(Boolean),
       team_size: f.teamSize.trim(),
+      responsibilities: toLines(f.responsibilities),
+      requirements: toLines(f.requirements),
     };
     try {
       await onSaved(await saveOpening(token, input, initial?.id));
@@ -315,7 +343,7 @@ function OpeningForm({
   return (
     <form
       onSubmit={submit}
-      className="space-y-6 rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-6 backdrop-blur-sm sm:p-8"
+      className="space-y-6 rounded-2xl border border-[var(--border)] glass p-6 sm:p-8"
     >
       <h2 className="text-xl font-semibold text-[var(--foreground)]">{initial ? 'Edit opening' : 'New opening'}</h2>
 
@@ -380,7 +408,10 @@ function OpeningForm({
               <option key={g} value={g} />
             ))}
           </datalist>
-          <span className={hintCls}>Optional. Roles with the same team are grouped under one filter button.</span>
+          <span className={hintCls}>
+            Optional. Shown as a label on the opening, e.g. one of the four teams: Strategy, Finance, Data &amp;
+            Analytics, Market &amp; Business Intelligence.
+          </span>
         </label>
 
         <label className={`${labelCls} sm:col-span-2`}>
@@ -398,7 +429,7 @@ function OpeningForm({
         </label>
 
         <label className={`${labelCls} sm:col-span-2`}>
-          What the role involves
+          About the role
           <textarea
             className={inputCls}
             rows={6}
@@ -407,6 +438,27 @@ function OpeningForm({
             maxLength={5000}
           />
           <span className={hintCls}>Optional. Shown on the role&apos;s own page. Line breaks are kept.</span>
+        </label>
+
+        <label className={labelCls}>
+          What you would do
+          <textarea
+            className={inputCls}
+            rows={5}
+            value={f.responsibilities}
+            onChange={(e) => set('responsibilities', e.target.value)}
+          />
+          <span className={hintCls}>Optional. One point per line; up to 8 lines of 160 characters. Hidden when empty.</span>
+        </label>
+        <label className={labelCls}>
+          What we look for
+          <textarea
+            className={inputCls}
+            rows={5}
+            value={f.requirements}
+            onChange={(e) => set('requirements', e.target.value)}
+          />
+          <span className={hintCls}>Optional. One point per line; up to 8 lines of 160 characters. Hidden when empty.</span>
         </label>
 
         <label className={labelCls}>

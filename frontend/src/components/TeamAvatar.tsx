@@ -3,59 +3,54 @@
 import { useState } from 'react';
 import Image from 'next/image';
 
+/** Display size in CSS pixels; next/image serves 1x and 2x versions of the photo. */
+const SIZES = { xl: 128, md: 96, xs: 72, sm: 56 } as const;
+const TEXT = { xl: 'text-4xl', md: 'text-2xl', xs: 'text-xl', sm: 'text-base' } as const;
+
 type TeamAvatarProps = {
   name: string;
-  /** Path under /public, e.g. /team/saumya-singh.jpg */
-  image: string;
-  /** CSS object-position: which part of the photo stays visible, e.g. '50% 0%'. */
-  position?: string;
-  /** Zoom factor (1 = no zoom). Useful for full-body photos. */
-  zoom?: number;
-  /** CSS transform-origin for the zoom: the point that stays put, e.g. '50% 6%'. */
-  origin?: string;
-  /** md (default) for /about cards, sm for compact lists. */
-  size?: 'sm' | 'md';
+  /** Square photo under /public (e.g. /team/kartikey.jpg); null = no photo yet */
+  image: string | null;
+  /** xl: main row on /about; md: directorates; xs: associates (72px); sm: compact lists */
+  size?: keyof typeof SIZES;
 };
 
+/** "Kartikey" -> "K", "Saniya Singh" -> "SS" */
 function initials(name: string) {
-  const parts = name.split(' ');
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  const parts = name.trim().split(/\s+/);
+  return (parts.length > 1 ? parts[0][0] + parts[parts.length - 1][0] : parts[0][0]).toUpperCase();
 }
 
-/** Round photo; falls back to gradient initials if the image is missing. */
-export default function TeamAvatar({
-  name,
-  image,
-  position = '50% 0%',
-  zoom = 1,
-  origin = '50% 0%',
-  size = 'md',
-}: TeamAvatarProps) {
-  const box = size === 'sm' ? 'h-14 w-14' : 'h-24 w-24';
+/** Round photo, or initials on the accent gradient when there is no photo (or it fails to load). */
+export default function TeamAvatar({ name, image, size = 'md' }: TeamAvatarProps) {
+  const px = SIZES[size];
   const [failed, setFailed] = useState(false);
+  const box = { width: px, height: px };
 
-  if (failed) {
+  if (!image || failed) {
     return (
-      <div className={`flex ${box} items-center justify-center rounded-full bg-gradient-to-br from-[var(--accent-start)] to-[var(--accent-end)] ${size === 'sm' ? 'text-base' : 'text-2xl'} font-bold text-[var(--background)]`}>
-        {initials(name)}
+      <div
+        role="img"
+        aria-label={`Initials of ${name} (no photo yet)`}
+        style={box}
+        className={`flex shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[var(--accent-start)] to-[var(--accent-end)] ${TEXT[size]} font-bold text-[var(--background)]`}
+      >
+        <span aria-hidden="true">{initials(name)}</span>
       </div>
     );
   }
 
   return (
-    <div className={`${box} shrink-0 overflow-hidden rounded-full border border-[var(--border)]`}>
+    <div style={box} className="shrink-0 overflow-hidden rounded-full border border-[var(--border)]">
+      {/* The photos are square and already cropped around the face, so object-cover never distorts them */}
       <Image
         src={image}
-        alt={name}
-        width={192}
-        height={192}
+        alt={`Photo of ${name}`}
+        width={px}
+        height={px}
+        sizes={`${px}px`}
         onError={() => setFailed(true)}
         className="h-full w-full object-cover"
-        style={{
-          objectPosition: position,
-          transform: zoom !== 1 ? `scale(${zoom})` : undefined,
-          transformOrigin: origin,
-        }}
       />
     </div>
   );

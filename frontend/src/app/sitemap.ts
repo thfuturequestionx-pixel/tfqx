@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { getOpenings, getProjects, openingHref, reportHref, workHref, type ProjectKind } from '@/lib/api';
-import { PUBLIC_ROUTES, SITE_URL } from '@/lib/site';
+import { hasPublishedEvents } from '@/lib/events';
+import { EVENTS_HREF, PUBLIC_ROUTES, SITE_URL } from '@/lib/site';
 
 const MAX_PAGES = 20; // 20 × 50 = up to 1,000 project pages
 
@@ -38,7 +39,9 @@ async function openingEntries(): Promise<MetadataRoute.Sitemap> {
 
 /** Public routes from the site plan (docs/website-content.md, section 2), plus project, report and opening pages. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const staticEntries: MetadataRoute.Sitemap = PUBLIC_ROUTES.map((path) => ({
+  // /events is listed only once a published event exists (an empty /events page is noindex)
+  const routes = (await hasPublishedEvents()) ? [...PUBLIC_ROUTES, EVENTS_HREF] : PUBLIC_ROUTES;
+  const staticEntries: MetadataRoute.Sitemap = routes.map((path) => ({
     url: `${SITE_URL}${path === '/' ? '' : path}`,
     changeFrequency: 'weekly',
     priority: path === '/' ? 1 : 0.7,

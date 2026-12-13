@@ -4,7 +4,10 @@ import ContactForm from '@/components/ContactForm';
 import PageHeader from '@/components/PageHeader';
 import { InstagramIcon, LinkedInIcon } from '@/components/SocialIcons';
 import type { EnquiryType } from '@/lib/api';
-import { CONTACT_EMAIL, SOCIAL_LINKS } from '@/lib/site';
+import { GLASS_PANEL } from '@/components/SectionHeading';
+import LogoStrip from '@/components/LogoStrip';
+import { WORKED_WITH } from '@/lib/logos';
+import { CAPABILITY_DECK_URL, CONTACT_EMAIL, REPLY_TIME, SOCIAL_LINKS } from '@/lib/site';
 
 export const metadata: Metadata = {
   // Filtered views (?category=, ?for=) share this canonical address
@@ -94,20 +97,59 @@ export default async function Contact({ searchParams }: { searchParams: SearchPa
         )}
       </div>
 
+      {/* For startups: get to know TFQX first (capability deck), then who we have worked with */}
+      {type === 'company' && (
+        <>
+          <section aria-labelledby="capability-deck" className={`${GLASS_PANEL} mt-10`}>
+            <p className="eyebrow">Capability deck</p>
+            <h2 id="capability-deck" className="mt-2 text-xl font-bold text-[var(--foreground)] sm:text-2xl">
+              Get to know TFQX first
+            </h2>
+            <p className="mt-3 text-[var(--muted)]">
+              See what each team covers on{' '}
+              <Link href="/services" className={linkCls}>
+                Services
+              </Link>{' '}
+              and how a project runs on{' '}
+              <Link href="/how-we-work" className={linkCls}>
+                How We Work
+              </Link>
+              .
+            </p>
+            {/* TODO(content): CAPABILITY_DECK_URL in lib/site.ts. The button is hidden until it is set. */}
+            {CAPABILITY_DECK_URL && (
+              <a
+                href={CAPABILITY_DECK_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="mt-6 inline-flex rounded-full bg-gradient-to-r from-[var(--accent-start)] to-[var(--accent-end)] px-6 py-3 text-sm font-semibold text-[var(--background)] transition-opacity hover:opacity-90"
+              >
+                View capability deck<span className="sr-only"> (opens in a new tab)</span>
+              </a>
+            )}
+          </section>
+          {/* TODO(content): lib/logos.ts (WORKED_WITH). Hidden while empty. */}
+          {WORKED_WITH.length > 0 && <LogoStrip id="contact-worked-with" title="Worked with" logos={WORKED_WITH} className="mt-6" />}
+        </>
+      )}
+
       <div style={{ '--delay': '0.3s' } as React.CSSProperties} className="motion-in mt-10">
         {/* key: switching between views starts a fresh form */}
         <ContactForm key={type} type={type} />
       </div>
 
+      {/* TODO(content): reply time (REPLY_TIME in lib/site.ts). Hidden until the team commits to one. */}
+      {REPLY_TIME && <p className="mt-4 text-sm text-[var(--muted)]">{REPLY_TIME}</p>}
+
       {/* TODO(content): "What happens next" — when we reply, the next step, and a line on confidentiality
           (content document, Start a Project; items 8 and 17). Hidden until supplied. Do not state a
           response time until the team confirms one. */}
 
-      <section aria-labelledby="direct-contact" className="mt-16">
-        <h2 id="direct-contact" className="reveal text-xl font-bold text-[var(--foreground)] sm:text-2xl">
+      <section aria-labelledby="direct-contact" className={`${GLASS_PANEL} mt-16`}>
+        <h2 id="direct-contact" className="text-xl font-bold text-[var(--foreground)] sm:text-2xl">
           Direct contact
         </h2>
-        <div className="reveal mt-4 flex flex-wrap gap-3">
+        <div className="mt-4 flex flex-wrap gap-3">
           {/* TODO(content): one official email address (content document, item 16). Hidden until set in lib/site.ts. */}
           {CONTACT_EMAIL && (
             <a href={`mailto:${CONTACT_EMAIL}`} className={socialCls}>

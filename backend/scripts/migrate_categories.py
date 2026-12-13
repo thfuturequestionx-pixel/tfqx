@@ -3,7 +3,9 @@
     "Analytics"           -> "Data & Analytics"
     "Market Intelligence" -> "Market & Business Intelligence"
 
-Covers projects.category and openings.group (the opening's team label).
+Covers projects.category and openings.group (the opening's team label). Only those two legacy
+values are matched: "Strategy", "Finance" (the fourth area since December 2026) and the current
+names are never touched.
 
 DRY RUN BY DEFAULT: without --apply it only prints how many documents would change per
 category and writes nothing. It never runs automatically.

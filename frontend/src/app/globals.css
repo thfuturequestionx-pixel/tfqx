@@ -1,79 +1,114 @@
 @import "tailwindcss";
 
-/* Theme: a static pink/magenta diagonal gradient behind the whole site (sampled from the client's
-   LinkedIn banner). Dark is the default for everyone, including visitors without JavaScript. The
-   inline script in app/layout.tsx adds .light before the first paint when the visitor chose light
-   with the header toggle (saved in localStorage), so there is no flash of the wrong theme. The
-   system color-scheme setting is deliberately ignored.
+/* Design system: a near-black (dark, the default) or white (light) base, a fixed layer of soft
+   pink glows behind the content, and translucent pink "glass" surfaces (.glass, .glass-strong,
+   .glass-field) for every block, card, panel, field and band. Serif display headings (Playfair
+   Display) over a sans body (Inter).
 
-   Contrast: text that sits directly on the gradient is checked against its brightest point. The
-   reference band colour #c227c8 gave white-at-85% text only 3.8:1, so the band is drawn at
-   #a821ad (about 13% darker per channel): 4.7:1 for muted text, 6.0:1 for white. */
+   Dark is the default for everyone, including visitors without JavaScript. The inline script in
+   app/layout.tsx adds .light before the first paint when the visitor chose light with the header
+   toggle (saved in localStorage), so there is no flash of the wrong theme. The system
+   color-scheme setting is deliberately ignored. */
+:root {
+  /* Pink scale (same pinks as the earlier theme: deep #a821ad, link #ffd6f7, pale #f5c2ee/#fde7f6) */
+  --pink-50: #fff5fc;
+  --pink-100: #fde7f6;
+  --pink-200: #ffd6f7;
+  --pink-300: #f5c2ee;
+  --pink-400: #e98ae6;
+  --pink-500: #d44fd6;
+  --pink-600: #c227c8;
+  --pink-700: #a821ad;
+  --pink-800: #86198f;
+  --pink-900: #5b1f5f;
+  /* Capital Forum blue scale, anchored to the deck: 900 #011548 and 800 #062178 (navy), 700
+     #2236d5, 600 #3b48ef, the violet circle-edge highlight, and pale tints for labels and links */
+  --cf-50: #f1f3ff;
+  --cf-100: #e3e7ff;
+  --cf-200: #cdd4ff;
+  --cf-300: #b9c3ff;
+  --cf-400: #8b97fb;
+  --cf-500: #5f6cf5;
+  --cf-600: #3b48ef;
+  --cf-700: #2236d5;
+  --cf-800: #062178;
+  --cf-900: #011548;
+  --cf-violet: #7b4dff;
+}
+
 :root,
 .dark {
   color-scheme: dark;
-  --page-gradient:
-    radial-gradient(ellipse 60% 55% at 0% 0%, rgba(61, 24, 55, 0.95) 0%, rgba(61, 24, 55, 0) 72%),
-    radial-gradient(ellipse 65% 60% at 100% 100%, rgba(29, 11, 35, 0.97) 0%, rgba(29, 11, 35, 0) 72%),
-    linear-gradient(
-      110deg,
-      #3e0d42 0%,
-      #66146d 16%,
-      #931d9a 32%,
-      #a821ad 48%,
-      #8e1d93 64%,
-      #6f237f 80%,
-      #55296b 100%
-    );
-  --background: #1d0820; /* deep plum: page fallback, text on primary buttons, solid chips */
-  --header: rgba(29, 8, 32, 0.82);
-  --panel: rgba(29, 8, 32, 0.6); /* translucent surface for cards, sections, footer, forms */
-  --surface: rgba(255, 255, 255, 0.07);
-  --surface-strong: rgba(255, 255, 255, 0.13);
+  --background: #050505;
   --foreground: #ffffff;
-  --muted: rgba(255, 255, 255, 0.85);
-  --border: rgba(255, 255, 255, 0.18);
-  --accent-start: #ffd6f7; /* links, labels, badges; start of the primary button gradient */
+  --muted: rgba(255, 255, 255, 0.82);
+  --border: rgba(255, 214, 247, 0.22);
+  --accent-start: var(--pink-200); /* links, labels, eyebrows; start of the primary button gradient */
   --accent-end: #ffffff;
-  --accent-soft: rgba(29, 8, 32, 0.45);
-  --danger: #fca5a5; /* error text: red-300, 5.8:1 or better on the panels */
+  --accent-soft: rgba(168, 33, 173, 0.22); /* small tinted pills */
+  --danger: #fca5a5; /* error text: red-300 */
+  /* Capital Forum research accent (blue): tags, dates and links on report cards */
+  --research: var(--cf-300);
+  --research-soft: rgba(59, 72, 239, 0.2);
   --focus-ring: #ffffff;
-  --focus-halo: #1d0820;
+  --focus-halo: #050505;
   --logo-badge: #000000; /* the logo artwork has its own black background */
+  /* Soft blurred pink glows behind everything (static) */
+  --glows:
+    radial-gradient(42rem 34rem at 12% 8%, rgba(168, 33, 173, 0.3), transparent 70%),
+    radial-gradient(38rem 30rem at 92% 42%, rgba(194, 39, 200, 0.2), transparent 70%),
+    radial-gradient(46rem 32rem at 40% 108%, rgba(134, 25, 143, 0.26), transparent 70%);
+  /* Glass */
+  --glass-fill: rgba(168, 33, 173, 0.16);
+  --glass-fill-strong: rgba(24, 7, 26, 0.72);
+  --glass-fallback: rgba(30, 9, 32, 0.94); /* browsers without backdrop-filter */
+  --glass-fallback-strong: rgba(18, 5, 20, 0.97);
+  --glass-border: rgba(255, 214, 247, 0.22);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --glass-shadow: 0 18px 40px -22px rgba(168, 33, 173, 0.55);
+  --field-fill: rgba(255, 255, 255, 0.06);
+  /* Legacy names some components still use */
+  --panel: var(--glass-fill);
+  --header: var(--glass-fill-strong);
+  --surface: var(--field-fill);
+  --surface-strong: rgba(255, 255, 255, 0.12);
   --icon-sun-display: inline;
   --icon-moon-display: none;
 }
 
-/* Light theme: only when chosen with the header toggle. Same diagonal structure in pale pink and
-   lilac. Declared after :root with the same specificity, so it wins. */
+/* Light theme: only when chosen with the header toggle. Declared after :root with the same
+   specificity, so it wins. */
 .light {
   color-scheme: light;
-  --page-gradient:
-    radial-gradient(ellipse 60% 55% at 0% 0%, rgba(255, 244, 251, 0.9) 0%, rgba(255, 244, 251, 0) 72%),
-    radial-gradient(ellipse 65% 60% at 100% 100%, rgba(244, 236, 252, 0.9) 0%, rgba(244, 236, 252, 0) 72%),
-    linear-gradient(
-      110deg,
-      #fde7f6 0%,
-      #f9d4f3 28%,
-      #f5c2ee 48%,
-      #f0cdf3 66%,
-      #ead7f7 100%
-    );
-  --background: #fdf2fa;
-  --header: rgba(253, 242, 250, 0.85);
-  --panel: rgba(255, 255, 255, 0.6);
-  --surface: rgba(42, 10, 46, 0.04);
-  --surface-strong: rgba(42, 10, 46, 0.08);
+  --background: #ffffff;
   --foreground: #2a0a2e;
-  --muted: #5b1f5f;
-  --border: rgba(42, 10, 46, 0.14);
-  --accent-start: #86198f;
+  --muted: var(--pink-900);
+  --border: rgba(168, 33, 173, 0.22);
+  --accent-start: var(--pink-800);
   --accent-end: #a21caf;
-  --accent-soft: rgba(255, 255, 255, 0.55);
-  --danger: #b91c1c; /* error text: red-700, 5.5:1 or better on the panels */
+  --accent-soft: rgba(245, 194, 238, 0.45);
+  --danger: #b91c1c; /* error text: red-700 */
+  --research: var(--cf-700);
+  --research-soft: rgba(185, 195, 255, 0.45);
   --focus-ring: #2a0a2e;
   --focus-halo: #ffffff;
   --logo-badge: #000000;
+  --glows:
+    radial-gradient(42rem 34rem at 12% 8%, rgba(245, 194, 238, 0.75), transparent 70%),
+    radial-gradient(38rem 30rem at 92% 42%, rgba(253, 231, 246, 0.9), transparent 70%),
+    radial-gradient(46rem 32rem at 40% 108%, rgba(245, 194, 238, 0.6), transparent 70%);
+  --glass-fill: rgba(253, 236, 249, 0.55);
+  --glass-fill-strong: rgba(255, 255, 255, 0.78);
+  --glass-fallback: rgba(255, 247, 252, 0.96);
+  --glass-fallback-strong: rgba(255, 255, 255, 0.98);
+  --glass-border: rgba(168, 33, 173, 0.24);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.8);
+  --glass-shadow: 0 18px 40px -24px rgba(134, 25, 143, 0.35);
+  --field-fill: rgba(255, 255, 255, 0.7);
+  --panel: var(--glass-fill);
+  --header: var(--glass-fill-strong);
+  --surface: var(--field-fill);
+  --surface-strong: rgba(42, 10, 46, 0.08);
   --icon-sun-display: none;
   --icon-moon-display: inline;
 }
@@ -87,15 +122,15 @@ html {
 }
 
 body {
-  overflow-x: clip; /* drifting content may poke past the right edge: no sideways scrolling */
+  overflow-x: clip; /* sliding blocks start up to 48px off to the side: no sideways scrolling */
   background-color: var(--background);
   color: var(--foreground);
   font-feature-settings: 'cv11', 'ss01';
 }
 
-/* The gradient: one fixed layer behind all content. A fixed pseudo-element rather than
-   background-attachment: fixed, which is unreliable on iOS. 100lvh (the largest mobile viewport)
-   so no gap shows when the browser's address bar slides away. Static: no animation. */
+/* Soft pink glows: one fixed, static layer behind all content (so the glass has something to
+   blur). A fixed pseudo-element rather than background-attachment: fixed, which is unreliable on
+   iOS; 100lvh so no gap shows when a phone's address bar slides away. No animation. */
 body::before {
   content: '';
   position: fixed;
@@ -105,8 +140,58 @@ body::before {
   width: 100%;
   height: 100vh;
   height: 100lvh;
-  background: var(--page-gradient);
+  background: var(--glows);
   pointer-events: none;
+}
+
+/* Display headings: serif. Unlayered, so it wins over Tailwind's font-bold on headings (Playfair is
+   loaded at 400-600 only, so 600 avoids a synthesised bold). */
+h1,
+h2:not(.eyebrow) {
+  font-family: var(--font-display), Georgia, 'Times New Roman', serif;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Small uppercase, letter-spaced label above a heading */
+.eyebrow {
+  display: inline-block;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent-start);
+}
+
+/* ---------------------------------------------------------------- glass surfaces */
+/* Unlayered on purpose: these win over Tailwind border/background utilities on the same element. */
+.glass,
+.glass-strong {
+  background-color: var(--glass-fill);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  backdrop-filter: blur(18px) saturate(160%);
+}
+.glass-strong {
+  background-color: var(--glass-fill-strong);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+}
+/* Form fields and chips sit inside glass already: same look, no second blur */
+.glass-field {
+  background-color: var(--field-fill);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight);
+}
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  .glass {
+    background-color: var(--glass-fallback);
+  }
+  .glass-strong {
+    background-color: var(--glass-fallback-strong);
+  }
 }
 
 /* Text selection tinted to the brand gradient */
@@ -189,48 +274,215 @@ body::before {
     animation: motion-in 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
     animation-delay: var(--delay, 0s);
   }
-
-  /* Fades/slides in as it scrolls into view. Pure CSS: browsers without scroll-driven
-     animations simply show the content normally (nothing is ever hidden).
-     Stagger items that enter together with style={{ '--d': '10%' }}. */
-  @supports (animation-timeline: view()) {
-    .reveal {
-      animation: motion-in linear both;
-      animation-timeline: view();
-      animation-range: entry calc(0% + var(--d, 0%)) entry calc(45% + var(--d, 0%));
-    }
-  }
 }
 
 /* ------------------------------------------------------------------ */
-/* Drift: content slides toward the lower right as it leaves the screen */
+/* Reveal: blocks slide in from alternate sides as they enter the view */
 /* ------------------------------------------------------------------ */
 
-/* Every .drift element does the same thing at both edges of the screen:
-     - leaving at the TOP (scrolling down)   -> drifts down and to the right, fading out
-     - leaving at the BOTTOM (scrolling up)  -> drifts down and to the right, fading out
-   and the reverse when it comes back into view. Distance: set --drift-x / --drift-y on the element
-   (defaults below). */
-@keyframes drift-in {
-  from {
-    translate: var(--drift-x, 6vw) var(--drift-y, 8vh);
-    opacity: 0;
+/* Driven by components/RevealObserver.tsx (one IntersectionObserver). The hidden start state only
+   applies once that script has added .reveal-on to <html>, so without JavaScript everything is
+   visible. A block that contains keyboard focus is never hidden. Only transform and opacity change. */
+.reveal {
+  --reveal-x: 48px;
+}
+.reveal[data-reveal-dir='left'] {
+  --reveal-x: -48px;
+}
+@media (max-width: 767px) {
+  .reveal {
+    --reveal-x: 24px;
+  }
+  .reveal[data-reveal-dir='left'] {
+    --reveal-x: -24px;
   }
 }
-@keyframes drift-out {
-  to {
-    translate: var(--drift-x, 6vw) var(--drift-y, 8vh);
-    opacity: 0;
-  }
-}
-
 @media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .drift {
-      /* "in" is held back before it starts, "out" is held after it ends; between them nothing applies */
-      animation: drift-in linear backwards, drift-out linear forwards;
-      animation-timeline: view(), view();
-      animation-range: entry 0% entry 70%, exit 0% exit 75%;
-    }
+  .reveal-on .reveal {
+    transition:
+      opacity 700ms cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
+      transform 700ms cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms);
+  }
+  .reveal-on .reveal:not(.is-visible):not(:focus-within) {
+    opacity: 0;
+    transform: translateX(var(--reveal-x));
+  }
+}
+
+/* ---------- Sticky bottom bar (components/StickyBar.tsx) ----------
+   Fixed to the bottom, below the header (z-40) so the open mobile menu covers it. The page gets
+   the same bottom padding, so the bar never covers content or the footer. Hidden after the visitor
+   closes it (html.bar-dismissed, set before first paint from sessionStorage) and on pages that
+   carry data-no-sticky-bar (the 404 page). */
+:root {
+  --bar-h: 3.5rem;
+}
+@media (min-width: 640px) {
+  :root {
+    --bar-h: 4rem;
+  }
+}
+.sticky-bar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 30;
+  height: calc(var(--bar-h) + env(safe-area-inset-bottom, 0px));
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+body:has(.sticky-bar) {
+  padding-bottom: calc(var(--bar-h) + env(safe-area-inset-bottom, 0px));
+}
+/* Keyboard focus and in-page jumps never land under the sticky header (4rem) or the bar */
+html {
+  scroll-padding-top: 5rem;
+}
+html:has(.sticky-bar) {
+  scroll-padding-bottom: calc(var(--bar-h) + env(safe-area-inset-bottom, 0px) + 1rem);
+}
+html.bar-dismissed,
+html:has([data-no-sticky-bar]) {
+  scroll-padding-bottom: 0;
+}
+html.bar-dismissed .sticky-bar,
+body:has([data-no-sticky-bar]) .sticky-bar {
+  display: none;
+}
+html.bar-dismissed body,
+body:has([data-no-sticky-bar]) {
+  padding-bottom: 0;
+}
+@media print {
+  .sticky-bar {
+    display: none;
+  }
+  body {
+    padding-bottom: 0 !important;
+  }
+}
+
+/* ---------- Capital Forum (app/capital-forum/layout.tsx wraps its pages in .cf-theme) ----------
+   The deck's navy look, the same in day and night mode. The header, footer and sticky bar sit
+   outside .cf-theme and stay pink. Fonts: DM Sans (--font-cf-body) and Bodoni Moda
+   (--font-cf-display, standing in for the deck's licensed Roxborough CF), loaded by that layout
+   only. */
+.cf-theme {
+  color-scheme: dark;
+  --background: var(--cf-900);
+  --foreground: #ffffff;
+  --muted: #d5dbff;
+  --border: rgba(185, 195, 255, 0.28);
+  --accent-start: var(--cf-200); /* eyebrows, labels, links */
+  --accent-end: var(--cf-violet);
+  --accent-soft: rgba(59, 72, 239, 0.28);
+  --danger: #fca5a5;
+  --research: var(--cf-200);
+  --research-soft: rgba(59, 72, 239, 0.28);
+  --focus-ring: #ffffff;
+  --focus-halo: var(--cf-900);
+  --glass-fill: rgba(255, 255, 255, 0.08);
+  --glass-fill-strong: rgba(1, 21, 72, 0.78);
+  --glass-fallback: rgba(14, 33, 98, 0.96);
+  --glass-fallback-strong: rgba(1, 21, 72, 0.97);
+  --glass-border: rgba(185, 195, 255, 0.3);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --glass-shadow: 0 18px 40px -22px rgba(2, 8, 40, 0.8);
+  --field-fill: rgba(255, 255, 255, 0.07);
+  color: var(--foreground);
+  font-family: var(--font-cf-body), 'DM Sans', system-ui, sans-serif;
+}
+
+/* Navy page, darker in the middle and lighter at the top and bottom edges, with a violet-blue
+   circle top-left and bottom-right, each with a thin concentric ring (the cover slide). One fixed,
+   static layer: it replaces the pink glows on these pages. */
+:root {
+  --cf-backdrop:
+    radial-gradient(circle at 6% 4%, transparent 0 calc(min(34vmax, 30rem) - 1px), rgba(185, 195, 255, 0.34) min(34vmax, 30rem), transparent calc(min(34vmax, 30rem) + 1.5px)),
+    radial-gradient(circle min(28vmax, 25rem) at 6% 4%, rgba(59, 72, 239, 0.4) 0%, rgba(80, 70, 245, 0.38) 80%, rgba(123, 77, 255, 0.56) 97%, transparent 100%),
+    radial-gradient(circle at 96% 98%, transparent 0 calc(min(30vmax, 27rem) - 1px), rgba(185, 195, 255, 0.3) min(30vmax, 27rem), transparent calc(min(30vmax, 27rem) + 1.5px)),
+    radial-gradient(circle min(24vmax, 22rem) at 96% 98%, rgba(59, 72, 239, 0.37) 0%, rgba(80, 70, 245, 0.35) 80%, rgba(123, 77, 255, 0.52) 97%, transparent 100%),
+    linear-gradient(180deg, var(--cf-800) 0%, var(--cf-900) 28%, #010f38 50%, var(--cf-900) 72%, var(--cf-800) 100%);
+}
+body:has(.cf-theme) {
+  background-color: var(--cf-900);
+}
+body:has(.cf-theme)::before {
+  background: var(--cf-backdrop);
+}
+
+/* Headings: Bodoni Moda 700, tight. Unlayered and more specific than the site-wide h1/h2 rule. */
+.cf-theme h1,
+.cf-theme h2:not(.eyebrow),
+.cf-theme h3,
+.cf-theme .cf-display {
+  font-family: var(--font-cf-display), 'Bodoni Moda', Georgia, serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+/* Research and section titles are uppercase in the deck (screen readers still get normal case) */
+.cf-theme .cf-upper {
+  text-transform: uppercase;
+  letter-spacing: 0;
+}
+
+/* Primary buttons: #3b48ef to the violet, white text (also the ones shared components draw) */
+.cf-theme .cf-btn,
+.cf-theme a.bg-gradient-to-r,
+.cf-theme button.bg-gradient-to-r {
+  background-image: linear-gradient(90deg, var(--cf-600), var(--cf-violet));
+  color: #ffffff;
+}
+
+/* Pull lines: italic, with a violet rule */
+.cf-theme .cf-pull {
+  border-left: 2px solid var(--cf-violet);
+  padding-left: 1rem;
+  font-family: var(--font-cf-italic), var(--font-cf-body), sans-serif;
+  font-style: italic;
+  color: var(--cf-200);
+}
+
+/* The pink header, footer and sticky bar sit over the navy on Capital Forum pages. Their usual
+   translucent fill would tint them navy-grey there, so they use their solid fill to stay clearly
+   pink (and readable) in both day and night mode. */
+body:has(.cf-theme) header.glass-strong,
+body:has(.cf-theme) footer.glass-strong,
+body:has(.cf-theme) .sticky-bar.glass-strong {
+  background-color: var(--glass-fallback-strong);
+}
+
+/* Capital Forum in light mode: the solid white header, footer and bar looked like separate strips on
+   the navy page. There they take their dark-mode look instead, on a navy-tinted dark glass with a
+   blue-tinted border, so they blend with the page. Colours only: the theme toggle keeps its
+   light-mode icon and behaviour. Dark mode and every other page are unchanged. */
+html.light body:has(.cf-theme) :is(header, footer, .sticky-bar) {
+  color-scheme: dark;
+  --background: #050505; /* text on the pale primary buttons */
+  --foreground: #ffffff;
+  --muted: rgba(255, 255, 255, 0.82);
+  --border: rgba(185, 195, 255, 0.28);
+  --accent-start: var(--pink-200);
+  --accent-end: #ffffff;
+  --accent-soft: rgba(168, 33, 173, 0.22);
+  --danger: #fca5a5;
+  --focus-ring: #ffffff;
+  --focus-halo: var(--cf-900);
+  --logo-badge: #000000;
+  --glass-border: rgba(185, 195, 255, 0.3);
+  --glass-highlight: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --glass-shadow: 0 18px 40px -22px rgba(2, 8, 40, 0.8);
+  --field-fill: rgba(255, 255, 255, 0.06);
+  --surface: var(--field-fill);
+  --surface-strong: rgba(255, 255, 255, 0.12);
+  color: var(--foreground);
+}
+html.light body:has(.cf-theme) :is(header, footer, .sticky-bar).glass-strong {
+  background-color: rgba(1, 15, 52, 0.8);
+  border-color: rgba(185, 195, 255, 0.28);
+}
+@supports not ((-webkit-backdrop-filter: blur(1px)) or (backdrop-filter: blur(1px))) {
+  html.light body:has(.cf-theme) :is(header, footer, .sticky-bar).glass-strong {
+    background-color: rgba(1, 15, 52, 0.97);
   }
 }

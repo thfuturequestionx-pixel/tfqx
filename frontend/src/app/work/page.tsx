@@ -18,7 +18,7 @@ export const metadata: Metadata = {
   alternates: { canonical: '/work' },
   title: 'Work',
   description:
-    'Projects and case studies across Strategy, Data & Analytics, Market & Business Intelligence and Finance.',
+    'Projects and case studies across Strategy, Finance, Data & Analytics and Market & Business Intelligence.',
 };
 
 const PAGE_SIZE = 12;
@@ -29,11 +29,11 @@ const chip = (active: boolean) =>
   `rounded-full border px-3.5 py-1.5 text-sm font-medium transition-colors ${
     active
       ? 'border-transparent bg-[var(--foreground)] text-[var(--background)]'
-      : 'border-[var(--border)] text-[var(--muted)] hover:border-[var(--accent-start)]/40 hover:text-[var(--foreground)]'
+      : 'glass-field text-[var(--muted)] hover:border-[var(--accent-start)]/40 hover:text-[var(--foreground)]'
   }`;
 
 const noticeCls =
-  'mt-12 rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-8 text-[var(--muted)] backdrop-blur-sm';
+  'mt-12 rounded-2xl border border-[var(--border)] glass p-8 text-[var(--muted)]';
 
 /** Link to this page for a category and page number. Rendered on the server, so filtered views can be shared. */
 function listHref(category: Category | undefined, page = 1) {
@@ -72,13 +72,19 @@ export default async function WorkPage({ searchParams }: { searchParams: SearchP
             Projects and <span className="text-gradient">case studies</span>
           </>
         }
-        intro="Projects across Strategy, Data & Analytics, Market & Business Intelligence and Finance."
+        intro="Projects across Strategy, Finance, Data & Analytics and Market & Business Intelligence."
       />
       {/* TODO(content): startup case studies (content document, items 5 and 21) and the "type" filter
           (startup project or TFQX research), which needs that data first. */}
 
       {chips.length > 0 && (
-        <nav aria-label="Filter by category" className="mt-12 flex flex-wrap gap-2">
+        <nav
+          aria-label="Filter by category"
+          className="glass mt-12 flex flex-wrap items-center gap-2 rounded-2xl border border-[var(--border)] p-4"
+        >
+          <span aria-hidden="true" className="mr-1 text-sm font-medium text-[var(--foreground)]">
+            Filter by
+          </span>
           <Link href={listHref(undefined)} aria-current={!category ? 'page' : undefined} className={chip(!category)}>
             All
           </Link>
@@ -119,7 +125,7 @@ export default async function WorkPage({ searchParams }: { searchParams: SearchP
           <h2 className="sr-only">Projects</h2>
           <div className="mt-4 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {data.items.map((project) => (
-              <ProjectCard key={project.id} project={project} />
+              <ProjectCard key={project.id} project={project} className="reveal" />
             ))}
           </div>
 

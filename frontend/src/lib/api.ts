@@ -8,8 +8,12 @@
 const SERVER_API_URL = (process.env.API_URL ?? 'http://localhost:8000').replace(/\/$/, '');
 const apiBase = () => (typeof window === 'undefined' ? SERVER_API_URL : '');
 
-/** Project categories, in display order. The area names follow the three teams (decision 2). */
-export const CATEGORIES = ['Strategy', 'Data & Analytics', 'Market & Business Intelligence', 'Finance', 'Other'] as const;
+/** The four areas, in this order everywhere (Finance became the fourth area in December 2026). */
+export const AREAS = ['Strategy', 'Finance', 'Data & Analytics', 'Market & Business Intelligence'] as const;
+export type Area = (typeof AREAS)[number];
+
+/** Project categories, in display order: the four areas, then "Other". */
+export const CATEGORIES = [...AREAS, 'Other'] as const;
 export type Category = (typeof CATEGORIES)[number];
 
 /** Names used before December 2026. The API normalises them; links may still carry them. */
@@ -103,8 +107,8 @@ export const ENQUIRY_TYPES = ['company', 'student', 'other'] as const;
 export type EnquiryType = (typeof ENQUIRY_TYPES)[number];
 export type EnquiryStatus = 'new' | 'handled';
 
-/** "Start a project" areas: the three teams, or not sure (docs/website-content.md). */
-export const ENQUIRY_AREAS = ['Strategy', 'Data & Analytics', 'Market & Business Intelligence', 'Not sure'] as const;
+/** "Start a project" areas: the four areas, or not sure (docs/website-content.md). */
+export const ENQUIRY_AREAS = [...AREAS, 'Not sure'] as const;
 export type EnquiryArea = (typeof ENQUIRY_AREAS)[number];
 
 export interface EnquiryInput {
@@ -175,6 +179,10 @@ export interface OpeningInput {
   skills: string[];
   /** e.g. "4 to 5 students" (optional, "" when not set) */
   team_size: string;
+  /** "What you would do" on the opening's page; at most 8 items of 160 characters. Empty = hidden. */
+  responsibilities: string[];
+  /** "What we look for" on the opening's page; at most 8 items of 160 characters. Empty = hidden. */
+  requirements: string[];
 }
 
 export interface Opening extends OpeningInput {
@@ -500,6 +508,85 @@ export async function setApplicationStatus(token: string, id: string, status: Ap
 
 export async function deleteApplication(token: string, id: string): Promise<void> {
   const res = await fetch(`${apiBase()}/api/applications/${id}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw await toApiError(res);
+}
+// ---------- Events ----------
+
+export const EVENT_KINDS = ['workshop', 'talk', 'competition', 'orientation', 'other'] as const;
+export type EventKind = (typeof EVENT_KINDS)[number];
+export type EventStatus = 'published' | 'draft';
+
+export const EVENT_KIND_LABEL: Record<EventKind, string> = {
+  workshop: 'Workshop',
+  talk: 'Talk',
+  competition: 'Competition',
+  orientation: 'Orientation',
+  other: 'Event',
+};
+
+export interface EventInput {
+  title: string;
+  kind: EventKind;
+  description: string;
+  organiser: string;
+  /** ISO 8601 with a time zone; the API stores UTC */
+  starts_at: string;
+  ends_at: string | null;
+  venue: string;
+  online_url: string | null;
+  registration_url: string | null;
+  /** An uploaded file (/files/...) or an http(s) address */
+  image: string | null;
+  status: EventStatus;
+}
+
+export interface TfqxEvent extends EventInput {
+  id: string;
+  created_at: string;
+  updated_at: string;
+  /** The event has ended (its end time, or its start time when it has none) */
+  finished: boolean;
+}
+
+export interface EventList {
+  items: TfqxEvent[];
+  upcoming_count: number;
+  past_count: number;
+}
+
+export type EventWhen = 'upcoming' | 'past';
+
+/** Public: published events, all or one group, with the counts of both groups. */
+export async function getEvents(when?: EventWhen, init: RequestInit = { cache: 'no-store' }): Promise<EventList> {
+  const res = await fetch(`${apiBase()}/api/events${when ? `?when=${when}` : ''}`, init);
+  if (!res.ok) throw await toApiError(res);
+  return res.json();
+}
+
+export async function getEventsToManage(token: string): Promise<TfqxEvent[]> {
+  const res = await fetch(`${apiBase()}/api/events/manage`, {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: 'no-store',
+  });
+  if (!res.ok) throw await toApiError(res);
+  return (await res.json()).items;
+}
+
+export async function saveEvent(token: string, input: EventInput, id?: string): Promise<TfqxEvent> {
+  const res = await fetch(`${apiBase()}/api/events${id ? `/${id}` : ''}`, {
+    method: id ? 'PUT' : 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify(input),
+  });
+  if (!res.ok) throw await toApiError(res);
+  return res.json();
+}
+
+export async function deleteEvent(token: string, id: string): Promise<void> {
+  const res = await fetch(`${apiBase()}/api/events/${id}`, {
     method: 'DELETE',
     headers: { Authorization: `Bearer ${token}` },
   });

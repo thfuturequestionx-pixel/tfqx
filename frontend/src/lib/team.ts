@@ -1,51 +1,52 @@
-/** The core team, shown on /about and the home page. One list, used by both. */
-
-// Names, titles and photos as on the current site (decision 4: keep titles until the team confirms).
-// TODO(content): a line of background / short bio for each person (content document, item 15).
-// Hidden until supplied. Final team list and titles: item 14.
+/**
+ * The team on /about (all sections) and the home page (main row only). Updated 12 December 2026.
+ *
+ * Earlier members (four people, with photos) were removed from this list on 12 December 2026; their
+ * names, titles, LinkedIn links and photos are in git history (commit 11edfa6 and before).
+ *
+ * Photos: square, cropped around the face, metadata stripped, under /public/team/. Main and
+ * directorate photos 800px (under 150KB) or the source's own size when smaller (Saniya Singh's is
+ * 600px: never upscaled); associate photos 160px (under 30KB). A missing photo shows the initials
+ * circle. Kartikey's and Saniya Singh's photos: supplied 13 December 2026. When a photo changes,
+ * give the file a new name: the image optimiser, browsers and CDNs cache photos by their address.
+ * TODO(content): a line of background / short bio for each person (content document, item 15).
+ */
 export type TeamMember = {
   name: string;
-  /** Path under /public */
-  image: string;
-  /** Photo framing, passed to TeamAvatar */
-  position?: string;
-  zoom?: number;
-  origin?: string;
   role: string;
-  linkedin: string;
+  /** Path under /public; null = no photo yet (initials circle) */
+  image: string | null;
+  linkedin?: string;
 };
 
+/** Main row: only these two. */
 export const TEAM: TeamMember[] = [
   {
-    name: 'Saumya Singh',
-    image: '/team/saumya-singh.jpg',
-    position: '50% 0%',
-    zoom: 1.9,
-    origin: '50% 24%',
-    role: 'Business Development Head',
-    linkedin: 'https://www.linkedin.com/in/-saumyasingh-',
-  },
-  {
-    name: 'Dwarika Verma',
-    image: '/team/dwarika-verma.jpg',
-    position: '50% 0%',
-    role: 'Founding Member',
-    linkedin: 'https://www.linkedin.com/in/dwarika-verma1706',
-  },
-  {
-    name: 'Kartikey Kumar',
-    image: '/team/kartikey-kumar.jpg',
-    position: '50% 0%',
-    zoom: 1.2,
-    origin: '50% 100%',
-    role: 'Founding Member',
+    name: 'Kartikey',
+    role: 'Founder & President',
+    image: '/team/kartikey-2026-12.jpg',
     linkedin: 'https://www.linkedin.com/in/ikartikyy',
   },
-  {
-    name: 'Radhika Rao',
-    image: '/team/radhika-rao.jpg',
-    position: '50% 0%',
-    role: 'Corporate Relations Head',
-    linkedin: 'https://www.linkedin.com/in/radhika-rao-44ab0a304',
-  },
+  // TODO(content): Saumya's photo (and LinkedIn link, if wanted). Initials until then.
+  { name: 'Saumya', role: 'Vice President', image: null },
 ];
+
+/** A directorate seat: filled (with a person) or open ("We're hiring", links to /openings). */
+export type Directorate = { role: string; member: { name: string; image: string | null } | null };
+
+export const DIRECTORATES: Directorate[] = [
+  { role: 'Director of Corporate Relations', member: { name: 'Saniya Singh', image: '/team/saniya-singh.jpg' } },
+  { role: 'Director of Research', member: null },
+  { role: 'Director of Strategy', member: null },
+  { role: 'Director of Business Development', member: null },
+];
+
+/**
+ * Associates: a compact grid of small round photos with the name and "Associate".
+ * No associates have been hired yet (13 December 2026). Once they are: TODO(content) names and photos
+ * from the team (160px square photos under /public/team/associates/).
+ * The whole section is hidden while this is empty.
+ */
+export type Associate = { name: string; image: string | null };
+
+export const ASSOCIATES: Associate[] = [];

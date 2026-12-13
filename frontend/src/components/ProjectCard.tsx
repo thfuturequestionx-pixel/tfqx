@@ -19,7 +19,7 @@ export default function ProjectCard({
   return (
     <Link
       href={workHref(project.id)}
-      className={`group flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] bg-[var(--panel)] backdrop-blur-sm transition-colors hover:border-[var(--accent-start)]/40 ${className}`}
+      className={`group flex flex-col overflow-hidden rounded-2xl border border-[var(--border)] glass transition-colors hover:border-[var(--accent-start)]/40 ${className}`}
     >
       <div className="relative aspect-[16/9] w-full overflow-hidden bg-gradient-to-br from-[var(--accent-start)]/30 to-[var(--accent-end)]/30">
         {cover ? (

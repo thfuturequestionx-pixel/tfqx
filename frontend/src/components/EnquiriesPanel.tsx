@@ -146,7 +146,7 @@ export default function EnquiriesPanel({
       {loading ? (
         <p className="text-sm text-[var(--muted)]">Loading…</p>
       ) : items.length === 0 ? (
-        <p className="rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-6 text-sm text-[var(--muted)] backdrop-blur-sm">
+        <p className="rounded-2xl border border-[var(--border)] glass p-6 text-sm text-[var(--muted)]">
           {filter === 'new' ? 'No new messages.' : filter === 'handled' ? 'Nothing marked as handled yet.' : 'No messages yet.'}
         </p>
       ) : (
@@ -158,7 +158,7 @@ export default function EnquiriesPanel({
             {items.map((e) => (
               <li
                 key={e.id}
-                className="rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-5 backdrop-blur-sm sm:p-6"
+                className="rounded-2xl border border-[var(--border)] glass p-5 sm:p-6"
               >
                 <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
                   <span className="rounded-full border border-[var(--accent-start)]/40 bg-[var(--accent-soft)] px-2.5 py-1 text-[var(--accent-start)]">

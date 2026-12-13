@@ -7,10 +7,13 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-/** Shown for any address that does not exist (and for notFound() in detail pages). */
+/**
+ * Shown for any address that does not exist (and for notFound() in detail pages).
+ * data-no-sticky-bar hides the sticky bottom bar here (see globals.css).
+ */
 export default function NotFound() {
   return (
-    <section className="mx-auto max-w-3xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+    <section data-no-sticky-bar className="mx-auto max-w-3xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
       <PageHeader
         badge="404"
         title={
@@ -31,7 +34,7 @@ export default function NotFound() {
           href="/work"
           className="rounded-full border border-[var(--border)] px-6 py-3 text-sm font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--accent-start)]/40"
         >
-          See our work
+          Explore our work
         </Link>
       </div>
     </section>

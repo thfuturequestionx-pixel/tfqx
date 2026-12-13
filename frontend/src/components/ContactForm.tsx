@@ -110,7 +110,7 @@ const fieldId = (name: FieldName) => `contact-${name}`;
 const errorId = (name: FieldName) => `contact-${name}-error`;
 
 const inputCls =
-  'mt-1 w-full rounded-xl border bg-[var(--surface)] px-3.5 py-2.5 text-sm font-normal text-[var(--foreground)] placeholder:text-[var(--muted)]/70';
+  'mt-1 w-full rounded-xl border glass-field px-3.5 py-2.5 text-sm font-normal text-[var(--foreground)] placeholder:text-[var(--muted)]/70';
 const labelCls = 'block text-sm font-medium text-[var(--foreground)]';
 
 export default function ContactForm({ type }: { type: EnquiryType }) {
@@ -246,7 +246,7 @@ export default function ContactForm({ type }: { type: EnquiryType }) {
     <form
       onSubmit={submit}
       noValidate
-      className="relative space-y-6 rounded-3xl border border-[var(--border)] bg-[var(--panel)] p-6 backdrop-blur-sm sm:p-10"
+      className="reveal relative space-y-6 rounded-3xl border border-[var(--border)] glass p-6 sm:p-10"
     >
       {sent && (
         <p

@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { NAV_LINKS, START_PROJECT_HREF } from '@/lib/site';
+import { JOIN_LINK, START_PROJECT_HREF, navLinks } from '@/lib/site';
 
 /** Keep in step with the inline theme script in app/layout.tsx. */
 const THEME_STORAGE_KEY = 'tfqx-theme';
@@ -65,8 +65,13 @@ function toggleTheme() {
   }
 }
 
-export default function Header() {
+/**
+ * Logo on the left, the main links in the centre, then "Join", "Start a project", the theme toggle
+ * and (below lg) the menu button. Sticky at every width.
+ */
+export default function Header({ showEvents = false }: { showEvents?: boolean }) {
   const pathname = usePathname();
+  const links = navLinks(showEvents);
   // The menu belongs to the page it was opened on, so navigating closes it.
   const [menuOpenOn, setMenuOpenOn] = useState<string | null>(null);
   const menuOpen = menuOpenOn !== null && menuOpenOn === pathname;
@@ -87,27 +92,27 @@ export default function Header() {
   const startActive = pathname === '/contact';
 
   return (
-    <header className="w-full border-b border-[var(--border)] bg-[var(--header)] backdrop-blur max-lg:sticky max-lg:top-0 max-lg:z-40">
+    <header className="sticky top-0 z-40 w-full border-b border-[var(--border)] glass-strong">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         {/* Logo + wordmark */}
         <Link href="/" className="flex shrink-0 items-center gap-3" aria-label="TFQX home">
           <LogoMark />
           <div className="flex flex-col leading-none">
             <span className="text-lg font-bold tracking-tight text-[var(--foreground)]">TFQX</span>
-            <span className="mt-1 hidden text-[10px] font-medium tracking-wide text-[var(--muted)] sm:block">
+            <span className="mt-1 hidden text-[10px] font-medium tracking-wide text-[var(--muted)] sm:block lg:hidden xl:block">
               The Future Question Xplained
             </span>
           </div>
         </Link>
 
         {/* Nav links: wide screens */}
-        <nav aria-label="Main" className="hidden items-center gap-5 lg:flex xl:gap-7">
-          {NAV_LINKS.map((link) => (
+        <nav aria-label="Main" className="hidden items-center gap-4 lg:flex xl:gap-7">
+          {links.map((link) => (
             <Link
               key={link.href}
               href={link.href}
               aria-current={isActive(pathname, link.href) ? 'page' : undefined}
-              className="whitespace-nowrap text-sm font-medium text-[var(--muted)] transition-colors hover:text-[var(--foreground)] aria-[current=page]:text-[var(--foreground)]"
+              className="whitespace-nowrap text-sm font-medium text-[var(--muted)] transition-colors hover:text-[var(--foreground)] aria-[current=page]:text-[var(--foreground)] aria-[current=page]:underline decoration-[var(--accent-start)] decoration-2 underline-offset-8"
             >
               {link.label}
             </Link>
@@ -115,6 +120,14 @@ export default function Header() {
         </nav>
 
         <div className="flex shrink-0 items-center gap-2">
+          {/* Join: a text link on wide screens; it is in the menu below lg */}
+          <Link
+            href={JOIN_LINK.href}
+            aria-current={isActive(pathname, JOIN_LINK.href) ? 'page' : undefined}
+            className="mr-2 hidden whitespace-nowrap text-sm font-medium text-[var(--muted)] transition-colors hover:text-[var(--foreground)] aria-[current=page]:text-[var(--foreground)] aria-[current=page]:underline decoration-[var(--accent-start)] decoration-2 underline-offset-8 lg:inline"
+          >
+            {JOIN_LINK.label}
+          </Link>
           {/* Start a project: always visible, phones included */}
           <Link
             href={START_PROJECT_HREF}
@@ -129,7 +142,7 @@ export default function Header() {
             type="button"
             onClick={toggleTheme}
             aria-label="Toggle light and dark theme"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--muted)] transition-colors hover:bg-[var(--surface-strong)] hover:text-[var(--foreground)]"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] glass-field text-[var(--muted)] transition-colors hover:bg-[var(--surface-strong)] hover:text-[var(--foreground)]"
           >
             <span className="icon-moon">
               <MoonIcon />
@@ -147,7 +160,7 @@ export default function Header() {
             aria-label={menuOpen ? 'Close menu' : 'Open menu'}
             aria-expanded={menuOpen}
             aria-controls="mobile-menu"
-            className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] bg-[var(--surface)] text-[var(--foreground)] transition-colors hover:bg-[var(--surface-strong)] lg:hidden"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-[var(--border)] glass-field text-[var(--foreground)] transition-colors hover:bg-[var(--surface-strong)] lg:hidden"
           >
             <MenuIcon open={menuOpen} />
           </button>
@@ -156,9 +169,14 @@ export default function Header() {
 
       {/* Mobile menu */}
       {menuOpen && (
-        <nav id="mobile-menu" aria-label="Main" className="border-t border-[var(--border)] lg:hidden">
+        <nav
+          id="mobile-menu"
+          aria-label="Main"
+          // Scrolls on its own when it is taller than the screen (phones held sideways)
+          className="max-h-[calc(100dvh-4rem)] overflow-y-auto border-t border-[var(--border)] lg:hidden"
+        >
           <ul className="mx-auto max-w-7xl px-4 py-2 sm:px-6">
-            {NAV_LINKS.map((link) => {
+            {[...links, JOIN_LINK].map((link) => {
               const active = isActive(pathname, link.href);
               return (
                 <li key={link.href}>
@@ -169,7 +187,7 @@ export default function Header() {
                     className={`block rounded-xl px-3 py-3 text-base font-medium transition-colors ${
                       active
                         ? 'bg-[var(--accent-soft)] text-[var(--foreground)]'
-                        : 'text-[var(--muted)] hover:bg-[var(--surface)] hover:text-[var(--foreground)]'
+                        : 'text-[var(--muted)] hover:glass-field hover:text-[var(--foreground)]'
                     }`}
                   >
                     {link.label}

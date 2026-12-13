@@ -17,7 +17,7 @@ export default function PageHeader({
 }) {
   return (
     <>
-      <span className="motion-in inline-block rounded-full border border-[var(--accent-start)]/40 bg-[var(--accent-soft)] px-3 py-1 text-xs font-medium text-[var(--accent-start)]">
+      <span className="motion-in eyebrow">
         {badge}
       </span>
       <h1
