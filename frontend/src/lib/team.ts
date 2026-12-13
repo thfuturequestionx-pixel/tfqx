@@ -7,7 +7,7 @@
  * Photos: square, cropped around the face, metadata stripped, under /public/team/. Main and
  * directorate photos 800px (under 150KB) or the source's own size when smaller (Saniya Singh's is
  * 600px: never upscaled); associate photos 160px (under 30KB). A missing photo shows the initials
- * circle. Kartikey's and Saniya Singh's photos: supplied 13 December 2026. When a photo changes,
+ * circle. Kartikey's and Saniya Singh's photos: supplied 13 December 2026; Saumya's: 13 December 2026. When a photo changes,
  * give the file a new name: the image optimiser, browsers and CDNs cache photos by their address.
  * TODO(content): a line of background / short bio for each person (content document, item 15).
  */
@@ -27,8 +27,8 @@ export const TEAM: TeamMember[] = [
     image: '/team/kartikey-2026-12.jpg',
     linkedin: 'https://www.linkedin.com/in/ikartikyy',
   },
-  // TODO(content): Saumya's photo (and LinkedIn link, if wanted). Initials until then.
-  { name: 'Saumya', role: 'Vice President', image: null },
+  // TODO(content): Saumya's LinkedIn link, if wanted.
+  { name: 'Saumya', role: 'Vice President', image: '/team/saumya-2026-12.jpg' },
 ];
 
 /** A directorate seat: filled (with a person) or open ("We're hiring", links to /openings). */
