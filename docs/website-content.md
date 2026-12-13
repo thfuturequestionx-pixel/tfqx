@@ -110,7 +110,7 @@ Updated 12 December 2026.
 - Meet the team (updated 12 December 2026):
   - Main row: Kartikey, Founder & President; Saumya, Vice President. **Saumya's photo to follow (initials until then).**
   - Directorates: Saniya Singh, Director of Corporate Relations, and three "We're hiring" cards linking to Openings: Director of Research, Director of Strategy, Director of Business Development.
-  - Associates: small round photos with the name and "Associate". **Hidden until names and photos are supplied (item 39).**
+  - Associates: small round photos with the name and "Associate". **No associates have been hired yet (13 December 2026), so the section is hidden; it appears once names are added (item 39).**
   - A line of background for each person. **Hidden until supplied (item 15).**
 - Mentors, if they are confirmed.
 - The student network: which colleges students come from, with logos only if we have permission.
@@ -215,7 +215,7 @@ Please fill in an owner for each item. We will leave a section out rather than w
 | 36 | A legal review of the Finance and investment-research wording against India's research-analyst rules (SEBI), alongside items 4, 8, 9, 13 and 31 | Capital Forum, Services, legal pages | |
 | 37 | Confirm the About wording "Our members, including candidates for professional qualifications such as CFA, CA and FRM, and experienced professionals…" is accurate | About | |
 | 38 | Confirm the Join Us figures and claims before launch: "70+ colleges" and "500+ members". Kept out of the Home figures row (lib/stats.ts) until verified (item 6) | Join Us | |
-| 39 | Associates: names and square photos (shown small, 160px) for the Associates section on About | About | |
+| 39 | Associates: none hired yet. Once they are, their names and square photos (shown small, 160px) for the Associates section on About | About | |
 
 ### Good to have
 

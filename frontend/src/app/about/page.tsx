@@ -149,7 +149,7 @@ export default function About() {
         ))}
       </ul>
 
-      {/* TODO(content): associates' names and photos (ASSOCIATES in lib/team.ts). Hidden while empty. */}
+      {/* No associates hired yet. TODO(content): once they are, their names and photos (ASSOCIATES in lib/team.ts). Hidden while empty. */}
       {ASSOCIATES.length > 0 && (
         <>
           <h3 id="associates" className="mt-16 text-2xl font-semibold text-[var(--foreground)] sm:text-3xl">

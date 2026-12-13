@@ -43,7 +43,8 @@ export const DIRECTORATES: Directorate[] = [
 
 /**
  * Associates: a compact grid of small round photos with the name and "Associate".
- * TODO(content): names and photos from the team (160px square photos under /public/team/associates/).
+ * No associates have been hired yet (13 December 2026). Once they are: TODO(content) names and photos
+ * from the team (160px square photos under /public/team/associates/).
  * The whole section is hidden while this is empty.
  */
 export type Associate = { name: string; image: string | null };
