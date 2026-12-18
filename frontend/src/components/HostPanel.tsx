@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState, useSyncExternalStore, type ChangeEven
 import EnquiriesPanel from '@/components/EnquiriesPanel';
 import EventsManager from '@/components/EventsManager';
 import OpeningsManager from '@/components/OpeningsManager';
+import TeamManager from '@/components/TeamManager';
 import {
   ApiError,
   AUTHOR_TYPES,
@@ -14,7 +15,6 @@ import {
   workHref,
   assetUrl,
   deleteProject,
-  errorMessage,
   getEnquiries,
   getProjects,
   login,
@@ -28,6 +28,7 @@ import {
   type ProjectKind,
   type ProjectLink,
 } from '@/lib/api';
+import { friendlyError } from '@/lib/errors';
 
 const TOKEN_KEY = 'tfqx-host-token';
 
@@ -41,7 +42,7 @@ const ghostBtn =
   'rounded-full border border-[var(--border)] px-4 py-2 text-sm font-medium text-[var(--foreground)] transition-colors hover:border-[var(--accent-start)]/40 disabled:opacity-50';
 
 const AUTHOR_TYPE_OPTION: Record<AuthorType, string> = {
-  host: 'TFQX (the host)',
+  host: 'TFQX itself',
   group: 'A group',
   individual: 'An individual',
 };
@@ -131,7 +132,7 @@ function LoginForm({ onLogin }: { onLogin: (token: string) => void }) {
     try {
       onLogin(await login(username, password));
     } catch (err) {
-      setError(errorMessage(err));
+      setError(friendlyError(err));
       setBusy(false);
     }
   }
@@ -178,7 +179,7 @@ function LoginForm({ onLogin }: { onLogin: (token: string) => void }) {
 /* ------------------------------------------------------------ dashboard */
 
 function Dashboard({ token, onLogout }: { token: string; onLogout: () => void }) {
-  const [tab, setTab] = useState<'projects' | 'enquiries' | 'openings' | 'events'>('projects');
+  const [tab, setTab] = useState<'projects' | 'enquiries' | 'openings' | 'events' | 'team'>('projects');
   const [newCount, setNewCount] = useState(0);
 
   // Know about unread messages right away, even before the Enquiries tab is opened
@@ -190,7 +191,7 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
       });
   }, [token, onLogout]);
 
-  const tabBtn = (value: 'projects' | 'enquiries' | 'openings' | 'events', label: string, badge?: number) => (
+  const tabBtn = (value: 'projects' | 'enquiries' | 'openings' | 'events' | 'team', label: string, badge?: number) => (
     <button
       type="button"
       role="tab"
@@ -219,6 +220,7 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
           {tabBtn('enquiries', 'Enquiries', newCount)}
           {tabBtn('openings', 'Openings')}
           {tabBtn('events', 'Events')}
+          {tabBtn('team', 'Team')}
         </div>
         <button type="button" className={ghostBtn} onClick={onLogout}>
           Sign out
@@ -231,8 +233,10 @@ function Dashboard({ token, onLogout }: { token: string; onLogout: () => void })
         <EnquiriesPanel token={token} onUnauthorized={onLogout} onNewCountChange={setNewCount} />
       ) : tab === 'openings' ? (
         <OpeningsManager token={token} onUnauthorized={onLogout} />
-      ) : (
+      ) : tab === 'events' ? (
         <EventsManager token={token} onUnauthorized={onLogout} />
+      ) : (
+        <TeamManager token={token} onUnauthorized={onLogout} />
       )}
     </div>
   );
@@ -255,7 +259,7 @@ function ProjectsTab({ token, onLogout }: { token: string; onLogout: () => void 
         onLogout(); // token expired
         return;
       }
-      setError(errorMessage(err));
+      setError(friendlyError(err));
     },
     [onLogout],
   );
@@ -484,7 +488,7 @@ function ProjectForm({
 
   function fail(err: unknown) {
     if (err instanceof ApiError && err.status === 401) return onUnauthorized();
-    setError(errorMessage(err));
+    setError(friendlyError(err));
   }
 
   async function onReportFile(e: ChangeEvent<HTMLInputElement>) {
@@ -726,7 +730,10 @@ function ProjectForm({
               </option>
             ))}
           </select>
-          <span className={hintCls}>Capital Forum reports are not listed on the Work page.</span>
+          <span className={hintCls}>
+            Capital Forum reports are not listed on the Work page. Choosing &ldquo;Capital Forum report&rdquo; adds a
+            &ldquo;Report PDF&rdquo; section further down: that is where the report&rsquo;s PDF goes.
+          </span>
         </label>
 
         <label className={labelCls}>
@@ -743,13 +750,16 @@ function ProjectForm({
         </label>
 
         <label className={labelCls}>
-          Completed on
+          {f.kind === 'capital_forum' ? 'Publish date' : 'Completed on'}
           <input
             type="date"
             className={`${inputCls} mt-1 font-normal`}
             value={f.completedOn}
             onChange={(e) => set('completedOn', e.target.value)}
           />
+          {f.kind === 'capital_forum' && (
+            <span className={hintCls}>Shown on the report, and newest first in the Capital Forum archive.</span>
+          )}
         </label>
 
         <label className={labelCls}>
@@ -840,6 +850,7 @@ function ProjectForm({
       {f.kind === 'capital_forum' && (
         <div className="space-y-3">
           <p className={labelCls}>Report PDF</p>
+          <p className={hintCls}>Attach the report&rsquo;s PDF here (not under &ldquo;Links and files&rdquo;).</p>
           {f.reportFile && (
             <p className="text-sm">
               <a
@@ -880,8 +891,7 @@ function ProjectForm({
             />
           </label>
           <p className={hintCls}>
-            PDF, up to 15 MB. Shown as &ldquo;Download the report (PDF)&rdquo; on the report&apos;s page. The &ldquo;Completed on&rdquo;
-            date is used as the publish date.
+            PDF, up to 15 MB. Shown as &ldquo;Download the report (PDF)&rdquo; on the report&apos;s page.
           </p>
         </div>
       )}
@@ -889,6 +899,10 @@ function ProjectForm({
       {/* Links and files */}
       <div className="space-y-3">
         <p className={labelCls}>Links and files</p>
+        <p className={hintCls}>
+          Extra links or files shown on the page.
+          {f.kind === 'capital_forum' && ' The report itself goes under “Report PDF” above.'}
+        </p>
         {f.links.map((link, i) => (
           <div key={i} className="flex flex-wrap gap-2">
             <input

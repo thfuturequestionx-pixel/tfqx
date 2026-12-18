@@ -357,3 +357,59 @@ class EventList(BaseModel):
 
 class EventManageList(BaseModel):
     items: list[EventOut]
+
+
+# ---------- Team (added December 2026; a new collection, so there are no older documents) ----------
+
+TeamSection = Literal["leadership", "directorate", "associate"]
+TeamStatus = Literal["published", "draft"]
+TEAM_SECTIONS: tuple[str, ...] = ("leadership", "directorate", "associate")  # display order
+
+_TEAM_PHOTO_RE = re.compile(r"^/(files|team)/[A-Za-z0-9][A-Za-z0-9._-]*\.(jpe?g|png|webp)$", re.I)
+
+
+def _check_team_photo(value: str) -> str:
+    """An uploaded photo (/files/...) or one of the site's own photos (/team/... in frontend/public)."""
+    value = value.strip()
+    if ".." in value or not _TEAM_PHOTO_RE.match(value):
+        raise ValueError("must be an uploaded photo (/files/...) or a site photo (/team/...)")
+    return value
+
+
+TeamPhoto = Annotated[str, StringConstraints(max_length=200), AfterValidator(_check_team_photo)]
+
+
+class TeamBase(BaseModel):
+    # Empty only for a vacant role ("We're hiring" card)
+    name: Annotated[str, StringConstraints(strip_whitespace=True, max_length=80)] = ""
+    title: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=100)]
+    section: TeamSection
+    photo: Annotated[TeamPhoto | None, BeforeValidator(_empty_to_none)] = None
+    linkedin: Annotated[HttpUrl | None, BeforeValidator(_empty_to_none)] = None
+    order: int = Field(default=100, ge=0, le=10000)  # lower numbers first within a section
+    vacant: bool = False  # an open role: title only, links to /openings
+    status: TeamStatus = "draft"
+
+    @model_validator(mode="after")
+    def _vacant_or_named(self):
+        if self.vacant:
+            # An open role has no person: drop anything that belongs to one
+            self.name, self.photo, self.linkedin = "", None, None
+        elif not self.name:
+            raise ValueError("a name is required unless this is an open role")
+        return self
+
+
+class TeamOut(TeamBase):
+    id: str
+    created_at: datetime
+    updated_at: datetime
+
+
+class TeamList(BaseModel):
+    items: list[TeamOut]
+
+
+class TeamReorder(BaseModel):
+    """Entry ids in their new order; each gets order 10, 20, 30... (ids not listed are left alone)."""
+    ids: list[Annotated[str, StringConstraints(min_length=1, max_length=40)]] = Field(min_length=1, max_length=200)

@@ -107,10 +107,10 @@ Updated 12 December 2026.
   - 1 Identify real-world challenges: "We identify business, financial and market problems that require structured research and practical solutions."
   - 2 Research & analyse: "Our members, including candidates for professional qualifications such as CFA, CA and FRM, and experienced professionals, conduct rigorous financial, strategic and market analysis." **The team to confirm this wording is accurate (item 37).**
   - 3 Develop tangible deliverables: "We convert research into actionable recommendations, financial models, valuation reports, dashboards and comprehensive business intelligence."
-- Meet the team (updated 12 December 2026):
+- Meet the team (updated 12 December 2026; since 18 December 2026 managed in the /host dashboard, Team tab, with the built-in list in lib/team.ts as the fallback while nothing is published there):
   - Main row: Kartikey, Founder & President; Saumya, Vice President.
   - Directorates: Saniya Singh, Director of Corporate Relations, and three "We're hiring" cards linking to Openings: Director of Research, Director of Strategy, Director of Business Development.
-  - Associates: small round photos with the name and "Associate". **No associates have been hired yet (13 December 2026), so the section is hidden; it appears once names are added (item 39).**
+  - Associates: small round photos with the name and "Associate", plus an "Associates" open-role card (saved as hidden by the seed). **No associates have been hired yet (13 December 2026), so the section is hidden until something in it is shown in /host (item 39).**
   - A line of background for each person. **Hidden until supplied (item 15).**
 - Mentors, if they are confirmed.
 - The student network: which colleges students come from, with logos only if we have permission.
@@ -205,8 +205,8 @@ Please fill in an owner for each item. We will leave a section out rather than w
 | 11 | Capital Forum reports as PDFs, each with title, author, date, short summary and cover image | Capital Forum, Home | |
 | 12 | Capital Forum description and scope (reports only, or sessions and events too), and who to credit | Capital Forum | |
 | 13 | Research method, sourcing and corrections wording, and the research disclaimer | Capital Forum, legal pages | |
-| 14 | ~~Final core team list and titles~~ **Answered 12 December 2026: Kartikey (Founder & President), Saumya (Vice President), Saniya Singh (Director of Corporate Relations); three director roles open.** | About, Home | |
-| 15 | Photo, short bio and LinkedIn link for each team member. **Kartikey's and Saniya Singh's photos supplied 13 December 2026. Saumya's photo supplied 13 December 2026. Still needed: bios for everyone, and whether to link Saumya's and Saniya's LinkedIn.** | About | |
+| 14 | ~~Final core team list and titles~~ **Answered 12 December 2026: Kartikey (Founder & President), Saumya (Vice President), Saniya Singh (Director of Corporate Relations); three director roles open. Since 18 December 2026 the team can update this list itself in /host (Team tab).** | About, Home | |
+| 15 | Photo, short bio and LinkedIn link for each team member. **Photos of Kartikey, Saumya and Saniya Singh supplied (13 December 2026); new photos can be uploaded in /host (Team tab). Still needed: bios for everyone (no bio field yet), and whether to link Saumya's and Saniya's LinkedIn (can be added in /host).** | About | |
 | 16 | One official email address and whether to publish a phone number. **Answered by the Capital Forum deck: thfuturequestionx@gmail.com, now on the site; the team is confirming it (check the spelling: "thfuture", not "thefuture").** | Contact, footer, Capital Forum | |
 | 17 | How quickly we reply, and who checks the form inbox | Contact | |
 | 18 | Confirm the social media links | Header, footer | |
@@ -215,7 +215,7 @@ Please fill in an owner for each item. We will leave a section out rather than w
 | 36 | A legal review of the Finance and investment-research wording against India's research-analyst rules (SEBI), alongside items 4, 8, 9, 13 and 31 | Capital Forum, Services, legal pages | |
 | 37 | Confirm the About wording "Our members, including candidates for professional qualifications such as CFA, CA and FRM, and experienced professionals…" is accurate | About | |
 | 38 | Confirm the Join Us figures and claims before launch: "70+ colleges" and "500+ members". Kept out of the Home figures row (lib/stats.ts) until verified (item 6) | Join Us | |
-| 39 | Associates: none hired yet. Once they are, their names and square photos (shown small, 160px) for the Associates section on About | About | |
+| 39 | Associates: none hired yet. Once they are, add each in /host (Team tab, Associates) with a photo, and show the section. The "Associates" open-role card is already there, hidden | About | |
 
 ### Good to have
 

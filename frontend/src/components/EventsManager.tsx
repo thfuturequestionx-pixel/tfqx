@@ -5,7 +5,6 @@ import {
   ApiError,
   assetUrl,
   deleteEvent,
-  errorMessage,
   EVENT_KIND_LABEL,
   EVENT_KINDS,
   getEventsToManage,
@@ -17,6 +16,7 @@ import {
   type TfqxEvent,
 } from '@/lib/api';
 import { eventHref, formatEventWhen } from '@/lib/events';
+import { friendlyError } from '@/lib/errors';
 
 const inputCls =
   'mt-1 w-full rounded-xl border border-[var(--border)] glass-field px-3 py-2 text-sm font-normal text-[var(--foreground)] placeholder:text-[var(--muted)]/70';
@@ -78,7 +78,7 @@ export default function EventsManager({ token, onUnauthorized }: { token: string
   const fail = useCallback(
     (err: unknown) => {
       if (err instanceof ApiError && err.status === 401) return onUnauthorized();
-      setError(errorMessage(err));
+      setError(friendlyError(err));
     },
     [onUnauthorized],
   );
@@ -284,7 +284,7 @@ function EventForm({
   const set = <K extends keyof typeof f>(key: K, value: (typeof f)[K]) => setF((prev) => ({ ...prev, [key]: value }));
   const fail = (err: unknown) => {
     if (err instanceof ApiError && err.status === 401) return onUnauthorized();
-    setError(errorMessage(err));
+    setError(friendlyError(err));
   };
 
   async function onImageFile(e: ChangeEvent<HTMLInputElement>) {
@@ -395,6 +395,12 @@ function EventForm({
           <input type="url" className={inputCls} value={f.onlineUrl} onChange={(e) => set('onlineUrl', e.target.value)} placeholder="https://" />
           <span className={hintCls}>Optional. Shown only until the event is over.</span>
         </label>
+        {/* Gentle warning: saving still works */}
+        {!f.venue.trim() && !f.onlineUrl.trim() && (
+          <p role="status" className="rounded-xl border border-[var(--border)] glass-field px-3 py-2 text-sm text-[var(--foreground)] sm:col-span-2">
+            People won&rsquo;t see where this event happens. Add a venue, an online link, or both.
+          </p>
+        )}
         <label className={`${labelCls} sm:col-span-2`}>
           Registration link
           <input
