@@ -46,6 +46,8 @@ Every variable is listed, with comments, in `backend/.env.example` and `frontend
 
 Uploaded files (project images, report PDFs, event images and team photos) are stored on disk under `UPLOAD_DIR` (`/data/uploads` in the Docker image), so the API needs a persistent disk or volume mounted there. Without one, every upload is lost when the server restarts or redeploys. `docker-compose.yml` mounts the `api_uploads` volume; on a hosting service, attach a persistent disk at `/data/uploads`.
 
+Images uploaded in `/host` are cleaned before they are stored (since 18 December 2026): rotated upright, stripped of all metadata such as phone GPS location, resized (team photos to an 800px square; project and event images to at most 1600px on the longest side) and saved as WebP. PDFs are stored exactly as uploaded. Images uploaded before then were left untouched and may still carry metadata; to clean one, upload it again in `/host`.
+
 ## Category migration (one-off)
 
 The four areas are Strategy, Finance, Data & Analytics and Market & Business Intelligence. Older data may use the retired names "Analytics" and "Market Intelligence". The API reads them as "Data & Analytics" and "Market & Business Intelligence" either way; this script renames them in the database (projects and openings). It is a dry run unless `--apply` is given. Take a database backup first.
