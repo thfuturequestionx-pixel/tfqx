@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, UploadFile, status
 
 from ..auth import require_host
 from ..config import Settings, get_settings
+from ..images import PhotoError, clean_image
 
 router = APIRouter(prefix="/api/uploads", tags=["uploads"])
 
@@ -31,6 +32,9 @@ async def upload_file(
     settings: Settings = Depends(get_settings),
     _: str = Depends(require_host),
 ):
+    """Project and event uploads. Images (JPG, PNG, WebP) are cleaned before they are stored (see
+    app/images.py clean_image: upright, at most 1600px, WebP, no metadata such as phone GPS) and
+    saved as .webp. PDFs are stored exactly as uploaded."""
     head = await file.read(16)
     ext = _sniff_extension(head)
     if ext is None:
@@ -39,6 +43,21 @@ async def upload_file(
         )
 
     max_bytes = settings.max_upload_mb * 1024 * 1024
+    original = re.sub(r"[^\w.\- ]", "", Path(file.filename or "file").name)[:80] or "file"
+
+    if ext != ".pdf":
+        data = head + await file.read(max_bytes + 1 - len(head))
+        if len(data) > max_bytes:
+            raise HTTPException(413, f"File is larger than {settings.max_upload_mb} MB")
+        try:
+            webp = await anyio.to_thread.run_sync(clean_image, data)
+        except PhotoError as err:
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(err))
+        target = Path(settings.upload_dir) / f"{uuid4().hex}.webp"
+        await anyio.to_thread.run_sync(target.write_bytes, webp)
+        # The stored file is a WebP, so the suggested download name says so too
+        return {"url": f"/files/{target.name}", "filename": f"{Path(original).stem or 'image'}.webp", "size": len(webp)}
+
     target = Path(settings.upload_dir) / f"{uuid4().hex}{ext}"
     size = 0
     try:
@@ -57,5 +76,4 @@ async def upload_file(
         target.unlink(missing_ok=True)
         raise
 
-    original = re.sub(r"[^\w.\- ]", "", Path(file.filename or "file").name)[:80] or "file"
     return {"url": f"/files/{target.name}", "filename": original, "size": size}

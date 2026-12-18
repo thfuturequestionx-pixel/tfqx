@@ -1,7 +1,7 @@
 import re
 import time
 from datetime import datetime, timezone
-from typing import Literal
+from typing import Literal, get_args
 
 from bson import ObjectId
 from bson.errors import InvalidId
@@ -10,7 +10,18 @@ from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response,
 from ..auth import require_host
 from ..config import Settings, get_settings
 from ..files import cleanup_orphans
-from ..models import AuthorType, Category, ProjectBase, ProjectList, ProjectOut
+from ..models import (
+    AuthorType,
+    CategoryCountList,
+    CategoryName,
+    CategoryParam,
+    ProjectBase,
+    ProjectKind,
+    ProjectList,
+    ProjectOut,
+    category_aliases,
+    normalise_category,
+)
 
 router = APIRouter(prefix="/api/projects", tags=["projects"])
 
@@ -49,25 +60,35 @@ def _to_out(doc: dict) -> ProjectOut:
     return ProjectOut(**doc)
 
 def _file_refs(data: dict) -> set[str]:
-    refs = {data.get("cover_image")} | {link["url"] for link in data.get("links", [])}
+    refs = {data.get("cover_image"), data.get("report_file")} | {link["url"] for link in data.get("links", [])}
     return {r for r in refs if r and r.startswith("/files/")}
+
+def _kind_filter(kind: ProjectKind) -> dict:
+    # Documents saved before `kind` existed have no field: they are projects
+    return {"kind": {"$ne": "capital_forum"}} if kind == "project" else {"kind": kind}
+
 
 @router.get("", response_model=ProjectList)
 async def list_projects(
-    category: Category | None = None,
+    category: CategoryParam | None = None,
     author_type: AuthorType | None = None,
+    kind: ProjectKind | None = None,
     q: str | None = Query(None, max_length=100),
     featured: bool | None = None,
-    sort: Literal["recent", "views"] = "recent",
+    sort: Literal["recent", "views", "published"] = "recent",
     limit: int = Query(12, ge=1, le=50),
     skip: int = Query(0, ge=0),
     db=Depends(get_db),
 ):
+    """Without `kind`, every kind is listed (as before `kind` existed); /host relies on that."""
     query: dict = {}
     if category:
-        query["category"] = category
+        # Matches documents still stored under a legacy name, before the migration has run
+        query["category"] = {"$in": category_aliases(normalise_category(category))}
     if author_type:
         query["author_type"] = author_type
+    if kind:
+        query |= _kind_filter(kind)
     if featured is not None:
         query["featured"] = featured
     if q and q.strip():
@@ -75,15 +96,33 @@ async def list_projects(
         query["$or"] = [{"title": rx}, {"summary": rx}, {"tags": rx}, {"author_name": rx}, {"members": rx}]
 
     # "recent": featured first, then newest. "views": most viewed first, ties newest first.
-    order = (
-        [("views", -1), ("created_at", -1)]
-        if sort == "views"
-        else [("featured", -1), ("created_at", -1)]
-    )
+    # "published": newest completed_on first (Capital Forum uses it as the publish date); items
+    # without a date come last, newest added first.
+    order = {
+        "views": [("views", -1), ("created_at", -1)],
+        "published": [("completed_on", -1), ("created_at", -1)],
+    }.get(sort, [("featured", -1), ("created_at", -1)])
     total = await db.projects.count_documents(query)
     cursor = db.projects.find(query).sort(order).skip(skip).limit(limit)
     docs = await cursor.to_list(length=limit)
     return ProjectList(items=[_to_out(d) for d in docs], total=total)
+
+@router.get("/categories", response_model=CategoryCountList)
+async def category_counts(kind: ProjectKind | None = None, db=Depends(get_db)):
+    """How many projects each category has (legacy names counted under the new ones).
+    Categories with no projects are left out. Declared before "/{project_id}"."""
+    match = _kind_filter(kind) if kind else {}
+    cursor = await db.projects.aggregate(
+        [{"$match": match}, {"$group": {"_id": "$category", "count": {"$sum": 1}}}]
+    )
+    rows = await cursor.to_list(length=None)
+    counts: dict[str, int] = {}
+    for row in rows:
+        name = normalise_category(row["_id"])
+        counts[name] = counts.get(name, 0) + row["count"]
+    return CategoryCountList(
+        items=[{"category": c, "count": counts[c]} for c in get_args(CategoryName) if counts.get(c)]
+    )
 
 @router.get("/{project_id}", response_model=ProjectOut)
 async def get_project(project_id: str, db=Depends(get_db)):

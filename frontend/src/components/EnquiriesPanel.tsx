@@ -38,7 +38,9 @@ export default function EnquiriesPanel({
   const [filter, setFilter] = useState<EnquiryStatus | 'all'>('new');
   const [items, setItems] = useState<Enquiry[]>([]);
   const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(true);
+  // The filter whose results are on screen; while it differs from `filter`, the list is loading
+  const [loadedFilter, setLoadedFilter] = useState<EnquiryStatus | 'all' | null>(null);
+  const loading = loadedFilter !== filter;
   const [error, setError] = useState('');
 
   const fail = useCallback(
@@ -49,24 +51,48 @@ export default function EnquiriesPanel({
     [onUnauthorized],
   );
 
-  const load = useCallback(async () => {
-    try {
-      const data = await getEnquiries(token, { status: filter === 'all' ? undefined : filter, limit: 100 });
+  const fetchList = useCallback(
+    () => getEnquiries(token, { status: filter === 'all' ? undefined : filter, limit: 100 }),
+    [token, filter],
+  );
+
+  const show = useCallback(
+    (data: Awaited<ReturnType<typeof getEnquiries>>) => {
       setItems(data.items);
       setTotal(data.total);
       onNewCountChange(data.new_count);
       setError('');
+    },
+    [onNewCountChange],
+  );
+
+  /** Reload after a change (mark handled, delete). */
+  const load = useCallback(async () => {
+    try {
+      show(await fetchList());
     } catch (err) {
       fail(err);
-    } finally {
-      setLoading(false);
     }
-  }, [token, filter, fail, onNewCountChange]);
+  }, [fetchList, show, fail]);
 
+  // Load when the panel opens and whenever the filter changes. State is only set once the request
+  // is back, so nothing calls setState synchronously inside the effect.
   useEffect(() => {
-    setLoading(true);
-    load();
-  }, [load]);
+    let cancelled = false;
+    fetchList()
+      .then((data) => {
+        if (!cancelled) show(data);
+      })
+      .catch((err) => {
+        if (!cancelled) fail(err);
+      })
+      .finally(() => {
+        if (!cancelled) setLoadedFilter(filter);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [fetchList, show, fail, filter]);
 
   async function toggle(enquiry: Enquiry) {
     const next: EnquiryStatus = enquiry.status === 'new' ? 'handled' : 'new';
@@ -112,7 +138,7 @@ export default function EnquiriesPanel({
       </div>
 
       {error && (
-        <p role="alert" className="text-sm text-red-500">
+        <p role="alert" className="text-sm text-[var(--danger)]">
           {error}
         </p>
       )}
@@ -120,7 +146,7 @@ export default function EnquiriesPanel({
       {loading ? (
         <p className="text-sm text-[var(--muted)]">Loading…</p>
       ) : items.length === 0 ? (
-        <p className="rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-6 text-sm text-[var(--muted)] backdrop-blur-sm">
+        <p className="rounded-2xl border border-[var(--border)] glass p-6 text-sm text-[var(--muted)]">
           {filter === 'new' ? 'No new messages.' : filter === 'handled' ? 'Nothing marked as handled yet.' : 'No messages yet.'}
         </p>
       ) : (
@@ -132,7 +158,7 @@ export default function EnquiriesPanel({
             {items.map((e) => (
               <li
                 key={e.id}
-                className="rounded-2xl border border-[var(--border)] bg-[var(--panel)] p-5 backdrop-blur-sm sm:p-6"
+                className="rounded-2xl border border-[var(--border)] glass p-5 sm:p-6"
               >
                 <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
                   <span className="rounded-full border border-[var(--accent-start)]/40 bg-[var(--accent-soft)] px-2.5 py-1 text-[var(--accent-start)]">
@@ -152,6 +178,42 @@ export default function EnquiriesPanel({
                   {e.organization && <> · {e.organization}</>}
                 </p>
 
+                {/* Start a project details: only the ones that were filled in */}
+                {(e.company_url || e.stage || e.area || e.timeline || e.budget) && (
+                  <dl className="mt-4 grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+                    {e.company_url && (
+                      <div>
+                        <dt className="text-[var(--muted)]">Website or LinkedIn</dt>
+                        <dd className="break-all">
+                          <a
+                            href={e.company_url}
+                            target="_blank"
+                            rel="noopener noreferrer nofollow"
+                            className="text-[var(--accent-start)] hover:underline"
+                          >
+                            {e.company_url}
+                          </a>
+                        </dd>
+                      </div>
+                    )}
+                    {(
+                      [
+                        ['Stage', e.stage],
+                        ['Area', e.area],
+                        ['Timeline', e.timeline],
+                        ['Budget', e.budget],
+                      ] as const
+                    ).map(([label, value]) =>
+                      value ? (
+                        <div key={label}>
+                          <dt className="text-[var(--muted)]">{label}</dt>
+                          <dd className="text-[var(--foreground)]">{value}</dd>
+                        </div>
+                      ) : null,
+                    )}
+                  </dl>
+                )}
+
                 <p className="mt-4 whitespace-pre-line break-words text-[var(--foreground)]">{e.message}</p>
 
                 <div className="mt-5 flex flex-wrap gap-2">
@@ -164,7 +226,7 @@ export default function EnquiriesPanel({
                   <button type="button" className={ghostBtn} onClick={() => toggle(e)}>
                     {e.status === 'new' ? 'Mark as handled' : 'Mark as new'}
                   </button>
-                  <button type="button" className={`${ghostBtn} text-red-500`} onClick={() => remove(e)}>
+                  <button type="button" className={`${ghostBtn} text-[var(--danger)]`} onClick={() => remove(e)}>
                     Delete
                   </button>
                 </div>

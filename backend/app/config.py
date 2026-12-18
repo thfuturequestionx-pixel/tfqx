@@ -18,6 +18,10 @@ class Settings(BaseSettings):
     upload_dir: str = "uploads"
     max_upload_mb: int = 15
 
+    # Interactive API docs (/docs, /redoc) and the schema (/openapi.json). Off unless set to true:
+    # they list every endpoint, host-only ones included. Turn on for local development.
+    docs_enabled: bool = False
+
     @property
     def cors_origin_list(self) -> list[str]:
         return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
