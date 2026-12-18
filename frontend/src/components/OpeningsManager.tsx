@@ -5,7 +5,6 @@ import {
   AREAS,
   ApiError,
   deleteOpening,
-  errorMessage,
   getOpeningsToManage,
   openingHref,
   saveOpening,
@@ -15,6 +14,7 @@ import {
   type OpeningStatus,
   type OpeningWithCounts,
 } from '@/lib/api';
+import { friendlyError } from '@/lib/errors';
 
 const inputCls =
   'mt-1 w-full rounded-xl border border-[var(--border)] glass-field px-3 py-2 text-sm font-normal text-[var(--foreground)] placeholder:text-[var(--muted)]/70';
@@ -67,7 +67,7 @@ export default function OpeningsManager({ token, onUnauthorized }: { token: stri
   const fail = useCallback(
     (err: unknown) => {
       if (err instanceof ApiError && err.status === 401) return onUnauthorized();
-      setError(errorMessage(err));
+      setError(friendlyError(err));
     },
     [onUnauthorized],
   );
@@ -113,6 +113,29 @@ export default function OpeningsManager({ token, onUnauthorized }: { token: stri
       fail(err);
     }
   }
+
+  // Up/Down: the list is shown in its saved order; moving one renumbers the list 10, 20, 30...
+  const [moving, setMoving] = useState(false);
+  async function move(index: number, delta: -1 | 1) {
+    const target = index + delta;
+    if (target < 0 || target >= items.length) return;
+    const list = [...items];
+    [list[index], list[target]] = [list[target], list[index]];
+    setMoving(true);
+    try {
+      for (const [i, o] of list.entries()) {
+        const order = (i + 1) * 10;
+        if (o.order !== order) await saveOpening(token, { ...toInput(o), order }, o.id);
+      }
+      setMessage(`Moved "${items[index].title}" ${delta < 0 ? 'up' : 'down'}.`);
+      await load();
+    } catch (err) {
+      fail(err);
+    } finally {
+      setMoving(false);
+    }
+  }
+  const nextOrder = Math.min(10000, Math.max(0, ...items.map((o) => o.order)) + 10);
 
   async function remove(o: OpeningWithCounts) {
     if (!window.confirm(`Delete "${o.title}"? This cannot be undone.`)) return;
@@ -168,6 +191,7 @@ export default function OpeningsManager({ token, onUnauthorized }: { token: stri
           token={token}
           initial={editing}
           groups={groups}
+          nextOrder={nextOrder}
           onUnauthorized={onUnauthorized}
           onCancel={() => {
             setShowForm(false);
@@ -190,7 +214,7 @@ export default function OpeningsManager({ token, onUnauthorized }: { token: stri
         </p>
       ) : (
         <ul className="divide-y divide-[var(--border)] rounded-2xl border border-[var(--border)] glass">
-          {items.map((o) => (
+          {items.map((o, i) => (
             <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
               <div className="min-w-0">
                 <p className="truncate font-medium text-[var(--foreground)]">
@@ -225,6 +249,24 @@ export default function OpeningsManager({ token, onUnauthorized }: { token: stri
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  className={ghostBtn}
+                  disabled={moving || i === 0}
+                  onClick={() => move(i, -1)}
+                  aria-label={`Move ${o.title} up`}
+                >
+                  ↑ Up
+                </button>
+                <button
+                  type="button"
+                  className={ghostBtn}
+                  disabled={moving || i === items.length - 1}
+                  onClick={() => move(i, 1)}
+                  aria-label={`Move ${o.title} down`}
+                >
+                  ↓ Down
+                </button>
                 <a href={openingHref(o.id)} target="_blank" rel="noopener noreferrer" className={ghostBtn}>
                   View<span className="sr-only"> {o.title} (opens in a new tab)</span>
                 </a>
@@ -261,6 +303,7 @@ function OpeningForm({
   token,
   initial,
   groups,
+  nextOrder,
   onSaved,
   onCancel,
   onUnauthorized,
@@ -268,6 +311,8 @@ function OpeningForm({
   token: string;
   initial: OpeningWithCounts | null;
   groups: string[];
+  /** Where a new opening goes: the end of the list */
+  nextOrder: number;
   onSaved: (saved: { title: string }) => void | Promise<void>;
   onCancel: () => void;
   onUnauthorized: () => void;
@@ -280,7 +325,7 @@ function OpeningForm({
     eligibility: initial?.eligibility ?? '',
     commitment: initial?.commitment ?? '',
     duration: initial?.duration ?? '',
-    order: String(initial?.order ?? 100),
+    order: String(initial?.order ?? nextOrder),
     status: (initial?.status ?? 'open') as OpeningStatus,
     kind: (initial?.kind ?? 'project') as OpeningKind,
     applyUrl: initial?.apply_url ?? '',
@@ -335,7 +380,7 @@ function OpeningForm({
       await onSaved(await saveOpening(token, input, initial?.id));
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) return onUnauthorized();
-      setError(errorMessage(err));
+      setError(friendlyError(err));
       setBusy(false);
     }
   }
@@ -348,6 +393,18 @@ function OpeningForm({
       <h2 className="text-xl font-semibold text-[var(--foreground)]">{initial ? 'Edit opening' : 'New opening'}</h2>
 
       <div className="grid gap-5 sm:grid-cols-2">
+        <label className={`${labelCls} sm:col-span-2`}>
+          Title
+          <input
+            className={inputCls}
+            value={f.title}
+            onChange={(e) => set('title', e.target.value)}
+            minLength={3}
+            maxLength={100}
+            required
+          />
+        </label>
+
         <label className={labelCls}>
           Type
           <select className={inputCls} value={f.kind} onChange={(e) => set('kind', e.target.value as OpeningKind)}>
@@ -361,16 +418,7 @@ function OpeningForm({
         </label>
 
         <label className={labelCls}>
-          Deadline
-          <input type="date" className={inputCls} value={f.deadline} onChange={(e) => set('deadline', e.target.value)} />
-          <span className={hintCls}>
-            Optional. Counts through the end of this day in India time; hidden from visitors after that.
-            &ldquo;Closing soon&rdquo; shows in the last 7 days.
-          </span>
-        </label>
-
-        <label className={`${labelCls} sm:col-span-2`}>
-          Application form link
+          Application link
           <input
             type="url"
             className={inputCls}
@@ -379,19 +427,16 @@ function OpeningForm({
             placeholder="https://forms.gle/…"
             maxLength={300}
           />
-          <span className={hintCls}>Optional. Must start with http:// or https://. Empty = the default Google Form.</span>
+          <span className={hintCls}>Optional. Paste the full link, starting with https://. Leave empty to use the default Google Form.</span>
         </label>
 
         <label className={labelCls}>
-          Title
-          <input
-            className={inputCls}
-            value={f.title}
-            onChange={(e) => set('title', e.target.value)}
-            minLength={3}
-            maxLength={100}
-            required
-          />
+          Deadline
+          <input type="date" className={inputCls} value={f.deadline} onChange={(e) => set('deadline', e.target.value)} />
+          <span className={hintCls}>
+            Optional. Counts through the end of this day in India time; hidden from visitors after that.
+            &ldquo;Closing soon&rdquo; shows in the last 7 days.
+          </span>
         </label>
 
         <label className={labelCls}>
@@ -514,18 +559,6 @@ function OpeningForm({
           <span className={hintCls}>Optional. Mostly for project openings.</span>
         </label>
 
-        <label className={labelCls}>
-          Position in the list
-          <input
-            type="number"
-            className={inputCls}
-            value={f.order}
-            onChange={(e) => set('order', e.target.value)}
-            min={0}
-            max={10000}
-          />
-          <span className={hintCls}>Lower numbers are listed first.</span>
-        </label>
 
         <label className={labelCls}>
           Status

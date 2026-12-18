@@ -2,10 +2,10 @@
 
 import { useCallback, useEffect, useState, type ChangeEvent, type FormEvent } from 'react';
 import TeamAvatar from '@/components/TeamAvatar';
+import { friendlyError } from '@/lib/errors';
 import {
   ApiError,
   deleteTeamEntry,
-  errorMessage,
   getTeamToManage,
   reorderTeam,
   saveTeamEntry,
@@ -32,27 +32,6 @@ const SECTION_HINT: Record<TeamSection, string> = {
   directorate: 'The Directorates cards on the About page.',
   associate: 'Small round photos on the About page. The section only shows once something in it is published.',
 };
-
-const FIELD_LABEL: Record<string, string> = { name: 'Name', title: 'Title', linkedin: 'LinkedIn link', photo: 'Photo' };
-
-/** The API's validation messages, in plain English. */
-function friendlyError(err: unknown): string {
-  if (err instanceof ApiError && Object.keys(err.fields).length > 0) {
-    return Object.entries(err.fields)
-      .map(([field, msg]) => {
-        const label = FIELD_LABEL[field] ?? field;
-        const max = msg.match(/at most (\d+) characters/);
-        if (max) return `${label} is too long: use ${max[1]} characters or fewer.`;
-        if (field === 'linkedin') return 'LinkedIn link: paste the full address, starting with https://';
-        return `${label}: ${msg.charAt(0).toUpperCase()}${msg.slice(1)}.`;
-      })
-      .join(' ');
-  }
-  if (err instanceof ApiError && err.status === 422 && /name is required/.test(err.message)) {
-    return 'Please enter a name, or tick "This is an open role".';
-  }
-  return errorMessage(err);
-}
 
 const toInput = (e: TeamEntry): TeamEntryInput => ({
   name: e.name,
