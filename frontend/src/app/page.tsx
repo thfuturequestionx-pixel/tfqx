@@ -18,7 +18,7 @@ import { HERO_IMAGES } from '@/lib/hero-images';
 import { PEOPLE_WORKED_AT, WORKED_WITH } from '@/lib/logos';
 import { SERVICES, STEPS, STUDENT_STEPS } from '@/lib/services';
 import { CAPABILITY_DECK_URL, EVENTS_HREF, START_PROJECT_HREF } from '@/lib/site';
-import { TEAM } from '@/lib/team';
+import { getTeamData } from '@/lib/team';
 
 // No title: the home page uses the site default "TFQX | Strategy & Analytics Lab".
 export const metadata: Metadata = {
@@ -73,13 +73,15 @@ const secondaryBtnCls =
   'rounded-full border border-[var(--border)] bg-[var(--background)]/40 px-6 py-3 text-sm font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--accent-start)]/40';
 
 export default async function Home() {
-  const [openings, research, projectCount, featured, events] = await Promise.all([
+  const [openings, research, projectCount, featured, events, team] = await Promise.all([
     getOpenOpenings(),
     getResearch(),
     getProjectCount(),
     getFeaturedProjects(),
     getUpcomingEvents(),
+    getTeamData(),
   ]);
+  const leaders = team.leadership.filter((p) => !p.vacant);
   const anyOpen = !!openings && openings.length > 0;
 
   // "See the work before you start a project": live counts, each card shown only above zero
@@ -284,19 +286,20 @@ export default async function Home() {
           </section>
         )}
 
-        {/* Team */}
+        {/* Team: the leadership row (people only; open roles are listed on /about) */}
+        {leaders.length > 0 && (
         <section aria-labelledby="team" className={sectionCls}>
           <SectionHeading id="team" eyebrow="About" title="Team" more={{ label: 'More about TFQX →', href: '/about' }} />
           <ul className="mt-10 grid max-w-3xl gap-4 sm:grid-cols-2">
-            {TEAM.map((member) => (
+            {leaders.map((member) => (
               <li
                 key={member.name}
                 className="reveal flex items-center gap-4 rounded-2xl border border-[var(--border)] glass p-4"
               >
-                <TeamAvatar size="sm" name={member.name} image={member.image} />
+                <TeamAvatar size="sm" name={member.name} image={member.photo} />
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold text-[var(--foreground)]">{member.name}</p>
-                  <p className="text-sm text-[var(--muted)]">{member.role}</p>
+                  <p className="text-sm text-[var(--muted)]">{member.title}</p>
                 </div>
                 {member.linkedin && (
                   <a
@@ -313,6 +316,7 @@ export default async function Home() {
             ))}
           </ul>
         </section>
+        )}
 
         {/* 8. Upcoming events: up to two upcoming published events. Hidden when there are none. */}
         {events.length > 0 && (

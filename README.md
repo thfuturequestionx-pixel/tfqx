@@ -44,7 +44,7 @@ Every variable is listed, with comments, in `backend/.env.example` and `frontend
 - `DOCS_ENABLED`: `true` serves the interactive API docs at `/docs` and `/redoc` and the schema at `/openapi.json`. The default is `false`, which serves none of them. `backend/.env.example` sets it to `true` for local work; leave it unset or `false` in production, because the docs list every endpoint, host-only ones included.
 - Frontend: `API_URL` (address of the API, used at build time for the proxy) and `NEXT_PUBLIC_SITE_URL` (the site's public address, for metadata and the sitemap).
 
-Uploaded files (project images, report PDFs) are stored on disk under `UPLOAD_DIR`, so the API needs a persistent disk or volume.
+Uploaded files (project images, report PDFs, event images and team photos) are stored on disk under `UPLOAD_DIR` (`/data/uploads` in the Docker image), so the API needs a persistent disk or volume mounted there. Without one, every upload is lost when the server restarts or redeploys. `docker-compose.yml` mounts the `api_uploads` volume; on a hosting service, attach a persistent disk at `/data/uploads`.
 
 ## Category migration (one-off)
 
@@ -88,4 +88,33 @@ MONGODB_URI="<connection string>" MONGODB_DB="tfqx" python scripts/seed_openings
 
 ```bash
 MONGODB_URI="<connection string>" MONGODB_DB="tfqx" python scripts/seed_openings.py --apply
+```
+
+## Team (managed in /host)
+
+The people on the About page and the home page team strip are managed in the `/host` dashboard, **Team** tab: add a person or an open role ("We're hiring" card, linking to Openings), upload a photo, show or hide an entry, move it up or down, and remove it. Uploaded photos are cropped to a square, resized to 800px, converted to WebP and stripped of all metadata (including phone location data) automatically. Changes appear on the website within about a minute.
+
+While nothing is published in the Team tab (or the API can't be reached), the website shows the built-in list in `frontend/src/lib/team.ts`, so the page never goes blank. Once any entry is published, the dashboard's list is used instead.
+
+### Team seed (one-off)
+
+`backend/scripts/seed_team.py` loads the current team into the database so it can be edited in `/host`: Kartikey and Saumya (leadership), Saniya Singh and three open director roles (directorates), and an "Associates" open role saved as hidden. It only creates entries that are missing, never changes existing ones, touches nothing else, and is safe to run more than once. It is a dry run unless `--apply` is given.
+
+With the stack running, in `backend/`, first the dry run:
+
+```bash
+cd backend
+docker compose exec -T api python - < scripts/seed_team.py
+```
+
+Then, after reading its summary, still in `backend/`:
+
+```bash
+docker compose exec -T api python - --apply < scripts/seed_team.py
+```
+
+Without Docker, from `backend/` on any machine with Python 3 and `pip install pymongo`:
+
+```bash
+MONGODB_URI="<connection string>" MONGODB_DB="tfqx" python scripts/seed_team.py --apply
 ```

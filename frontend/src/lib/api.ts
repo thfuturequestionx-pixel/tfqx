@@ -592,3 +592,93 @@ export async function deleteEvent(token: string, id: string): Promise<void> {
   });
   if (!res.ok) throw await toApiError(res);
 }
+
+// ---------- Team ----------
+
+export const TEAM_SECTIONS = ['leadership', 'directorate', 'associate'] as const;
+export type TeamSection = (typeof TEAM_SECTIONS)[number];
+export type TeamStatus = 'published' | 'draft';
+
+export const TEAM_SECTION_LABEL: Record<TeamSection, string> = {
+  leadership: 'Leadership',
+  directorate: 'Directorates',
+  associate: 'Associates',
+};
+
+export interface TeamEntryInput {
+  /** Empty for an open role */
+  name: string;
+  title: string;
+  section: TeamSection;
+  /** /files/... (uploaded) or /team/... (a site photo); null = initials */
+  photo: string | null;
+  linkedin: string | null;
+  order: number;
+  /** An open role: a "We're hiring" card linking to /openings */
+  vacant: boolean;
+  status: TeamStatus;
+}
+
+export interface TeamEntry extends TeamEntryInput {
+  id: string;
+  created_at: string;
+  updated_at: string;
+}
+
+/** Public: published entries, by section then order. Cached for a minute (pages stay static). */
+export async function getTeam(): Promise<TeamEntry[]> {
+  const res = await fetch(`${apiBase()}/api/team`, { next: { revalidate: 60 } });
+  if (!res.ok) throw await toApiError(res);
+  return (await res.json()).items;
+}
+
+export async function getTeamToManage(token: string): Promise<TeamEntry[]> {
+  const res = await fetch(`${apiBase()}/api/team/manage`, {
+    headers: { Authorization: `Bearer ${token}` },
+    cache: 'no-store',
+  });
+  if (!res.ok) throw await toApiError(res);
+  return (await res.json()).items;
+}
+
+export async function saveTeamEntry(token: string, input: TeamEntryInput, id?: string): Promise<TeamEntry> {
+  const res = await fetch(`${apiBase()}/api/team${id ? `/${id}` : ''}`, {
+    method: id ? 'PUT' : 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify(input),
+  });
+  if (!res.ok) throw await toApiError(res);
+  return res.json();
+}
+
+export async function deleteTeamEntry(token: string, id: string): Promise<void> {
+  const res = await fetch(`${apiBase()}/api/team/${id}`, {
+    method: 'DELETE',
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!res.ok) throw await toApiError(res);
+}
+
+/** Saves a new order: the ids get order 10, 20, 30... in this sequence. Returns every entry. */
+export async function reorderTeam(token: string, ids: string[]): Promise<TeamEntry[]> {
+  const res = await fetch(`${apiBase()}/api/team/reorder`, {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify({ ids }),
+  });
+  if (!res.ok) throw await toApiError(res);
+  return (await res.json()).items;
+}
+
+/** Uploads a team photo; the API crops, cleans and converts it. Returns its /files/ path. */
+export async function uploadTeamPhoto(token: string, file: File): Promise<string> {
+  const body = new FormData();
+  body.append('file', file);
+  const res = await fetch(`${apiBase()}/api/team/photo`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${token}` },
+    body,
+  });
+  if (!res.ok) throw await toApiError(res);
+  return (await res.json()).url;
+}

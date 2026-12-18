@@ -1,52 +1,94 @@
+import { getTeam, type TeamEntry, type TeamSection } from '@/lib/api';
+
 /**
- * The team on /about (all sections) and the home page (main row only). Updated 12 December 2026.
+ * The team on /about (all sections) and the Home team strip (leadership only).
  *
- * Earlier members (four people, with photos) were removed from this list on 12 December 2026; their
- * names, titles, LinkedIn links and photos are in git history (commit 11edfa6 and before).
+ * Since 18 December 2026 the team is managed in /host (Team tab) and read from GET /api/team.
+ * The list below is only the FALLBACK, shown when the API can't be reached or has no published
+ * entries yet, so the page never goes blank. Once any entry is published in the database, the
+ * database wins completely. backend/scripts/seed_team.py loads this same list into the database.
  *
- * Photos: square, cropped around the face, metadata stripped, under /public/team/. Main and
- * directorate photos 800px (under 150KB) or the source's own size when smaller (Saniya Singh's is
- * 600px: never upscaled); associate photos 160px (under 30KB). A missing photo shows the initials
- * circle. Kartikey's and Saniya Singh's photos: supplied 13 December 2026; Saumya's: 13 December 2026. When a photo changes,
- * give the file a new name: the image optimiser, browsers and CDNs cache photos by their address.
+ * Earlier members (four people, with photos) were removed on 12 December 2026; their names,
+ * titles, LinkedIn links and photos are in git history (commit 11edfa6 and before).
+ *
+ * Photos: square, cropped around the face, metadata stripped. Site photos live in /public/team/
+ * (rename the file whenever a photo changes: the image optimiser, browsers and CDNs cache photos
+ * by their address). Photos uploaded in /host are processed by the API and served from /files/.
  * TODO(content): a line of background / short bio for each person (content document, item 15).
  */
-export type TeamMember = {
+export type TeamPerson = {
+  /** Empty for an open role */
   name: string;
-  role: string;
-  /** Path under /public; null = no photo yet (initials circle) */
-  image: string | null;
-  linkedin?: string;
+  title: string;
+  section: TeamSection;
+  /** /team/... or /files/...; null = initials circle */
+  photo: string | null;
+  linkedin?: string | null;
+  /** An open role: a "We're hiring" card linking to /openings */
+  vacant: boolean;
 };
 
-/** Main row: only these two. */
-export const TEAM: TeamMember[] = [
+export const FALLBACK_TEAM: TeamPerson[] = [
   {
+    section: 'leadership',
     name: 'Kartikey',
-    role: 'Founder & President',
-    image: '/team/kartikey-2026-12.jpg',
+    title: 'Founder & President',
+    photo: '/team/kartikey-2026-12.jpg',
     linkedin: 'https://www.linkedin.com/in/ikartikyy',
+    vacant: false,
   },
   // TODO(content): Saumya's LinkedIn link, if wanted.
-  { name: 'Saumya', role: 'Vice President', image: '/team/saumya-2026-12.jpg' },
+  { section: 'leadership', name: 'Saumya', title: 'Vice President', photo: '/team/saumya-2026-12.jpg', vacant: false },
+  {
+    section: 'directorate',
+    name: 'Saniya Singh',
+    title: 'Director of Corporate Relations',
+    photo: '/team/saniya-singh.jpg',
+    vacant: false,
+  },
+  { section: 'directorate', name: '', title: 'Director of Research', photo: null, vacant: true },
+  { section: 'directorate', name: '', title: 'Director of Strategy', photo: null, vacant: true },
+  { section: 'directorate', name: '', title: 'Director of Business Development', photo: null, vacant: true },
+  // Associates: none hired yet (13 December 2026), so none in the fallback; the section stays hidden.
 ];
 
-/** A directorate seat: filled (with a person) or open ("We're hiring", links to /openings). */
-export type Directorate = { role: string; member: { name: string; image: string | null } | null };
+export type TeamData = {
+  leadership: TeamPerson[];
+  directorates: TeamPerson[];
+  associates: TeamPerson[];
+  /** Where the list came from (for debugging; not shown) */
+  source: 'database' | 'fallback';
+};
 
-export const DIRECTORATES: Directorate[] = [
-  { role: 'Director of Corporate Relations', member: { name: 'Saniya Singh', image: '/team/saniya-singh.jpg' } },
-  { role: 'Director of Research', member: null },
-  { role: 'Director of Strategy', member: null },
-  { role: 'Director of Business Development', member: null },
-];
+const fromEntry = (e: TeamEntry): TeamPerson => ({
+  name: e.name,
+  title: e.title,
+  section: e.section,
+  photo: e.photo,
+  linkedin: e.linkedin,
+  vacant: e.vacant,
+});
 
 /**
- * Associates: a compact grid of small round photos with the name and "Associate".
- * No associates have been hired yet (13 December 2026). Once they are: TODO(content) names and photos
- * from the team (160px square photos under /public/team/associates/).
- * The whole section is hidden while this is empty.
+ * The team to show: published entries from the API (already sorted by section, then order), or
+ * the fallback list when the API fails or has nothing published. Cached for a minute.
  */
-export type Associate = { name: string; image: string | null };
-
-export const ASSOCIATES: Associate[] = [];
+export async function getTeamData(): Promise<TeamData> {
+  let people: TeamPerson[] = FALLBACK_TEAM;
+  let source: TeamData['source'] = 'fallback';
+  try {
+    const entries = await getTeam();
+    if (entries.length > 0) {
+      people = entries.map(fromEntry);
+      source = 'database';
+    }
+  } catch {
+    // API down: keep the fallback
+  }
+  return {
+    leadership: people.filter((p) => p.section === 'leadership'),
+    directorates: people.filter((p) => p.section === 'directorate'),
+    associates: people.filter((p) => p.section === 'associate'),
+    source,
+  };
+}
