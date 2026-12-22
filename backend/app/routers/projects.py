@@ -168,7 +168,7 @@ async def update_project(
     await db.projects.update_one({"_id": oid}, {"$set": data})
 
     # Files the host removed from this project are deleted from disk
-    await cleanup_orphans(db, settings, _file_refs(existing) - _file_refs(data), oid)
+    await cleanup_orphans(db, settings, _file_refs(existing) - _file_refs(data), "projects", oid)
     return _to_out(existing | data)
 
 @router.delete("/{project_id}", status_code=status.HTTP_204_NO_CONTENT)
@@ -183,5 +183,5 @@ async def delete_project(
     if not existing:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Project not found")
     await db.projects.delete_one({"_id": oid})
-    await cleanup_orphans(db, settings, _file_refs(existing), oid)
+    await cleanup_orphans(db, settings, _file_refs(existing), "projects", oid)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

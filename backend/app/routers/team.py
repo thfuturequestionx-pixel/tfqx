@@ -1,5 +1,4 @@
 from datetime import datetime, timezone
-from pathlib import Path
 from uuid import uuid4
 
 import anyio
@@ -7,9 +6,10 @@ from bson import ObjectId
 from bson.errors import InvalidId
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, UploadFile, status
 
+from .. import storage
 from ..auth import require_host
 from ..config import Settings, get_settings
-from ..files import delete_upload
+from ..files import cleanup_orphans
 from ..images import PhotoError, process_team_photo
 from ..models import TEAM_SECTIONS, TeamBase, TeamList, TeamOut, TeamReorder
 from .uploads import _sniff_extension
@@ -42,19 +42,6 @@ def _sorted(docs: list[dict]) -> list[dict]:
     return sorted(docs, key=lambda d: (rank.get(d.get("section"), 99), d.get("order", 100), d.get("created_at")))
 
 
-async def _drop_unused_photo(db, settings: Settings, url: str | None, exclude_id: ObjectId) -> None:
-    """Delete an uploaded team photo once nothing on the site points at it any more."""
-    if not url or not url.startswith("/files/"):
-        return
-    refs = [
-        await db.team.count_documents({"_id": {"$ne": exclude_id}, "photo": url}),
-        await db.projects.count_documents({"$or": [{"cover_image": url}, {"links.url": url}, {"report_file": url}]}),
-        await db.events.count_documents({"image": url}),
-    ]
-    if not any(refs):
-        delete_upload(settings, url)
-
-
 # ---------- Public ----------
 
 
@@ -77,7 +64,7 @@ async def list_all_team(db=Depends(get_db), _: str = Depends(require_host)):
 
 @router.post("/photo", status_code=status.HTTP_201_CREATED)
 async def upload_team_photo(
-    file: UploadFile, settings: Settings = Depends(get_settings), _: str = Depends(require_host)
+    file: UploadFile, db=Depends(get_db), settings: Settings = Depends(get_settings), _: str = Depends(require_host)
 ):
     """Takes a JPG, PNG or WebP photo and stores a cleaned 800px square WebP (see app/images.py).
     Returns its /files/ path, to be saved as the entry's `photo`."""
@@ -92,9 +79,9 @@ async def upload_team_photo(
         webp = await anyio.to_thread.run_sync(process_team_photo, data)
     except PhotoError as err:
         raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(err))
-    target = Path(settings.upload_dir) / f"team-{uuid4().hex}.webp"
-    await anyio.to_thread.run_sync(target.write_bytes, webp)
-    return {"url": f"/files/{target.name}", "size": len(webp)}
+    name = f"team-{uuid4().hex}.webp"
+    await storage.save_bytes(db, settings, name, webp, "image/webp")
+    return {"url": f"/files/{name}", "size": len(webp)}
 
 
 @router.post("", response_model=TeamOut, status_code=status.HTTP_201_CREATED)
@@ -134,7 +121,7 @@ async def update_entry(
     data = payload.model_dump() | {"updated_at": datetime.now(timezone.utc)}
     await db.team.update_one({"_id": oid}, {"$set": data})
     if existing.get("photo") != data["photo"]:
-        await _drop_unused_photo(db, settings, existing.get("photo"), oid)
+        await cleanup_orphans(db, settings, {existing.get("photo")}, "team", oid)
     return _to_out(existing | data)
 
 
@@ -147,5 +134,5 @@ async def delete_entry(
     if not existing:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Team entry not found")
     await db.team.delete_one({"_id": oid})
-    await _drop_unused_photo(db, settings, existing.get("photo"), oid)
+    await cleanup_orphans(db, settings, {existing.get("photo")}, "team", oid)
     return Response(status_code=status.HTTP_204_NO_CONTENT)

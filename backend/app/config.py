@@ -15,8 +15,13 @@ class Settings(BaseSettings):
     jwt_expire_minutes: int = 480
 
     cors_origins: str = "http://localhost:3000"
+    # Legacy: uploads used to be saved in this folder. Files now live in MongoDB GridFS (app/storage.py);
+    # this folder is only read as a fallback for files from before, and by scripts/migrate_uploads_to_gridfs.py.
     upload_dir: str = "uploads"
     max_upload_mb: int = 15
+    # Cap on the total size of stored files (GridFS). 400 leaves room for the data itself on MongoDB
+    # Atlas's free M0 tier, which has 512 MB in all.
+    max_storage_mb: int = 400
 
     # Interactive API docs (/docs, /redoc) and the schema (/openapi.json). Off unless set to true:
     # they list every endpoint, host-only ones included. Turn on for local development.
