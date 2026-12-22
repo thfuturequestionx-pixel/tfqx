@@ -4,7 +4,9 @@
 #   cp .env.example .env        # then fill in the values
 #   docker compose up --build   # API on http://localhost:8000 (docs at /docs when DOCS_ENABLED=true)
 #
-# Data lives in two named volumes (mongo_data, api_uploads) and survives restarts.
+# Data lives in named volumes and survives restarts: mongo_data holds the database, including
+# uploaded files (GridFS). api_uploads is a legacy folder from before GridFS, kept only as a fallback
+# for older local uploads (scripts/migrate_uploads_to_gridfs.py copies them into the database).
 # `docker compose down` keeps it; `docker compose down -v` DELETES it.
 
 services:
@@ -49,11 +51,12 @@ services:
       JWT_EXPIRE_MINUTES: ${JWT_EXPIRE_MINUTES:-480}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
       MAX_UPLOAD_MB: ${MAX_UPLOAD_MB:-15}
+      MAX_STORAGE_MB: ${MAX_STORAGE_MB:-400}
       DOCS_ENABLED: ${DOCS_ENABLED:-false}
     ports:
       - "8000:8000"
     volumes:
-      - api_uploads:/data/uploads
+      - api_uploads:/data/uploads  # legacy fallback only (see the note at the top)
     healthcheck:
       test:
         - CMD
