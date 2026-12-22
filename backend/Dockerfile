@@ -12,7 +12,8 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 COPY app ./app
 
-# Run as a normal user, not root. /data/uploads is where the uploads volume is mounted.
+# Run as a normal user, not root. /data/uploads is the legacy upload folder (uploads now live in
+# MongoDB GridFS; the folder is only read as a fallback for older files).
 RUN useradd --create-home --uid 10001 appuser \
     && mkdir -p /data/uploads \
     && chown -R appuser:appuser /app /data

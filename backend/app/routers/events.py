@@ -6,6 +6,8 @@ from bson.errors import InvalidId
 from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 
 from ..auth import require_host
+from ..config import Settings, get_settings
+from ..files import cleanup_orphans
 from ..models import EventBase, EventList, EventManageList, EventOut
 
 router = APIRouter(prefix="/api/events", tags=["events"])
@@ -94,22 +96,34 @@ async def create_event(payload: EventBase, db=Depends(get_db), _: str = Depends(
 
 
 @router.put("/{event_id}", response_model=EventOut)
-async def update_event(event_id: str, payload: EventBase, db=Depends(get_db), _: str = Depends(require_host)):
+async def update_event(
+    event_id: str,
+    payload: EventBase,
+    db=Depends(get_db),
+    settings: Settings = Depends(get_settings),
+    _: str = Depends(require_host),
+):
     oid = _oid(event_id)
     existing = await db.events.find_one({"_id": oid})
     if not existing:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Event not found")
     data = _store(payload) | {"updated_at": _now()}
     await db.events.update_one({"_id": oid}, {"$set": data})
+    if existing.get("image") != data.get("image"):
+        await cleanup_orphans(db, settings, {existing.get("image")}, "events", oid)
     return _to_out(existing | data)
 
 
 @router.delete("/{event_id}", status_code=status.HTTP_204_NO_CONTENT)
-async def delete_event(event_id: str, db=Depends(get_db), _: str = Depends(require_host)):
+async def delete_event(
+    event_id: str, db=Depends(get_db), settings: Settings = Depends(get_settings), _: str = Depends(require_host)
+):
     oid = _oid(event_id)
-    if not await db.events.find_one({"_id": oid}):
+    existing = await db.events.find_one({"_id": oid})
+    if not existing:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Event not found")
     await db.events.delete_one({"_id": oid})
+    await cleanup_orphans(db, settings, {existing.get("image")}, "events", oid)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
 
