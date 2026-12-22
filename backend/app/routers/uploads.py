@@ -3,9 +3,10 @@ from pathlib import Path
 from uuid import uuid4
 
 import anyio
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, HTTPException, Request, UploadFile, status
 
 from ..auth import require_host
+from .. import storage
 from ..config import Settings, get_settings
 from ..images import PhotoError, clean_image
 
@@ -29,12 +30,15 @@ def _sniff_extension(head: bytes) -> str | None:
 @router.post("", status_code=status.HTTP_201_CREATED)
 async def upload_file(
     file: UploadFile,
+    request: Request,
     settings: Settings = Depends(get_settings),
     _: str = Depends(require_host),
 ):
     """Project and event uploads. Images (JPG, PNG, WebP) are cleaned before they are stored (see
     app/images.py clean_image: upright, at most 1600px, WebP, no metadata such as phone GPS) and
-    saved as .webp. PDFs are stored exactly as uploaded."""
+    saved as .webp. PDFs are stored exactly as uploaded. Files go to GridFS (app/storage.py) and are
+    served at /files/<name>."""
+    db = request.app.state.db
     head = await file.read(16)
     ext = _sniff_extension(head)
     if ext is None:
@@ -43,37 +47,28 @@ async def upload_file(
         )
 
     max_bytes = settings.max_upload_mb * 1024 * 1024
+    too_big = f"File is larger than {settings.max_upload_mb} MB"
     original = re.sub(r"[^\w.\- ]", "", Path(file.filename or "file").name)[:80] or "file"
 
     if ext != ".pdf":
         data = head + await file.read(max_bytes + 1 - len(head))
         if len(data) > max_bytes:
-            raise HTTPException(413, f"File is larger than {settings.max_upload_mb} MB")
+            raise HTTPException(413, too_big)
         try:
             webp = await anyio.to_thread.run_sync(clean_image, data)
         except PhotoError as err:
             raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, str(err))
-        target = Path(settings.upload_dir) / f"{uuid4().hex}.webp"
-        await anyio.to_thread.run_sync(target.write_bytes, webp)
+        name = f"{uuid4().hex}.webp"
+        await storage.save_bytes(db, settings, name, webp, "image/webp")
         # The stored file is a WebP, so the suggested download name says so too
-        return {"url": f"/files/{target.name}", "filename": f"{Path(original).stem or 'image'}.webp", "size": len(webp)}
+        return {"url": f"/files/{name}", "filename": f"{Path(original).stem or 'image'}.webp", "size": len(webp)}
 
-    target = Path(settings.upload_dir) / f"{uuid4().hex}{ext}"
-    size = 0
-    try:
-        with open(target, "wb") as out:
-            chunk = head
-            while chunk:
-                size += len(chunk)
-                if size > max_bytes:
-                    raise HTTPException(
-                        413,
-                        f"File is larger than {settings.max_upload_mb} MB",
-                    )
-                await anyio.to_thread.run_sync(out.write, chunk)
-                chunk = await file.read(_CHUNK)
-    except Exception:
-        target.unlink(missing_ok=True)
-        raise
+    async def chunks():
+        chunk = head
+        while chunk:
+            yield chunk
+            chunk = await file.read(_CHUNK)
 
-    return {"url": f"/files/{target.name}", "filename": original, "size": size}
+    name = f"{uuid4().hex}{ext}"
+    size = await storage.save_stream(db, settings, name, chunks(), "application/pdf", max_bytes, too_big)
+    return {"url": f"/files/{name}", "filename": original, "size": size}

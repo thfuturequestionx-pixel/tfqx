@@ -40,11 +40,31 @@ MongoDB sets its password only when its volume is first created. If you change `
 
 Every variable is listed, with comments, in `backend/.env.example` and `frontend/.env.example`.
 
-- Backend: `MONGO_USER`, `MONGO_PASSWORD` (docker compose), or `MONGODB_URI` without compose; `MONGODB_DB`, `HOST_USERNAME`, `HOST_PASSWORD`, `JWT_SECRET`, `JWT_EXPIRE_MINUTES`, `CORS_ORIGINS`, `MAX_UPLOAD_MB`, `DOCS_ENABLED`, `UPLOAD_DIR`, `PORT`.
+- Backend: `MONGO_USER`, `MONGO_PASSWORD` (docker compose), or `MONGODB_URI` without compose; `MONGODB_DB`, `HOST_USERNAME`, `HOST_PASSWORD`, `JWT_SECRET`, `JWT_EXPIRE_MINUTES`, `CORS_ORIGINS`, `MAX_UPLOAD_MB`, `MAX_STORAGE_MB`, `DOCS_ENABLED`, `UPLOAD_DIR` (legacy, see below), `PORT`.
 - `DOCS_ENABLED`: `true` serves the interactive API docs at `/docs` and `/redoc` and the schema at `/openapi.json`. The default is `false`, which serves none of them. `backend/.env.example` sets it to `true` for local work; leave it unset or `false` in production, because the docs list every endpoint, host-only ones included.
 - Frontend: `API_URL` (address of the API, used at build time for the proxy) and `NEXT_PUBLIC_SITE_URL` (the site's public address, for metadata and the sitemap).
 
-Uploaded files (project images, report PDFs, event images and team photos) are stored on disk under `UPLOAD_DIR` (`/data/uploads` in the Docker image), so the API needs a persistent disk or volume mounted there. Without one, every upload is lost when the server restarts or redeploys. `docker-compose.yml` mounts the `api_uploads` volume; on a hosting service, attach a persistent disk at `/data/uploads`.
+## File storage (MongoDB GridFS)
+
+Uploaded files (project cover and link images, Capital Forum report PDFs, event images and team photos) are stored **in the database**, in MongoDB GridFS (bucket `uploads`: collections `uploads.files` and `uploads.chunks`), so they survive restarts and redeploys on hosts without a persistent disk, such as Render's free plan. No disk needs to be attached. Their addresses are unchanged: `/files/<name>`, served by the API with long-lived caching and byte ranges (so PDFs open in Safari). The planned video cover feature will use the same storage.
+
+- `MAX_STORAGE_MB` (default `400`) caps the total size of stored files. MongoDB Atlas's free M0 tier has 512 MB **in all** (data and files together), so the default leaves room for the rest of the data. When the cap is reached, uploads are refused with "Storage is almost full. Delete unused files or ask the host admin." Files are deleted automatically when nothing on the site uses them any more (a project, event or team entry is deleted, or its file replaced).
+- **The free Atlas tier has no backups.** Uploaded files now live in the same database, so losing it loses them too. Keep copies of important files (report PDFs, photos), or move to a paid tier with backups.
+- The database user needs read and write access to the database (it already has it for the rest of the data). If it can't write the `uploads.*` collections, uploads fail with a clear message and the API log says which permission is missing.
+
+Older uploads saved on disk (`UPLOAD_DIR`, `/data/uploads` in the Docker image) are still served as a fallback when a file isn't in GridFS, so local files from before keep working. To copy them into GridFS (local docker-compose data only; a fresh deployment has nothing to copy), from `backend/`, first the dry run:
+
+```bash
+docker compose exec -T api python - < scripts/migrate_uploads_to_gridfs.py
+```
+
+Then, after reading the summary:
+
+```bash
+docker compose exec -T api python - --apply < scripts/migrate_uploads_to_gridfs.py
+```
+
+It never overwrites a file already in GridFS and never deletes the originals.
 
 Images uploaded in `/host` are cleaned before they are stored (since 18 December 2026): rotated upright, stripped of all metadata such as phone GPS location, resized (team photos to an 800px square; project and event images to at most 1600px on the longest side) and saved as WebP. PDFs are stored exactly as uploaded. Images uploaded before then were left untouched and may still carry metadata; to clean one, upload it again in `/host`.
 

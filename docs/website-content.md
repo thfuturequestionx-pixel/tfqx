@@ -172,6 +172,7 @@ Three short pages: what the forms collect and where it is stored, the terms for 
 - Use one email address on every page and link LinkedIn and Instagram. The Instagram bio link currently points to a different LinkedIn page and should be fixed.
 - Each page gets its own title and description for search, and the site moves to its own domain.
 - Form messages go to an inbox that someone checks, with spam protection.
+- Uploaded files (photos, cover images, report PDFs) are stored in the website's database (since 22 December 2026), so they survive restarts on free hosting. The free database plan holds 512 MB in all and keeps no backups: keep your own copies of important files (item 40). A planned video cover for projects will be stored the same way.
 - The typing animation on the homepage heading should be readable by screen readers, and page content should show even if scripts do not load.
 
 # 5. Decisions (5 December 2026)
@@ -216,6 +217,7 @@ Please fill in an owner for each item. We will leave a section out rather than w
 | 37 | Confirm the About wording "Our members, including candidates for professional qualifications such as CFA, CA and FRM, and experienced professionals…" is accurate | About | |
 | 38 | Confirm the Join Us figures and claims before launch: "70+ colleges" and "500+ members". Kept out of the Home figures row (lib/stats.ts) until verified (item 6) | Join Us | |
 | 39 | Associates: none hired yet. Once they are, add each in /host (Team tab, Associates) with a photo, and show the section. The "Associates" open-role card is already there, hidden | About | |
+| 40 | Backups: the free MongoDB Atlas tier keeps none, and uploaded files now live in the database. Keep copies of important files, or decide on a paid tier with backups. The site refuses uploads once files take 400 MB (MAX_STORAGE_MB) | All pages with uploads | |
 
 ### Good to have
 
