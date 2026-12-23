@@ -7,6 +7,10 @@ import ResearchDisclaimer from '@/components/ResearchDisclaimer';
 import ViewTracker from '@/components/ViewTracker';
 import { assetUrl, getProject, getProjects, reportHref, type Project } from '@/lib/api';
 import { formatDate } from '@/lib/format';
+import LoadFallback from '@/components/LoadFallback';
+
+// Data loads can retry for up to 50 s while a sleeping backend wakes (lib/api.ts publicGet)
+export const maxDuration = 60;
 
 /**
  * report null = not found, or not a Capital Forum report (projects live under /work).
@@ -63,9 +67,7 @@ export default async function ReportPage({ params }: { params: Params }) {
           ← All reports
         </Link>
         <h1 className="sr-only">Capital Forum report</h1>
-        <p className="mt-8 rounded-2xl border border-[var(--border)] glass p-8 text-[var(--muted)]">
-          This report could not be loaded right now. Please try again in a moment.
-        </p>
+        <LoadFallback className="mt-8" message="This report is taking a moment to load. Please refresh in a few seconds." />
       </section>
     );
   }

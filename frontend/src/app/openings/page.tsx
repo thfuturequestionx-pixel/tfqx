@@ -6,6 +6,10 @@ import { getOpenings, type Opening } from '@/lib/api';
 import { toTypeFilter } from '@/lib/openings';
 import { GLASS_PANEL } from '@/components/SectionHeading';
 import { OPENINGS_EMPTY_LINKS } from '@/lib/site';
+import LoadFallback from '@/components/LoadFallback';
+
+// Data loads can retry for up to 50 s while a sleeping backend wakes (lib/api.ts publicGet)
+export const maxDuration = 60;
 
 export const metadata: Metadata = {
   alternates: { canonical: '/openings' },
@@ -48,9 +52,7 @@ export default async function OpeningsPage({ searchParams }: { searchParams: Sea
             (items 29 and 30). Hidden until supplied. */}
 
         {openings === null && (
-          <p className={`mt-12 text-[var(--muted)] ${panelCls}`}>
-            Openings could not be loaded right now. Please try again in a moment.
-          </p>
+          <LoadFallback className="mt-12" message="Openings are taking a moment to load. Please refresh in a few seconds." />
         )}
         {openings !== null && openings.length === 0 && (
           <div className={`mt-12 ${panelCls}`}>

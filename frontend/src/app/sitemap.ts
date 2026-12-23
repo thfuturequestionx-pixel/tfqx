@@ -1,4 +1,5 @@
 import type { MetadataRoute } from 'next';
+import { connection } from 'next/server';
 import { getOpenings, getProjects, openingHref, reportHref, workHref, type ProjectKind } from '@/lib/api';
 import { hasPublishedEvents } from '@/lib/events';
 import { EVENTS_HREF, PUBLIC_ROUTES, SITE_URL } from '@/lib/site';
@@ -39,8 +40,11 @@ async function openingEntries(): Promise<MetadataRoute.Sitemap> {
 
 /** Public routes from the site plan (docs/website-content.md, section 2), plus project, report and opening pages. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  // Built per request (its data comes from the tagged fetch cache), so a failed load is never stored
+  await connection();
   // /events is listed only once a published event exists (an empty /events page is noindex)
-  const routes = (await hasPublishedEvents()) ? [...PUBLIC_ROUTES, EVENTS_HREF] : PUBLIC_ROUTES;
+  const events = await hasPublishedEvents();
+  const routes = events.ok && events.items ? [...PUBLIC_ROUTES, EVENTS_HREF] : PUBLIC_ROUTES;
   const staticEntries: MetadataRoute.Sitemap = routes.map((path) => ({
     url: `${SITE_URL}${path === '/' ? '' : path}`,
     changeFrequency: 'weekly',

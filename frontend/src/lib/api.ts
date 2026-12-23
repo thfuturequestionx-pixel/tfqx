@@ -8,6 +8,92 @@
 const SERVER_API_URL = (process.env.API_URL ?? 'http://localhost:8000').replace(/\/$/, '');
 const apiBase = () => (typeof window === 'undefined' ? SERVER_API_URL : '');
 
+// ---------- Public reads: timeout, retries and tagged caching ----------
+
+/**
+ * The result of loading public data for a page section: `ok: false` means the backend could not be
+ * reached (or kept failing), which is different from a genuinely empty list. Sections hide when the
+ * list is empty, and show a calm "taking a moment" note (components/LoadFallback) when not ok.
+ */
+export type Loaded<T> = { ok: true; items: T } | { ok: false };
+
+/** Runs a loader and reports failure instead of throwing: `{ok: false}` when it threw. */
+export async function loaded<T>(load: () => Promise<T>): Promise<Loaded<T>> {
+  try {
+    return { ok: true, items: await load() };
+  } catch {
+    return { ok: false };
+  }
+}
+
+/** Cache tags for public data. /host changes call updateTag on these (app/actions.ts). */
+export const CACHE_TAGS = {
+  projects: 'projects', // projects and Capital Forum reports (one collection)
+  openings: 'openings',
+  events: 'events',
+  team: 'team',
+} as const;
+export type CacheTag = (typeof CACHE_TAGS)[keyof typeof CACHE_TAGS];
+
+// The backend sleeps on Render's free plan and takes 30-60 s to wake. Each attempt waits up to
+// 25 s; network errors and 502/503/504 are retried twice after a short pause; everything stops
+// after 50 s so it finishes inside the pages' maxDuration (60 s). During `next build` a sleeping
+// backend must not stall every page, so the build tries once, briefly.
+const IS_BUILD = process.env.NEXT_PHASE === 'phase-production-build';
+const ATTEMPT_TIMEOUT_MS = IS_BUILD ? 8_000 : 25_000;
+const RETRIES = IS_BUILD ? 0 : 2;
+const DEADLINE_MS = IS_BUILD ? 8_000 : 50_000;
+const RETRY_DELAY_MS = 1_500;
+const RETRY_STATUSES = new Set([502, 503, 504]);
+/** Seconds a cached public response counts as fresh; after that it is refreshed in the background. */
+export const PUBLIC_REVALIDATE_SECONDS = 60;
+
+/**
+ * After a change in /host: refresh the public pages that show `tags` right away (app/actions.ts,
+ * checks the host token first). Never throws: the change itself has already been saved, and the
+ * pages refresh within PUBLIC_REVALIDATE_SECONDS anyway.
+ */
+async function refreshPublic(token: string, ...tags: CacheTag[]): Promise<void> {
+  try {
+    const { refreshPublicPages } = await import('@/app/actions');
+    await refreshPublicPages(token, tags);
+  } catch {
+    // ignore
+  }
+}
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/**
+ * GET public data from the API.
+ * On the server: cached by Next.js with `tags` for PUBLIC_REVALIDATE_SECONDS. Only 200 responses
+ * are ever cached (Next.js never stores errors), a stale entry keeps being served while it is
+ * refreshed in the background, and a failed refresh keeps the previous data.
+ * In the browser (the /host dashboard): never cached, so the host always sees live data.
+ * Retries network errors and 502/503/504; throws the last error when every attempt fails.
+ */
+export async function publicGet(path: string, tags: CacheTag[]): Promise<Response> {
+  const onServer = typeof window === 'undefined';
+  const started = Date.now();
+  let lastError: unknown = new Error('The API could not be reached');
+  for (let attempt = 0; attempt <= RETRIES; attempt++) {
+    const timeLeft = DEADLINE_MS - (Date.now() - started);
+    if (timeLeft < 1_000) break;
+    try {
+      const res = await fetch(`${apiBase()}${path}`, {
+        ...(onServer ? { next: { revalidate: PUBLIC_REVALIDATE_SECONDS, tags } } : { cache: 'no-store' }),
+        signal: AbortSignal.timeout(Math.min(ATTEMPT_TIMEOUT_MS, timeLeft)),
+      });
+      if (!RETRY_STATUSES.has(res.status)) return res;
+      lastError = await toApiError(res);
+    } catch (err) {
+      lastError = err; // network error or timeout
+    }
+    if (attempt < RETRIES) await sleep(RETRY_DELAY_MS);
+  }
+  throw lastError;
+}
+
 /** The four areas, in this order everywhere (Finance became the fourth area in December 2026). */
 export const AREAS = ['Strategy', 'Finance', 'Data & Analytics', 'Market & Business Intelligence'] as const;
 export type Area = (typeof AREAS)[number];
@@ -246,10 +332,13 @@ export class ApiError extends Error {
   status: number;
   /** Validation errors by field name (422 responses), e.g. { company_url: "enter a web address…" } */
   fields: Record<string, string>;
-  constructor(status: number, message: string, fields: Record<string, string> = {}) {
+  /** Seconds from a Retry-After header (429 responses), when present */
+  retryAfter?: number;
+  constructor(status: number, message: string, fields: Record<string, string> = {}, retryAfter?: number) {
     super(message);
     this.status = status;
     this.fields = fields;
+    this.retryAfter = retryAfter;
   }
 }
 
@@ -276,7 +365,8 @@ async function toApiError(res: Response): Promise<ApiError> {
   } catch {
     // response had no JSON body
   }
-  return new ApiError(res.status, message, fields);
+  const retryAfter = Number(res.headers.get('retry-after'));
+  return new ApiError(res.status, message, fields, Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : undefined);
 }
 
 /** Human-readable text for anything thrown by the helpers below. */
@@ -304,7 +394,7 @@ export async function getProjects(params: {
   for (const [key, value] of Object.entries(params)) {
     if (value !== undefined && value !== '') qs.set(key, String(value));
   }
-  const res = await fetch(`${apiBase()}/api/projects?${qs}`, { cache: 'no-store' });
+  const res = await publicGet(`/api/projects?${qs}`, [CACHE_TAGS.projects]);
   if (!res.ok) throw await toApiError(res);
   return res.json();
 }
@@ -312,13 +402,13 @@ export async function getProjects(params: {
 /** How many projects each category has. Categories with none are left out. */
 export async function getCategoryCounts(kind?: ProjectKind): Promise<CategoryCount[]> {
   const qs = kind ? `?kind=${kind}` : '';
-  const res = await fetch(`${apiBase()}/api/projects/categories${qs}`, { cache: 'no-store' });
+  const res = await publicGet(`/api/projects/categories${qs}`, [CACHE_TAGS.projects]);
   if (!res.ok) throw await toApiError(res);
   return (await res.json()).items;
 }
 
 export async function getProject(id: string): Promise<Project | null> {
-  const res = await fetch(`${apiBase()}/api/projects/${encodeURIComponent(id)}`, { cache: 'no-store' });
+  const res = await publicGet(`/api/projects/${encodeURIComponent(id)}`, [CACHE_TAGS.projects]);
   if (res.status === 404) return null;
   if (!res.ok) throw await toApiError(res);
   return res.json();
@@ -333,14 +423,53 @@ export function recordView(id: string): void {
 
 // ---------- Host actions (used by the /host page, in the browser) ----------
 
-export async function login(username: string, password: string): Promise<string> {
-  const res = await fetch(`${apiBase()}/api/auth/login`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ username, password }),
-  });
-  if (!res.ok) throw await toApiError(res);
-  return (await res.json()).access_token;
+/** True for errors that mean "the server is asleep or waking up": no answer at all, or 502/503/504. */
+export function isWakingError(err: unknown): boolean {
+  if (err instanceof ApiError) return RETRY_STATUSES.has(err.status);
+  return err instanceof TypeError || (err instanceof DOMException && (err.name === 'TimeoutError' || err.name === 'AbortError'));
+}
+
+/**
+ * Host sign-in. If the server is asleep (no answer, or 502/503/504 from the proxy), waits a moment
+ * and tries once more; `onRetry` lets the form say so. A wrong username or password (401) and too
+ * many attempts (429) are never retried. The password is sent exactly as typed.
+ */
+export async function login(username: string, password: string, onRetry?: () => void): Promise<string> {
+  const attempt = async () => {
+    const res = await fetch(`${apiBase()}/api/auth/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ username, password }),
+      signal: AbortSignal.timeout(65_000),
+    });
+    if (!res.ok) throw await toApiError(res);
+    return (await res.json()).access_token as string;
+  };
+  try {
+    return await attempt();
+  } catch (err) {
+    if (!isWakingError(err)) throw err;
+    onRetry?.();
+    await sleep(3_000);
+    return attempt();
+  }
+}
+
+/** The sign-in form's message for a failed login. Each cause gets its own, accurate wording. */
+export function loginErrorMessage(err: unknown): string {
+  if (isWakingError(err)) {
+    return 'The server is waking up after a quiet spell. This can take up to a minute. Please try again in a few seconds.';
+  }
+  if (err instanceof ApiError) {
+    if (err.status === 401) return 'Incorrect username or password.';
+    if (err.status === 429) {
+      const minutes = err.retryAfter ? Math.max(1, Math.ceil(err.retryAfter / 60)) : 15;
+      return `Too many failed sign-in attempts. Please wait ${minutes} minute${minutes === 1 ? '' : 's'}, then try again.`;
+    }
+    if (err.status === 422) return 'Please enter your username and password.';
+    if (err.status >= 500) return 'The server ran into a problem. Please try again in a moment.';
+  }
+  return 'Something went wrong. Please try again.';
 }
 
 export async function verifyToken(token: string): Promise<boolean> {
@@ -355,6 +484,7 @@ export async function saveProject(token: string, input: ProjectInput, id?: strin
     body: JSON.stringify(input),
   });
   if (!res.ok) throw await toApiError(res);
+  await refreshPublic(token, CACHE_TAGS.projects);
   return res.json();
 }
 
@@ -364,6 +494,7 @@ export async function deleteProject(token: string, id: string): Promise<void> {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!res.ok) throw await toApiError(res);
+  await refreshPublic(token, CACHE_TAGS.projects);
 }
 
 export async function uploadFile(token: string, file: File): Promise<{ url: string; filename: string }> {
@@ -429,14 +560,14 @@ export async function deleteEnquiry(token: string, id: string): Promise<void> {
 
 /** Public: the positions that are open right now. */
 export async function getOpenings(): Promise<Opening[]> {
-  const res = await fetch(`${apiBase()}/api/openings`, { cache: 'no-store' });
+  const res = await publicGet('/api/openings', [CACHE_TAGS.openings]);
   if (!res.ok) throw await toApiError(res);
   return (await res.json()).items;
 }
 
 /** Public: one opening (closed ones too, so a shared link can say "applications are closed"). */
 export async function getOpening(id: string): Promise<Opening | null> {
-  const res = await fetch(`${apiBase()}/api/openings/${encodeURIComponent(id)}`, { cache: 'no-store' });
+  const res = await publicGet(`/api/openings/${encodeURIComponent(id)}`, [CACHE_TAGS.openings]);
   if (res.status === 404) return null;
   if (!res.ok) throw await toApiError(res);
   return res.json();
@@ -469,6 +600,7 @@ export async function saveOpening(token: string, input: OpeningInput, id?: strin
     body: JSON.stringify(input),
   });
   if (!res.ok) throw await toApiError(res);
+  await refreshPublic(token, CACHE_TAGS.openings);
   return res.json();
 }
 
@@ -478,6 +610,7 @@ export async function deleteOpening(token: string, id: string): Promise<void> {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!res.ok) throw await toApiError(res);
+  await refreshPublic(token, CACHE_TAGS.openings);
 }
 
 export async function getApplications(
@@ -560,8 +693,8 @@ export interface EventList {
 export type EventWhen = 'upcoming' | 'past';
 
 /** Public: published events, all or one group, with the counts of both groups. */
-export async function getEvents(when?: EventWhen, init: RequestInit = { cache: 'no-store' }): Promise<EventList> {
-  const res = await fetch(`${apiBase()}/api/events${when ? `?when=${when}` : ''}`, init);
+export async function getEvents(when?: EventWhen): Promise<EventList> {
+  const res = await publicGet(`/api/events${when ? `?when=${when}` : ''}`, [CACHE_TAGS.events]);
   if (!res.ok) throw await toApiError(res);
   return res.json();
 }
@@ -582,6 +715,7 @@ export async function saveEvent(token: string, input: EventInput, id?: string): 
     body: JSON.stringify(input),
   });
   if (!res.ok) throw await toApiError(res);
+  await refreshPublic(token, CACHE_TAGS.events);
   return res.json();
 }
 
@@ -591,6 +725,7 @@ export async function deleteEvent(token: string, id: string): Promise<void> {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!res.ok) throw await toApiError(res);
+  await refreshPublic(token, CACHE_TAGS.events);
 }
 
 // ---------- Team ----------
@@ -625,9 +760,9 @@ export interface TeamEntry extends TeamEntryInput {
   updated_at: string;
 }
 
-/** Public: published entries, by section then order. Cached for a minute (pages stay static). */
+/** Public: published entries, by section then order (tagged cache, see publicGet). */
 export async function getTeam(): Promise<TeamEntry[]> {
-  const res = await fetch(`${apiBase()}/api/team`, { next: { revalidate: 60 } });
+  const res = await publicGet('/api/team', [CACHE_TAGS.team]);
   if (!res.ok) throw await toApiError(res);
   return (await res.json()).items;
 }
@@ -648,6 +783,7 @@ export async function saveTeamEntry(token: string, input: TeamEntryInput, id?: s
     body: JSON.stringify(input),
   });
   if (!res.ok) throw await toApiError(res);
+  await refreshPublic(token, CACHE_TAGS.team);
   return res.json();
 }
 
@@ -657,6 +793,7 @@ export async function deleteTeamEntry(token: string, id: string): Promise<void> 
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!res.ok) throw await toApiError(res);
+  await refreshPublic(token, CACHE_TAGS.team);
 }
 
 /** Saves a new order: the ids get order 10, 20, 30... in this sequence. Returns every entry. */
@@ -667,6 +804,7 @@ export async function reorderTeam(token: string, ids: string[]): Promise<TeamEnt
     body: JSON.stringify({ ids }),
   });
   if (!res.ok) throw await toApiError(res);
+  await refreshPublic(token, CACHE_TAGS.team);
   return (await res.json()).items;
 }
 

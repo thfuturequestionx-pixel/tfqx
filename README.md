@@ -112,9 +112,21 @@ MONGODB_URI="<connection string>" MONGODB_DB="tfqx" python scripts/seed_openings
 MONGODB_URI="<connection string>" MONGODB_DB="tfqx" python scripts/seed_openings.py --apply
 ```
 
+## Live data and caching
+
+The backend sleeps on Render's free plan and takes 30-60 seconds to wake, so the public pages are built to survive it:
+
+- **Fetching.** Public lists (projects and Capital Forum reports, openings, events, team) go through `publicGet` in `frontend/src/lib/api.ts`. Each attempt times out after 25 seconds. Network errors and 502/503/504 are retried twice. The affected pages set `maxDuration = 60` so the retries can finish on Vercel.
+- **Caching.** Responses are cached by Next.js with a tag (`projects`, `openings`, `events`, `team`) for 60 seconds. After that, the last good copy is served while a fresh one is fetched in the background. Only successful responses are ever cached, so a failed refresh keeps the previous data. The pages themselves are rendered per request, so a failure is never stored as a page.
+- **When the backend can't be reached** and nothing is cached yet, a section shows a short "taking a moment to load" note with a Refresh button instead of disappearing. A section whose list is genuinely empty is still hidden.
+- **Changes in /host show up right away.** After every save, publish/hide, reorder or delete of projects, reports, openings, events or team entries, the dashboard calls the server action `refreshPublicPages` (`frontend/src/app/actions.ts`). The action checks the host's login token with the backend (`GET /api/auth/me`) and only then expires the matching cache tag. No secret or extra environment variable is needed. Edits made straight against the API, not through /host, show up within 60 seconds.
+- **Health check for keep-alive monitors:** `GET /api/health` (on the live site `https://tfqxofficial.in/api/health`, through the `/api` rewrite) returns `{"status": "ok", "database": true}`. No login is needed and nothing sensitive is returned. `database` is `false` when MongoDB doesn't answer a ping within about 2 seconds; the status code is 200 either way.
+
+Tests: `cd frontend && npm test` (Node's built-in test runner) and `cd backend && python -m unittest discover -s tests -v` (standard library only; run it where the backend's requirements are installed, e.g. the Docker image).
+
 ## Team (managed in /host)
 
-The people on the About page and the home page team strip are managed in the `/host` dashboard, **Team** tab: add a person or an open role ("We're hiring" card, linking to Openings), upload a photo, show or hide an entry, move it up or down, and remove it. Uploaded photos are cropped to a square, resized to 800px, converted to WebP and stripped of all metadata (including phone location data) automatically. Changes appear on the website within about a minute.
+The people on the About page and the home page team strip are managed in the `/host` dashboard, **Team** tab: add a person or an open role ("We're hiring" card, linking to Openings), upload a photo, show or hide an entry, move it up or down, and remove it. Uploaded photos are cropped to a square, resized to 800px, converted to WebP and stripped of all metadata (including phone location data) automatically. Changes appear on the website right away (see Live data and caching below).
 
 While nothing is published in the Team tab (or the API can't be reached), the website shows the built-in list in `frontend/src/lib/team.ts`, so the page never goes blank. Once any entry is published, the dashboard's list is used instead.
 

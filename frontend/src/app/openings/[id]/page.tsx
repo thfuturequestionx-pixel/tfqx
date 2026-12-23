@@ -6,6 +6,10 @@ import { getOpening, type Opening } from '@/lib/api';
 import { deadlineNote } from '@/components/OpeningFacts';
 import { applyUrlFor, formatDeadline } from '@/lib/apply';
 import { OPENING_KIND_LABEL } from '@/lib/openings';
+import LoadFallback from '@/components/LoadFallback';
+
+// Data loads can retry for up to 50 s while a sleeping backend wakes (lib/api.ts publicGet)
+export const maxDuration = 60;
 
 type Params = Promise<{ id: string }>;
 
@@ -46,9 +50,7 @@ export default async function OpeningPage({ params }: { params: Params }) {
       <section className="mx-auto max-w-3xl px-4 py-20 sm:px-6 lg:px-8">
         {back}
         <h1 className="sr-only">Opening</h1>
-        <p className="mt-8 rounded-2xl border border-[var(--border)] glass p-8 text-[var(--muted)]">
-          This position could not be loaded right now. Please try again in a moment.
-        </p>
+        <LoadFallback className="mt-8" message="This position is taking a moment to load. Please refresh in a few seconds." />
       </section>
     );
   }
