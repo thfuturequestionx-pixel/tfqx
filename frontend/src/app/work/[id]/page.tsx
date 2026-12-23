@@ -5,6 +5,10 @@ import { notFound } from 'next/navigation';
 import StartProjectCta from '@/components/StartProjectCta';
 import ViewTracker from '@/components/ViewTracker';
 import { assetUrl, getProject, type Project } from '@/lib/api';
+import LoadFallback from '@/components/LoadFallback';
+
+// Data loads can retry for up to 50 s while a sleeping backend wakes (lib/api.ts publicGet)
+export const maxDuration = 60;
 
 /**
  * project null = not found, or not shown on /work (Capital Forum reports have their own pages).
@@ -68,9 +72,7 @@ export default async function WorkProjectPage({ params }: { params: Params }) {
           ← All work
         </Link>
         <h1 className="sr-only">Project</h1>
-        <p className="mt-8 rounded-2xl border border-[var(--border)] glass p-8 text-[var(--muted)]">
-          This project could not be loaded right now. Please try again in a moment.
-        </p>
+        <LoadFallback className="mt-8" message="This project is taking a moment to load. Please refresh in a few seconds." />
       </section>
     );
   }

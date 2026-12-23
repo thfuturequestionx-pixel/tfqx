@@ -1,3 +1,4 @@
+import asyncio
 import logging
 from contextlib import asynccontextmanager
 
@@ -84,5 +85,12 @@ app.include_router(file_serving.router)  # /files/<name>, from GridFS (legacy fo
 
 
 @app.get("/api/health")
-async def health():
-    return {"status": "ok"}
+async def health(request: Request):
+    """For uptime / keep-alive monitors. No login, nothing sensitive. Always 200 while the API runs;
+    `database` says whether MongoDB answered a ping within about 2 seconds."""
+    try:
+        await asyncio.wait_for(request.app.state.db.command("ping"), timeout=2)
+        database = True
+    except Exception:
+        database = False
+    return {"status": "ok", "database": database}

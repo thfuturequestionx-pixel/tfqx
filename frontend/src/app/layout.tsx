@@ -36,7 +36,10 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const showEvents = await hasPublishedEvents();
+  // Shown when a published event exists, and also when the API couldn't be reached, so a sleeping
+  // backend never hides it (the /events page handles "nothing yet")
+  const events = await hasPublishedEvents();
+  const showEvents = !events.ok || events.items;
   return (
     // suppressHydrationWarning: the theme script may add a class before React hydrates
     <html lang="en" suppressHydrationWarning>

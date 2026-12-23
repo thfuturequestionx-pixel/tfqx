@@ -1,6 +1,8 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { connection } from 'next/server';
 import EventCard from '@/components/EventCard';
+import LoadFallback from '@/components/LoadFallback';
 import HeroCarousel from '@/components/HeroCarousel';
 import LogoStrip from '@/components/LogoStrip';
 import ProjectCard from '@/components/ProjectCard';
@@ -11,7 +13,7 @@ import SectionHeading, { GLASS_PANEL } from '@/components/SectionHeading';
 import StepRow from '@/components/StepRow';
 import TeamAvatar from '@/components/TeamAvatar';
 import { LinkedInIcon } from '@/components/SocialIcons';
-import { getOpenings, getProjects, type Opening, type Project } from '@/lib/api';
+import { getOpenings, getProjects, loaded } from '@/lib/api';
 import { APPLY_URL } from '@/lib/apply';
 import { getUpcomingEvents } from '@/lib/events';
 import { HERO_IMAGES } from '@/lib/hero-images';
@@ -21,50 +23,18 @@ import { CAPABILITY_DECK_URL, EVENTS_HREF, START_PROJECT_HREF } from '@/lib/site
 import { getTeamData } from '@/lib/team';
 
 // No title: the home page uses the site default "TFQX | Strategy & Analytics Lab".
+// The data loads can retry for up to 50 s while a sleeping backend wakes (lib/api.ts publicGet)
+export const maxDuration = 60;
+
 export const metadata: Metadata = {
   alternates: { canonical: '/' },
   description:
     'One Question. Four Verticals. One Integrated Approach. TFQX is a Strategy & Analytics Lab working across Strategy, Finance, Data & Analytics, and Market & Business Intelligence.',
 };
 
-// Every read below falls back to "nothing", so Home still loads when the API is down; each section
-// that depends on one is then hidden.
-
-/** The three newest Capital Forum reports, and how many there are in all. */
-async function getResearch(): Promise<{ items: Project[]; total: number }> {
-  try {
-    return await getProjects({ kind: 'capital_forum', sort: 'published', limit: 3 });
-  } catch {
-    return { items: [], total: 0 };
-  }
-}
-
-/** How many projects are on /work. */
-async function getProjectCount(): Promise<number> {
-  try {
-    return (await getProjects({ kind: 'project', limit: 1 })).total;
-  } catch {
-    return 0;
-  }
-}
-
-/** Up to 3 featured projects. */
-async function getFeaturedProjects(): Promise<Project[]> {
-  try {
-    return (await getProjects({ kind: 'project', featured: true, limit: 3 })).items;
-  } catch {
-    return [];
-  }
-}
-
-/** Openings that are open now; null when the API could not be reached. */
-async function getOpenOpenings(): Promise<Opening[] | null> {
-  try {
-    return await getOpenings();
-  } catch {
-    return null;
-  }
-}
+// Every read below reports `{ok: false}` when the API couldn't be reached (it sleeps on Render's
+// free plan). A section then shows a calm "taking a moment to load" note with a Refresh button
+// (components/LoadFallback); a section whose data is genuinely empty stays hidden as before.
 
 const sectionCls = 'mx-auto max-w-7xl px-4 pb-24 sm:px-6 lg:px-8';
 const primaryBtnCls =
@@ -73,28 +43,37 @@ const secondaryBtnCls =
   'rounded-full border border-[var(--border)] bg-[var(--background)]/40 px-6 py-3 text-sm font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--accent-start)]/40';
 
 export default async function Home() {
+  // Render per request (never a statically cached page), so a failed load is never stored as the
+  // page; the data itself comes from the tagged fetch cache (lib/api.ts publicGet).
+  await connection();
   const [openings, research, projectCount, featured, events, team] = await Promise.all([
-    getOpenOpenings(),
-    getResearch(),
-    getProjectCount(),
-    getFeaturedProjects(),
+    loaded(getOpenings),
+    // The three newest Capital Forum reports, and how many there are in all
+    loaded(() => getProjects({ kind: 'capital_forum', sort: 'published', limit: 3 })),
+    // How many projects are on /work
+    loaded(async () => (await getProjects({ kind: 'project', limit: 1 })).total),
+    // Up to 3 featured projects
+    loaded(async () => (await getProjects({ kind: 'project', featured: true, limit: 3 })).items),
     getUpcomingEvents(),
-    getTeamData(),
+    getTeamData(), // never fails: falls back to the built-in list (lib/team.ts)
   ]);
   const leaders = team.leadership.filter((p) => !p.vacant);
-  const anyOpen = !!openings && openings.length > 0;
+  const anyOpen = openings.ok && openings.items.length > 0;
 
   // "See the work before you start a project": live counts, each card shown only above zero
-  const proof = [
-    { value: research.total, label: research.total === 1 ? 'Report published' : 'Reports published', href: '/capital-forum', cta: 'Read the research' },
-    { value: projectCount, label: projectCount === 1 ? 'Project delivered' : 'Projects delivered', href: '/work', cta: 'See the work' },
-    {
-      value: openings?.length ?? 0,
-      label: openings?.length === 1 ? 'Open position' : 'Open positions',
-      href: '/openings',
-      cta: 'See openings',
-    },
-  ].filter((s) => s.value > 0);
+  const proofFailed = !research.ok || !projectCount.ok || !openings.ok;
+  const proof = proofFailed
+    ? []
+    : [
+        { value: research.items.total, label: research.items.total === 1 ? 'Report published' : 'Reports published', href: '/capital-forum', cta: 'Read the research' },
+        { value: projectCount.items, label: projectCount.items === 1 ? 'Project delivered' : 'Projects delivered', href: '/work', cta: 'See the work' },
+        {
+          value: openings.items.length,
+          label: openings.items.length === 1 ? 'Open position' : 'Open positions',
+          href: '/openings',
+          cta: 'See openings',
+        },
+      ].filter((s) => s.value > 0);
 
   const hasPhotos = HERO_IMAGES.length > 0;
 
@@ -112,7 +91,8 @@ export default async function Home() {
                 aria-hidden="true"
                 className={`h-2 w-2 rounded-full ${anyOpen ? 'bg-[var(--accent-start)]' : 'bg-[var(--muted)]'}`}
               />
-              {anyOpen ? 'Applications open' : 'Applications open soon'}
+              {/* While openings can't be loaded, a neutral label instead of guessing "open" or "soon" */}
+              {!openings.ok ? 'See current openings' : anyOpen ? 'Applications open' : 'Applications open soon'}
               <span aria-hidden="true">→</span>
             </Link>
             <p className="eyebrow mt-8">Strategy &amp; Analytics Lab</p>
@@ -215,10 +195,12 @@ export default async function Home() {
           </div>
         </section>
 
-        {/* 5. Proof from live data. The section is hidden when no count is above zero. */}
-        {proof.length > 0 && (
+        {/* 5. Proof from live data. Hidden when no count is above zero; a note while the counts can't load. */}
+        {(proofFailed || proof.length > 0) && (
           <section aria-labelledby="see-the-work" className={sectionCls}>
             <SectionHeading id="see-the-work" eyebrow="Our track record" title="See the work before you start a project" />
+            {proofFailed && <LoadFallback className="mt-10" />}
+            {proof.length > 0 && (
             <ul className={`mt-10 grid gap-6 ${proof.length === 3 ? 'md:grid-cols-3' : proof.length === 2 ? 'sm:grid-cols-2' : ''}`}>
               {proof.map((s) => (
                 <li key={s.href} className="reveal">
@@ -233,6 +215,7 @@ export default async function Home() {
                 </li>
               ))}
             </ul>
+            )}
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <Link href={START_PROJECT_HREF} className={primaryBtnCls}>
                 Start a project
@@ -248,18 +231,22 @@ export default async function Home() {
         )}
 
         {/* 6. Latest research: the three newest Capital Forum reports (blue research accent). Hidden with none. */}
-        {research.items.length > 0 && (
+        {(!research.ok || research.items.items.length > 0) && (
           <section aria-labelledby="latest-research" className={sectionCls}>
             <SectionHeading id="latest-research" eyebrow="Capital Forum" title="Latest research" />
             <p className="mt-3 max-w-2xl text-[var(--muted)]">
               TFQX&apos;s initiative for finance, investment and corporate strategy research, including The
               Unseen Capital, our venture capital research series.
             </p>
-            <div className="mt-10 grid gap-6 md:grid-cols-3">
-              {research.items.map((report) => (
-                <ResearchCard key={report.id} report={report} className="reveal" />
-              ))}
-            </div>
+            {research.ok ? (
+              <div className="mt-10 grid gap-6 md:grid-cols-3">
+                {research.items.items.map((report) => (
+                  <ResearchCard key={report.id} report={report} className="reveal" />
+                ))}
+              </div>
+            ) : (
+              <LoadFallback className="mt-10" />
+            )}
             <div className="mt-8 flex flex-wrap items-center justify-between gap-4">
               <p className="text-xs text-[var(--muted)]">Reports are educational research and not investment advice.</p>
               <Link
@@ -272,17 +259,21 @@ export default async function Home() {
           </section>
         )}
 
-        {/* 7. Featured work: hidden when there are no featured projects (or the API is unreachable).
+        {/* 7. Featured work: hidden when there are no featured projects; a note while they can't load.
             TODO(content): the first startup case study (item 11); until then this shows projects marked
             "featured" in /host. */}
-        {featured.length > 0 && (
+        {(!featured.ok || featured.items.length > 0) && (
           <section aria-labelledby="featured-work" className={sectionCls}>
             <SectionHeading id="featured-work" eyebrow="Work" title="Featured work" more={{ label: 'See all our work →', href: '/work' }} />
-            <div className="mt-10 grid gap-6 md:grid-cols-3">
-              {featured.map((project) => (
-                <ProjectCard key={project.id} project={project} className="reveal" />
-              ))}
-            </div>
+            {featured.ok ? (
+              <div className="mt-10 grid gap-6 md:grid-cols-3">
+                {featured.items.map((project) => (
+                  <ProjectCard key={project.id} project={project} className="reveal" />
+                ))}
+              </div>
+            ) : (
+              <LoadFallback className="mt-10" />
+            )}
           </section>
         )}
 
@@ -318,17 +309,22 @@ export default async function Home() {
         </section>
         )}
 
-        {/* 8. Upcoming events: up to two upcoming published events. Hidden when there are none. */}
-        {events.length > 0 && (
+        {/* 8. Upcoming events: up to two upcoming published events. Hidden when there are none; a note
+            while they can't load. */}
+        {(!events.ok || events.items.length > 0) && (
           <section aria-labelledby="upcoming-events" className={sectionCls}>
             <SectionHeading id="upcoming-events" eyebrow="Events" title="Upcoming events" more={{ label: 'All events →', href: EVENTS_HREF }} />
-            <ul className="mt-10 grid gap-6 md:grid-cols-2">
-              {events.slice(0, 2).map((ev) => (
-                <li key={ev.id} className="reveal">
-                  <EventCard event={ev} headingLevel="h3" compact />
-                </li>
-              ))}
-            </ul>
+            {events.ok ? (
+              <ul className="mt-10 grid gap-6 md:grid-cols-2">
+                {events.items.slice(0, 2).map((ev) => (
+                  <li key={ev.id} className="reveal">
+                    <EventCard event={ev} headingLevel="h3" compact />
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <LoadFallback className="mt-10" />
+            )}
           </section>
         )}
 
