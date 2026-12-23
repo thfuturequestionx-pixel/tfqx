@@ -149,7 +149,7 @@ export default function TeamManager({ token, onUnauthorized }: { token: string; 
       <div className="space-y-2">
         <p className="text-sm text-[var(--muted)]">
           The people on the About page and the team strip on the home page. Only entries marked &ldquo;Shown&rdquo;
-          appear on the website, within about a minute. While nothing is shown here, the website uses its
+          appear on the website, right away. While nothing is shown here, the website uses its
           built-in list.
         </p>
         {!showForm && (

@@ -1,4 +1,4 @@
-import { getEvents, type TfqxEvent } from '@/lib/api';
+import { getEvents, type Loaded, type TfqxEvent } from '@/lib/api';
 
 /*
  * Events. The "Events" menu and footer links, the sitemap entry and the Home "Upcoming events"
@@ -9,24 +9,25 @@ export const EVENTS_TZ = 'Asia/Kolkata';
 export const EVENTS_TZ_LABEL = 'IST';
 
 /**
- * Whether any published event exists. Read by the root layout on every page, so it is cached for a
- * minute (pages stay static) and treats an unreachable API as "no events".
+ * Whether any published event exists (upcoming or past). `ok: false` when the API couldn't be
+ * reached: the root layout then shows the Events link anyway (the /events page explains when there
+ * is nothing yet), so a slow backend never hides it; the sitemap leaves /events out.
  */
-export async function hasPublishedEvents(): Promise<boolean> {
+export async function hasPublishedEvents(): Promise<Loaded<boolean>> {
   try {
-    const d = await getEvents('upcoming', { next: { revalidate: 60 } });
-    return d.upcoming_count + d.past_count > 0;
+    const d = await getEvents('upcoming');
+    return { ok: true, items: d.upcoming_count + d.past_count > 0 };
   } catch {
-    return false;
+    return { ok: false };
   }
 }
 
-/** Up to `limit` upcoming published events, soonest first; [] when there are none or the API is down. */
-export async function getUpcomingEvents(limit = 2): Promise<TfqxEvent[]> {
+/** Up to `limit` upcoming published events, soonest first. `ok: false` when the API couldn't be reached. */
+export async function getUpcomingEvents(limit = 2): Promise<Loaded<TfqxEvent[]>> {
   try {
-    return (await getEvents('upcoming')).items.slice(0, limit);
+    return { ok: true, items: (await getEvents('upcoming')).items.slice(0, limit) };
   } catch {
-    return [];
+    return { ok: false };
   }
 }
 

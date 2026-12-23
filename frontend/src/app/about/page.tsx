@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { connection } from 'next/server';
 
 import ClosingCta from '@/components/ClosingCta';
 import TeamSection from '@/components/TeamSection';
@@ -6,6 +7,9 @@ import { getTeamData } from '@/lib/team';
 import { SITE_DESCRIPTION, TEAMS } from '@/lib/site';
 import NumberedCards, { type NumberedCard } from '@/components/NumberedCards';
 import SectionHeading from '@/components/SectionHeading';
+
+// Data loads can retry for up to 50 s while a sleeping backend wakes (lib/api.ts publicGet)
+export const maxDuration = 60;
 
 export const metadata: Metadata = {
   alternates: { canonical: '/about' },
@@ -54,6 +58,9 @@ const APPROACH: NumberedCard[] = [
 
 
 export default async function About() {
+  // Rendered per request so a failed team load is never stored as the page (the data itself comes
+  // from the tagged fetch cache; the built-in list only shows when nothing was ever loaded)
+  await connection();
   const team = await getTeamData();
   return (
     <>

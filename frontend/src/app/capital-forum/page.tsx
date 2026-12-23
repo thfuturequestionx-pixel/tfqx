@@ -8,6 +8,10 @@ import { InstagramIcon, LinkedInIcon } from '@/components/SocialIcons';
 import { getProjects, type ProjectList } from '@/lib/api';
 import { CAPITAL_FORUM as CF, type CfCard } from '@/lib/capital-forum';
 import { SOCIAL_LINKS } from '@/lib/site';
+import LoadFallback from '@/components/LoadFallback';
+
+// Data loads can retry for up to 50 s while a sleeping backend wakes (lib/api.ts publicGet)
+export const maxDuration = 60;
 
 export const metadata: Metadata = {
   alternates: { canonical: '/capital-forum' },
@@ -222,9 +226,7 @@ export default async function CapitalForumPage({ searchParams }: { searchParams:
             and 13). Hidden until the wording is approved. */}
         <div className="mt-10">
           {data === null ? (
-            <p className="glass rounded-2xl border border-[var(--border)] p-8 text-[var(--muted)]">
-              Reports could not be loaded right now. Please try again in a moment.
-            </p>
+            <LoadFallback message="Reports are taking a moment to load. Please refresh in a few seconds." />
           ) : reports.length === 0 ? (
             <p className="glass rounded-2xl border border-[var(--border)] p-8 text-[var(--foreground)]">{CF.reports.empty}</p>
           ) : (

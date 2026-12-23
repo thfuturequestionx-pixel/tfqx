@@ -6,6 +6,10 @@ import PageHeader from '@/components/PageHeader';
 import { getEvents, type EventList, type EventWhen } from '@/lib/api';
 import { EVENTS_TZ_LABEL } from '@/lib/events';
 import { SOCIAL_LINKS } from '@/lib/site';
+import LoadFallback from '@/components/LoadFallback';
+
+// Data loads can retry for up to 50 s while a sleeping backend wakes (lib/api.ts publicGet)
+export const maxDuration = 60;
 
 type SearchParams = Promise<{ when?: string | string[] }>;
 
@@ -64,7 +68,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Searc
       />
 
       {data === null ? (
-        <p className={`mt-12 text-[var(--muted)] ${panelCls}`}>Events could not be loaded right now. Please try again in a moment.</p>
+        <LoadFallback className="mt-12" message="Events are taking a moment to load. Please refresh in a few seconds." />
       ) : total === 0 ? (
         <div className={`mt-12 ${panelCls}`}>
           <p className="font-medium text-[var(--foreground)]">No events have been announced yet.</p>

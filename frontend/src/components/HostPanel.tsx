@@ -18,6 +18,7 @@ import {
   getEnquiries,
   getProjects,
   login,
+  loginErrorMessage,
   saveProject,
   uploadFile,
   verifyToken,
@@ -120,19 +121,28 @@ export default function HostPanel() {
 /* ---------------------------------------------------------------- login */
 
 function LoginForm({ onLogin }: { onLogin: (token: string) => void }) {
-  const [username, setUsername] = useState('');
-  const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<false | 'signing-in' | 'waking'>(false);
 
-  async function submit(e: FormEvent) {
+  async function submit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setBusy(true);
+    // Read what is in the boxes right now. Not React state: browser autofill and password managers
+    // can fill the boxes without the change events that would update it, so the state could be
+    // empty or out of date while the boxes look right. Only the username is trimmed; a password is
+    // sent exactly as typed.
+    const form = new FormData(e.currentTarget);
+    const username = String(form.get('username') ?? '').trim();
+    const password = String(form.get('password') ?? '');
+    if (!username || !password) {
+      setError('Please enter your username and password.');
+      return;
+    }
+    setBusy('signing-in');
     setError('');
     try {
-      onLogin(await login(username, password));
+      onLogin(await login(username, password, () => setBusy('waking')));
     } catch (err) {
-      setError(friendlyError(err));
+      setError(loginErrorMessage(err));
       setBusy(false);
     }
   }
@@ -146,20 +156,21 @@ function LoginForm({ onLogin }: { onLogin: (token: string) => void }) {
       <label className={labelCls}>
         Username
         <input
+          name="username"
           className={`${inputCls} mt-1 font-normal`}
-          value={username}
-          onChange={(e) => setUsername(e.target.value)}
           autoComplete="username"
+          autoCapitalize="none"
+          autoCorrect="off"
+          spellCheck={false}
           required
         />
       </label>
       <label className={labelCls}>
         Password
         <input
+          name="password"
           type="password"
           className={`${inputCls} mt-1 font-normal`}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
           autoComplete="current-password"
           required
         />
@@ -169,8 +180,8 @@ function LoginForm({ onLogin }: { onLogin: (token: string) => void }) {
           {error}
         </p>
       )}
-      <button type="submit" disabled={busy} className={primaryBtn}>
-        {busy ? 'Signing in…' : 'Sign in'}
+      <button type="submit" disabled={!!busy} className={primaryBtn}>
+        {busy === 'waking' ? 'Waking the server…' : busy ? 'Signing in…' : 'Sign in'}
       </button>
     </form>
   );

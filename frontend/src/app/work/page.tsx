@@ -12,6 +12,10 @@ import {
   type CategoryCount,
   type ProjectList,
 } from '@/lib/api';
+import LoadFallback from '@/components/LoadFallback';
+
+// Data loads can retry for up to 50 s while a sleeping backend wakes (lib/api.ts publicGet)
+export const maxDuration = 60;
 
 export const metadata: Metadata = {
   // Filtered views (?category=, ?for=) share this canonical address
@@ -102,7 +106,7 @@ export default async function WorkPage({ searchParams }: { searchParams: SearchP
       )}
 
       {data === null ? (
-        <p className={noticeCls}>Our work could not be loaded right now. Please try again in a moment.</p>
+        <LoadFallback className="mt-12" message="Our work is taking a moment to load. Please refresh in a few seconds." />
       ) : data.items.length === 0 ? (
         <div className={noticeCls}>
           <p className="font-medium text-[var(--foreground)]">
