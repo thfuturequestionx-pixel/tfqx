@@ -14,7 +14,7 @@ import StepRow from '@/components/StepRow';
 import TeamAvatar from '@/components/TeamAvatar';
 import { LinkedInIcon } from '@/components/SocialIcons';
 import { getOpenings, getProjects, loaded } from '@/lib/api';
-import { APPLY_URL } from '@/lib/apply';
+import { studentCta } from '@/lib/apply';
 import { getUpcomingEvents } from '@/lib/events';
 import { HERO_IMAGES } from '@/lib/hero-images';
 import { PEOPLE_WORKED_AT, WORKED_WITH } from '@/lib/logos';
@@ -59,6 +59,8 @@ export default async function Home() {
   ]);
   const leaders = team.leadership.filter((p) => !p.vacant);
   const anyOpen = openings.ok && openings.items.length > 0;
+  // "Apply to join" only while an opening is open; otherwise "See current openings" (lib/apply.ts)
+  const student = studentCta(openings);
 
   // "See the work before you start a project": live counts, each card shown only above zero
   const proofFailed = !research.ok || !projectCount.ok || !openings.ok;
@@ -184,7 +186,8 @@ export default async function Home() {
                 id="route-students"
                 audience="For students"
                 steps={STUDENT_STEPS}
-                cta={{ label: 'Apply to join', href: APPLY_URL, external: true, srLabel: '(opens the application form in a new tab)' }}
+                cta={student.cta}
+                note={student.note}
               />
               <p className="mt-6 text-sm">
                 <Link href="/join" className="font-medium text-[var(--accent-start)] hover:underline">

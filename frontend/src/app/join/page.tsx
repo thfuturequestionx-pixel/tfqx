@@ -1,11 +1,16 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { connection } from 'next/server';
 import NumberedCards, { type NumberedCard } from '@/components/NumberedCards';
 import PageHeader from '@/components/PageHeader';
 import SectionHeading, { GLASS_PANEL } from '@/components/SectionHeading';
 import StepRow from '@/components/StepRow';
-import { APPLY_URL } from '@/lib/apply';
+import { getOpenings, loaded } from '@/lib/api';
+import { studentCta } from '@/lib/apply';
 import { STUDENT_STEPS } from '@/lib/services';
+
+// The openings load can retry for up to 50 s while a sleeping backend wakes (lib/api.ts publicGet)
+export const maxDuration = 60;
 
 export const metadata: Metadata = {
   alternates: { canonical: '/join' },
@@ -44,7 +49,16 @@ const WHY_JOIN: NumberedCard[] = [
   },
 ];
 
-export default function Join() {
+const primaryBtnCls =
+  'rounded-full bg-gradient-to-r from-[var(--accent-start)] to-[var(--accent-end)] px-6 py-3 text-sm font-semibold text-[var(--background)] transition-opacity hover:opacity-90';
+
+export default async function Join() {
+  // Rendered per request so a failed load is never stored as the page; the openings come from the
+  // tagged fetch cache ("openings", refreshed at once by changes in /host).
+  await connection();
+  // "Apply to join" only while an opening is open; otherwise "See current openings" (lib/apply.ts)
+  const student = studentCta(await loaded(getOpenings));
+
   return (
     <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
       <PageHeader
@@ -60,20 +74,24 @@ export default function Join() {
         style={{ '--delay': '0.3s' } as React.CSSProperties}
         className="motion-in mt-8 flex flex-wrap items-center gap-4"
       >
-        <a
-          href={APPLY_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="rounded-full bg-gradient-to-r from-[var(--accent-start)] to-[var(--accent-end)] px-6 py-3 text-sm font-semibold text-[var(--background)] transition-opacity hover:opacity-90"
-        >
-          Apply to join<span className="sr-only"> (opens the application form in a new tab)</span> →
-        </a>
-        <Link
-          href="/openings"
-          className="rounded-full border border-[var(--border)] px-6 py-3 text-sm font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--accent-start)]/40"
-        >
-          See current openings
-        </Link>
+        {student.state === 'open' ? (
+          <>
+            <a href={student.cta.href} target="_blank" rel="noopener noreferrer" className={primaryBtnCls}>
+              Apply to join<span className="sr-only"> {student.cta.srLabel}</span> →
+            </a>
+            <Link
+              href="/openings"
+              className="rounded-full border border-[var(--border)] px-6 py-3 text-sm font-semibold text-[var(--foreground)] transition-colors hover:border-[var(--accent-start)]/40"
+            >
+              See current openings
+            </Link>
+          </>
+        ) : (
+          <Link href="/openings" className={primaryBtnCls}>
+            See current openings
+          </Link>
+        )}
+        {student.note && <p className="w-full text-sm text-[var(--muted)]">{student.note}</p>}
       </div>
 
       <section aria-labelledby="why-join" className="mt-20">
@@ -89,7 +107,8 @@ export default function Join() {
             id="route-students"
             audience="For students"
             steps={STUDENT_STEPS}
-            cta={{ label: 'Apply to join', href: APPLY_URL, external: true, srLabel: '(opens the application form in a new tab)' }}
+            cta={student.cta}
+            note={student.note}
           />
         </div>
       </section>

@@ -17,6 +17,7 @@ export default function StepRow({
   audience,
   steps,
   cta,
+  note,
   headingLevel = 'h3',
   details,
   className = '',
@@ -26,6 +27,8 @@ export default function StepRow({
   audience: string;
   steps: Step[];
   cta?: Cta;
+  /** Optional short line under the button (e.g. "No openings are open right now.") */
+  note?: string | null;
   /** Level of the audience label; step titles are one level below */
   headingLevel?: 'h2' | 'h3';
   /** Optional extra content per step (e.g. detail blocks), shown under its description */
@@ -96,6 +99,7 @@ export default function StepRow({
               {cta.label}
             </Link>
           )}
+          {note && <p className="mt-3 text-sm text-[var(--muted)]">{note}</p>}
         </div>
       )}
     </div>
